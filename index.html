@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבינים (v15)</title>
+<title>קוראים ומבינים (v16)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -209,6 +209,10 @@ h2{color:var(--cc,var(--vio))}
 .fbchip .em{font-size:30px;line-height:1}
 .fbchip.on{border-color:var(--vio);background:var(--vioBg);transform:scale(1.04)}
 #fbText{width:100%;min-height:110px;padding:12px 14px;border-radius:18px;border:3px solid var(--c4b);background:var(--paper);color:var(--ink);font:500 20px/1.5 'Frank Ruhl Libre',serif;resize:vertical}
+.fbnames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.fbnames label{display:grid;gap:4px;font-size:18px;font-weight:700}
+.fbnames input{min-height:50px;padding:8px 12px;border-radius:14px;border:3px solid var(--c4b);background:var(--paper);color:var(--ink);font:600 20px 'Frank Ruhl Libre',serif}
+@media(max-width:420px){.fbnames{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -679,7 +683,7 @@ function end(){
 }
 /* ---------- feedback: goes to the parent's private Google Form (no e-mail address in the page) ---------- */
 const FB_URL='https://docs.google.com/forms/d/e/1FAIpQLSdLEpzkxDpf12xD-2u-Ul7SnSk-gHlCdQjYvJC-v5C_yQXRyQ/formResponse';
-const FB_F={type:'entry.26153591',rate:'entry.18624890',text:'entry.1232217318',who:'entry.2053407616'};
+const FB_F={type:'entry.26153591',rate:'entry.18624890',text:'entry.1232217318',kid:'entry.2053407616',parent:'entry.1559254110',info:'entry.1391845912'};
 const FB_TYPES=[['idea','💡','הַצָּעָה'],['bug','🐞','מַשֶּׁהוּ לֹא עוֹבֵד'],['love','❤️','אָהַבְתִּי']];
 const FB_RATES=[['fun','😀','כֵּיף'],['ok','🙂','בְּסֵדֶר'],['hard','😕','קָשֶׁה']];
 function fb(){
@@ -691,6 +695,8 @@ function fb(){
   <p class="nik fbq">אֵיךְ הַמִּשְׂחָק?</p><div class="fbrow">${chip(FB_RATES,'rate')}</div>
   <p class="nik fbq">כְּתֹב לָנוּ (אֶפְשָׁר גַּם לְבַקֵּשׁ מֵאַבָּא אוֹ אִמָּא לַעֲזֹר):</p>
   <textarea id="fbText" maxlength="1000" rows="4" placeholder="מָה תִּרְצֶה לְסַפֵּר לָנוּ?">${esc(F.text)}</textarea>
+  <div class="fbnames"><label><span class="nik">שֵׁם הַיֶּלֶד</span><input id="fbKid" maxlength="30" value="${esc(F.kid!=null?F.kid:(P.name||''))}"></label>
+  <label><span class="nik">שֵׁם הַהוֹרֶה</span><input id="fbParent" maxlength="30" placeholder="לֹא חוֹבָה" value="${esc(F.parent!=null?F.parent:(P.parent||''))}"></label></div>
   <p class="note" id="fbErr" style="color:var(--bad)">${F.state==='err'?'לא הצלחנו לשלוח. בדקו שיש אינטרנט ונסו שוב.':''}</p>
   <div class="row"><button class="btn big" id="fbSend" ${F.state==='sending'?'disabled':''}>${F.state==='sending'?'שׁוֹלֵחַ...':'שְׁלַח מָשׁוֹב'}</button></div>
   <p class="note">המשוב נשמר בטופס פרטי של ההורה. נשלחים רק הכינוי של הילד, הרמה וגרסת המשחק – בלי כתובת מייל ובלי פרטים אישיים.</p></section>`;
@@ -699,7 +705,8 @@ function sendFb(){
  const F=V.fbf,t=FB_TYPES.find(x=>x[0]===F.type),r=FB_RATES.find(x=>x[0]===F.rate);
  if(!F.type&&!F.rate&&!F.text.trim()){F.state='';document.getElementById('fbErr').textContent='בחר סוג משוב, דירוג, או כתוב משהו 🙂';sayI('בְּחַר מָה תִּרְצֶה לְסַפֵּר, אוֹ כְּתֹב לָנוּ.');return}
  const d=new URLSearchParams();d.append(FB_F.type,t?t[2]:'');d.append(FB_F.rate,r?r[2]:'');d.append(FB_F.text,F.text.trim());
- d.append(FB_F.who,(P.name||'')+' | רמה '+P.lvl+' | v15 | '+new Date().toLocaleString('he-IL'));
+ const kid=(F.kid!=null?F.kid:(P.name||'')).trim(),par=(F.parent!=null?F.parent:(P.parent||'')).trim();if(par){P.parent=par;save()}
+ d.append(FB_F.kid,kid);d.append(FB_F.parent,par);d.append(FB_F.info,'רמה '+P.lvl+' | v16 | '+new Date().toLocaleString('he-IL'));
  F.state='sending';render();
  fetch(FB_URL,{method:'POST',mode:'no-cors',body:d}).then(()=>{F.state='sent';render();party(50);sfx(P.char);sayI('תּוֹדָה רַבָּה! הַמָּשׁוֹב שֶׁלְּךָ נִשְׁלַח.')},()=>{F.state='err';render()});
 }
@@ -822,6 +829,7 @@ function bind(){
   app.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{F.type=F.type===b.dataset.type?'':b.dataset.type;F.text=document.getElementById('fbText').value;render();sfx('pop')});
   app.querySelectorAll('[data-rate]').forEach(b=>{if(!b.classList.contains('fbchip'))return;b.onclick=()=>{F.rate=F.rate===b.dataset.rate?'':b.dataset.rate;F.text=document.getElementById('fbText').value;render();sfx('pop')}});
   const ta=document.getElementById('fbText');if(ta)ta.oninput=()=>{F.text=ta.value};
+  const fk=document.getElementById('fbKid'),fp=document.getElementById('fbParent');if(fk)fk.oninput=()=>{F.kid=fk.value};if(fp)fp.oninput=()=>{F.parent=fp.value};
   on('fbSend',()=>{if(ta)F.text=ta.value;sendFb()});
   on('sayFb',()=>sayI('עַל מָה תִּרְצֶה לְסַפֵּר? בְּחַר, כְּתֹב, וּלְחַץ עַל שְׁלַח.'));
   on('home',()=>{V.scr='home';render()});
