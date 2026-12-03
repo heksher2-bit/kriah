@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבינים (v16)</title>
+<title>קוראים ומבינים (v17)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -213,6 +213,8 @@ h2{color:var(--cc,var(--vio))}
 .fbnames label{display:grid;gap:4px;font-size:18px;font-weight:700}
 .fbnames input{min-height:50px;padding:8px 12px;border-radius:14px;border:3px solid var(--c4b);background:var(--paper);color:var(--ink);font:600 20px 'Frank Ruhl Libre',serif}
 @media(max-width:420px){.fbnames{grid-template-columns:1fr}}
+.fbimp{margin:18px 0 8px;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,var(--c2b),var(--c6b));border-inline-start:6px solid var(--c1)}
+.fbimp p{margin:0;font-size:26px;font-weight:900;color:#e0367f}.fbimp span{font:600 17px 'Frank Ruhl Libre',serif;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -693,8 +695,8 @@ function fb(){
  return topBar(true)+`<section class="card"><div class="row" style="align-items:center;margin:0"><h2 style="margin:0;flex:1">שִׁלְחוּ לָנוּ מָשׁוֹב</h2><button class="ib" id="sayFb" aria-label="השמע את ההוראות">${I.spk}</button></div>
   <p class="nik fbq">עַל מָה תִּרְצֶה לְסַפֵּר?</p><div class="fbrow">${chip(FB_TYPES,'type')}</div>
   <p class="nik fbq">אֵיךְ הַמִּשְׂחָק?</p><div class="fbrow">${chip(FB_RATES,'rate')}</div>
-  <p class="nik fbq">כְּתֹב לָנוּ (אֶפְשָׁר גַּם לְבַקֵּשׁ מֵאַבָּא אוֹ אִמָּא לַעֲזֹר):</p>
-  <textarea id="fbText" maxlength="1000" rows="4" placeholder="מָה תִּרְצֶה לְסַפֵּר לָנוּ?">${esc(F.text)}</textarea>
+  <div class="fbimp"><p class="nik">מָה צָרִיךְ לְשַׁפֵּר בַּמִּשְׂחָק?</p><span>זֶה הֲכִי חָשׁוּב לָנוּ! אֶפְשָׁר לְבַקֵּשׁ מֵאַבָּא אוֹ אִמָּא לַעֲזֹר לִכְתֹּב.</span></div>
+  <textarea id="fbText" maxlength="1000" rows="4" placeholder="לְמָשָׁל: סִפּוּר קָשֶׁה מִדַּי, כַּפְתּוֹר שֶׁלֹּא עוֹבֵד, רַעְיוֹן לְמַשֶּׁהוּ חָדָשׁ...">${esc(F.text)}</textarea>
   <div class="fbnames"><label><span class="nik">שֵׁם הַיֶּלֶד</span><input id="fbKid" maxlength="30" value="${esc(F.kid!=null?F.kid:(P.name||''))}"></label>
   <label><span class="nik">שֵׁם הַהוֹרֶה</span><input id="fbParent" maxlength="30" placeholder="לֹא חוֹבָה" value="${esc(F.parent!=null?F.parent:(P.parent||''))}"></label></div>
   <p class="note" id="fbErr" style="color:var(--bad)">${F.state==='err'?'לא הצלחנו לשלוח. בדקו שיש אינטרנט ונסו שוב.':''}</p>
@@ -706,7 +708,7 @@ function sendFb(){
  if(!F.type&&!F.rate&&!F.text.trim()){F.state='';document.getElementById('fbErr').textContent='בחר סוג משוב, דירוג, או כתוב משהו 🙂';sayI('בְּחַר מָה תִּרְצֶה לְסַפֵּר, אוֹ כְּתֹב לָנוּ.');return}
  const d=new URLSearchParams();d.append(FB_F.type,t?t[2]:'');d.append(FB_F.rate,r?r[2]:'');d.append(FB_F.text,F.text.trim());
  const kid=(F.kid!=null?F.kid:(P.name||'')).trim(),par=(F.parent!=null?F.parent:(P.parent||'')).trim();if(par){P.parent=par;save()}
- d.append(FB_F.kid,kid);d.append(FB_F.parent,par);d.append(FB_F.info,'רמה '+P.lvl+' | v16 | '+new Date().toLocaleString('he-IL'));
+ d.append(FB_F.kid,kid);d.append(FB_F.parent,par);d.append(FB_F.info,'רמה '+P.lvl+' | v17 | '+new Date().toLocaleString('he-IL'));
  F.state='sending';render();
  fetch(FB_URL,{method:'POST',mode:'no-cors',body:d}).then(()=>{F.state='sent';render();party(50);sfx(P.char);sayI('תּוֹדָה רַבָּה! הַמָּשׁוֹב שֶׁלְּךָ נִשְׁלַח.')},()=>{F.state='err';render()});
 }
@@ -823,7 +825,7 @@ function bind(){
   on('fin',()=>{const open=V.ans.findIndex(x=>!x.done);if(open>=0&&!V.finArm){V.finArm=true;a.fb='יֵשׁ עוֹד שְׁאֵלָה בְּלִי תְּשׁוּבָה (מִסְפָּר '+(open+1)+'). לַחַץ שׁוּב עַל "סִיּוּם" כְּדֵי לְסַיֵּם בְּכָל זֹאת.';a.fbc='';render();return}V.finArm=false;finish()});
  }
  if(V.scr==='end'){on('sayEnd',()=>speak(endText(V.endInfo)));on('again',()=>startStory(V.story.id));on('home',()=>{V.scr='home';render()});on('toChars',()=>{V.scr='chars';render()})}
- on('toFb',()=>{V.fbf={type:'',rate:'',text:'',state:''};V.scr='fb';render();scrollTo(0,0);sayI('עַל מָה תִּרְצֶה לְסַפֵּר? בְּחַר, כְּתֹב, וּלְחַץ עַל שְׁלַח.')});
+ on('toFb',()=>{V.fbf={type:'',rate:'',text:'',state:''};V.scr='fb';render();scrollTo(0,0);sayI('עַל מָה תִּרְצֶה לְסַפֵּר? וְהֲכִי חָשׁוּב: כְּתֹב לָנוּ מָה צָרִיךְ לְשַׁפֵּר בַּמִּשְׂחָק. בַּסּוֹף לְחַץ עַל שְׁלַח.')});
  if(V.scr==='fb'){
   const F=V.fbf;
   app.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{F.type=F.type===b.dataset.type?'':b.dataset.type;F.text=document.getElementById('fbText').value;render();sfx('pop')});
@@ -831,7 +833,7 @@ function bind(){
   const ta=document.getElementById('fbText');if(ta)ta.oninput=()=>{F.text=ta.value};
   const fk=document.getElementById('fbKid'),fp=document.getElementById('fbParent');if(fk)fk.oninput=()=>{F.kid=fk.value};if(fp)fp.oninput=()=>{F.parent=fp.value};
   on('fbSend',()=>{if(ta)F.text=ta.value;sendFb()});
-  on('sayFb',()=>sayI('עַל מָה תִּרְצֶה לְסַפֵּר? בְּחַר, כְּתֹב, וּלְחַץ עַל שְׁלַח.'));
+  on('sayFb',()=>sayI('עַל מָה תִּרְצֶה לְסַפֵּר? וְהֲכִי חָשׁוּב: כְּתֹב לָנוּ מָה צָרִיךְ לְשַׁפֵּר בַּמִּשְׂחָק. בַּסּוֹף לְחַץ עַל שְׁלַח.'));
   on('home',()=>{V.scr='home';render()});
  }
  if(V.scr==='parent'){
