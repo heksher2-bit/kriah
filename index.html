@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבינים (v18)</title>
+<title>קוראים ומבינים (v19)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -224,6 +224,11 @@ h2{color:var(--cc,var(--vio))}
 .pod.p2{order:1;background:linear-gradient(180deg,#eef1f6,#c9d3e3);min-height:130px;color:#2b3446}
 .pod.p3{order:3;background:linear-gradient(180deg,#ffe3cc,#f0b27a);min-height:110px;color:#5a2f0a}
 .pod.me{outline:4px solid #e0367f;outline-offset:2px}
+.diag .dlist,.diag .dtips,.diag .dsteps{margin:4px 0;padding-inline-start:22px;line-height:1.6}
+.diag .dlist{list-style:none;padding:0}.diag .dlist li{display:flex;gap:8px;align-items:flex-start;padding:6px 10px;border-radius:12px;margin:4px 0}
+.diag .dlist li span{font-weight:900}.diag .dok{background:var(--okBg);color:var(--ok)}.diag .dno{background:var(--badBg);color:var(--bad)}
+.diag .dout{min-height:24px;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--vioBg);font-weight:600}.diag .dout:empty{display:none}
+.diag details{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.diag summary{cursor:pointer;font-weight:700;color:var(--vio);min-height:32px}
 </style>
 </head>
 <body>
@@ -737,10 +742,40 @@ function sendFb(){
  if(!F.type&&!F.rate&&!F.text.trim()){F.state='';document.getElementById('fbErr').textContent='בחר סוג משוב, דירוג, או כתוב משהו 🙂';sayI('בְּחַר מָה תִּרְצֶה לְסַפֵּר, אוֹ כְּתֹב לָנוּ.');return}
  const d=new URLSearchParams();d.append(FB_F.type,t?t[2]:'');d.append(FB_F.rate,r?r[2]:'');d.append(FB_F.text,F.text.trim());
  const kid=(F.kid!=null?F.kid:(P.name||'')).trim(),par=(F.parent!=null?F.parent:(P.parent||'')).trim();if(par){P.parent=par;save()}
- d.append(FB_F.kid,kid);d.append(FB_F.parent,par);d.append(FB_F.info,'רמה '+P.lvl+' | v18 | '+new Date().toLocaleString('he-IL'));
+ d.append(FB_F.kid,kid);d.append(FB_F.parent,par);d.append(FB_F.info,'רמה '+P.lvl+' | v19 | '+new Date().toLocaleString('he-IL'));
  F.state='sending';render();
  fetch(FB_URL,{method:'POST',mode:'no-cors',body:d}).then(()=>{F.state='sent';render();party(50);sfx(P.char);sayI('תּוֹדָה רַבָּה! הַמָּשׁוֹב שֶׁלְּךָ נִשְׁלַח.')},()=>{F.state='err';render()});
 }
+/* ---------- speaker / microphone check: status + instructions for parents ---------- */
+function env(){const u=navigator.userAgent;
+ const os=/Android/i.test(u)?'android':/iPhone|iPad|iPod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Windows/i.test(u)?'windows':/Mac OS X/i.test(u)?'mac':'other';
+ const br=/Edg\//.test(u)?'edge':/SamsungBrowser/i.test(u)?'samsung':/Firefox|FxiOS/i.test(u)?'firefox':/CriOS|Chrome/i.test(u)?'chrome':/Safari/i.test(u)?'safari':'other';
+ return {os,br,name:{android:'אנדרואיד',ios:'אייפון / אייפד',windows:'מחשב <bdi>Windows</bdi>',mac:'מחשב מק',other:'מכשיר אחר'}[os]+' · <bdi>'+{edge:'Edge',samsung:'Samsung Internet',firefox:'Firefox',chrome:'Chrome',safari:'Safari',other:'דפדפן אחר'}[br]+'</bdi>'}}
+const DIAG_ALL={
+ android:['רמקול: הגדרות ← ניהול כללי / מערכת ← שפות וקלט ← פלט המרת טקסט לדיבור ← מנוע Google ← התקנת נתוני קול ← עברית.','עוצמת המדיה (לא הצלצול) צריכה להיות פתוחה.','מיקרופון: בפעם הראשונה לוחצים "אפשר". אם נחסם: לוחצים על המנעול ליד הכתובת ← הרשאות ← מיקרופון ← אפשר.','מומלץ להשתמש ב־Chrome.'],
+ ios:['רמקול: הקול העברי מובנה באייפון. אם אין קול: הגדרות ← נגישות ← תוכן מוקרא ← קולות ← עברית ← להוריד את "כרמית".','מתג השקט בצד הטלפון משתיק את הצלילים המצחיקים – כדאי לכבות אותו.','מיקרופון: הגדרות ← Safari ← מיקרופון ← לשאול או לאפשר. עובד ב־iOS 14.5 ומעלה.','מומלץ להשתמש ב־Safari.'],
+ windows:['ב־Chrome אין קול עברי ב־Windows. הכי פשוט: לפתוח את המשחק ב־Microsoft Edge – יש בו קולות עבריים מובנים.','אפשרות אחרת: הגדרות Windows ← שעה ושפה ← דיבור ← הוסף קולות ← עברית (דורש חיבור שאינו "מוגבל").','מיקרופון: לוחצים על המנעול ליד הכתובת ← מיקרופון ← אפשר. בודקים שהמיקרופון הנכון נבחר בהגדרות הקול של Windows.'],
+ mac:['רמקול: הגדרות המערכת ← נגישות ← תוכן מוקרא ← קול המערכת ← לנהל קולות ← עברית (כרמית).','מיקרופון: הגדרות המערכת ← פרטיות ואבטחה ← מיקרופון ← לאפשר לדפדפן.'],
+ firefox:['ב־Firefox אין זיהוי דיבור, ולכן ההקשבה לקריאה לא תעבוד. מומלץ לעבור ל־Chrome, Edge או Safari.']};
+function diagTips(e){const t=[];
+ if(e.br==='firefox')t.push(...DIAG_ALL.firefox);
+ if(DIAG_ALL[e.os])t.push(...DIAG_ALL[e.os]);
+ if(!t.length)t.push('מומלץ: Chrome באנדרואיד, Safari באייפון, Edge במחשב Windows.');return t}
+function diagHTML(){
+ const e=env(),heb=!!T||(hasSpeech&&!!voice),mic=!!D;
+ const st=(ok,yes,no)=>`<li class="${ok?'dok':'dno'}"><span>${ok?'✓':'✗'}</span>${ok?yes:no}</li>`;
+ return `<div class="card diag" style="margin:10px 0"><b style="font-size:20px">בדיקת רמקול ומיקרופון</b>
+ <p class="note" style="margin:4px 0 8px">ההקראה וההקשבה משתמשות בקול ובזיהוי הדיבור של המכשיר עצמו, ולכן הן עובדות אחרת בכל מכשיר ודפדפן. כאן בודקים מה עובד במכשיר הזה ומה לעשות אם לא.</p>
+ <p style="margin:6px 0"><b>המכשיר שזוהה:</b> ${e.name}</p>
+ <ul class="dlist">${st(heb,'יש קול עברי להקראה','לא נמצא קול עברי – ההקראה עלולה לא להישמע או להישמע באנגלית')}${st(mic,'זיהוי דיבור זמין – אפשר להשתמש בהקשבה לקריאה','זיהוי דיבור לא זמין – ההורה נותן ציון לקריאה בכפתורים')}${V.micErr?`<li class="dno"><span>!</span>שגיאה אחרונה במיקרופון: ${esc(String(V.micErr))}</li>`:''}</ul>
+ <p style="margin:10px 0 4px"><b>שלבי הבדיקה:</b></p>
+ <ol class="dsteps"><li>מגבירים את עוצמת הקול ולוחצים <b>בדיקת רמקול</b> – צריך לשמוע "שלום, אני מדבר" בעברית.</li><li>לוחצים <b>בדיקת מיקרופון</b>, מאשרים את המיקרופון אם הדפדפן שואל, ואומרים משפט קצר בקול – תוך 5 שניות יופיע מה נשמע.</li></ol>
+ <div class="row"><button class="btn alt" id="tSpk" style="min-height:44px;font-size:17px">🔊 בדיקת רמקול</button><button class="btn alt" id="tMic" style="min-height:44px;font-size:17px" ${mic?'':'disabled'}>🎤 בדיקת מיקרופון (5 שניות)</button></div>
+ <p class="dout" id="diagOut" aria-live="polite"></p>
+ <p style="margin:10px 0 4px"><b>מה לעשות במכשיר הזה:</b></p><ul class="dtips">${diagTips(e).map(x=>`<li>${x}</li>`).join('')}</ul>
+ <details class="dall"><summary>הוראות לכל המכשירים</summary>${[['android','אנדרואיד'],['ios','אייפון / אייפד'],['windows','מחשב Windows'],['mac','מחשב מק'],['firefox','Firefox']].map(([k,n])=>`<p><b>${n}</b></p><ul class="dtips">${DIAG_ALL[k].map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</details></div>`;
+}
+function micHelp(c){return c==='not_granted'||c==='not-allowed'||c==='NotAllowedError'?'המיקרופון חסום. לוחצים על המנעול ליד כתובת האתר ← מיקרופון ← אפשר, ואז מנסים שוב.':c==='network'?'אין חיבור לשירות זיהוי הדיבור. בודקים שיש אינטרנט ומנסים שוב.':c==='audio-capture'?'לא נמצא מיקרופון. בודקים שהמיקרופון מחובר ונבחר בהגדרות המכשיר.':'קוד שגיאה: '+c+'. נסו לרענן את הדף, או לעבור לדפדפן המומלץ למכשיר.'}
 function parent(){
  const rows=ALL.map(s=>`<tr><td>${s.lv}</td><td class="nik">${s.t}</td><td>${P.res[s.id]!=null?Math.round(P.res[s.id]*100)+'%':'—'}</td></tr>`).join('');
  const h=P.hist.slice(-5),avg=h.length?Math.round(h.reduce((a,b)=>a+b.r,0)/h.length*100):null;
@@ -750,7 +785,7 @@ function parent(){
  <label>רמה: <select id="lvSel">${LV.map(l=>`<option value="${l.n}" ${l.n===P.lvl?'selected':''}>${l.n}</option>`).join('')}</select></label>
  <label><input type="checkbox" id="oneChk" ${P.one?'checked':''}> קריאה משפט אחר משפט (מומלץ לקוראים מתחילים)</label>
  <label><input type="checkbox" id="autoChk" ${sayOn()?'checked':''}> הקראה אוטומטית של כל ההוראות (שאלות, משוב וסיכום)</label>
- <div class="card" style="margin:10px 0"><b>בדיקת רמקול ומיקרופון</b><p class="note" id="diag">מצב: רמקול – ${T?'קול Claude':hasSpeech?'קול הדפדפן'+(voice?' (יש עברית)':' (לא נמצא קול עברי)'):'לא זמין'} · מיקרופון – ${D?(window.claude?'דרך Claude':'דרך הדפדפן'):'לא זמין כאן'}${V.micErr?' · שגיאה אחרונה: '+V.micErr:''}</p><div class="row"><button class="btn alt" id="tSpk" style="min-height:44px;font-size:17px">בדיקת רמקול</button><button class="btn alt" id="tMic" style="min-height:44px;font-size:17px" ${D?'':'disabled'}>בדיקת מיקרופון (5 שניות)</button></div><p class="note" id="diagOut"></p></div><p class="note">רמקול: ${T?'קול Claude פעיל.':hasSpeech?'קול הדפדפן (ייתכן שאין בו עברית).':'לא זמין במכשיר הזה.'} · הקשבה לקריאה: ${D?'זמינה – המיקרופון מזהה את הקריאה ונותן ציון.':'לא זמינה כאן (נדרש Chrome במחשב/טאבלט) – ההורה נותן ציון בכפתורים.'}</p>
+ ${diagHTML()}
  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>רמה</th><th>סיפור</th><th>הכי טוב</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="note">ההתקדמות נשמרת בדפדפן של המכשיר הזה בלבד.</p>
  <div class="row"><button class="btn alt" id="reset">${V.resetArm?'בטוח? לחץ שוב למחיקה':'איפוס התקדמות'}</button></div></section>`;
@@ -868,9 +903,9 @@ function bind(){
  if(V.scr==='parent'){
   const ls=document.getElementById('lvSel');ls.onchange=()=>{P.lvl=+ls.value;P.maxLvl=Math.max(P.maxLvl,P.lvl);V.tab=P.lvl;save();render()};
   const out=m=>{const o=document.getElementById('diagOut');if(o)o.textContent=m};
-  on('tSpk',()=>{out('מנסה להשמיע: "שָׁלוֹם, אֲנִי מְדַבֵּר"...');speak('שָׁלוֹם, אֲנִי מְדַבֵּר',()=>out('ההשמעה הסתיימה. אם לא שמעת כלום – בדוק עוצמת קול, ושהכרטיסייה לא מושתקת.'))});
+  on('tSpk',()=>{const heb=!!T||(hasSpeech&&!!voice);out('מנסה להשמיע: "שלום, אני מדבר"...');speak('שָׁלוֹם, אֲנִי מְדַבֵּר',()=>out(heb?'ההשמעה הסתיימה. שמעת "שלום, אני מדבר" בעברית? מצוין – ההקראה עובדת. לא שמעת? בודקים עוצמת קול (מדיה), שהכרטיסייה לא מושתקת, ושמתג השקט באייפון כבוי.':'ההשמעה הסתיימה, אבל במכשיר הזה לא נמצא קול עברי – לכן ייתכן שלא שמעת כלום או ששמעת אנגלית. ראו "מה לעשות במכשיר הזה" למטה.'))});
   on('tMic',()=>{let pr;try{pr=D.start()}catch(e){pr=Promise.reject(e)}rec={buf:'',part:'',on:true,key:-1,test:true};out('מקשיב... אמור משהו בקול');
-   Promise.resolve(pr).then(()=>{setTimeout(()=>{rec.on=false;D.stop().catch(()=>{}).then(()=>out((rec.buf+' '+rec.part).trim()?'המיקרופון עובד! שמעתי: '+(rec.buf+' '+rec.part).trim():'המיקרופון נפתח אבל לא זוהו מילים. נסה לדבר קרוב וחזק יותר.'))},5000)},e=>{rec.on=false;const c=(e&&(e.code||e.name||e.message))||'unknown';V.micErr=c;out('המיקרופון לא נפתח. קוד: '+c)})});
+   Promise.resolve(pr).then(()=>{setTimeout(()=>{rec.on=false;Promise.resolve(D.stop()).catch(()=>{}).then(()=>out((rec.buf+' '+rec.part).trim()?'✓ המיקרופון עובד! שמעתי: "'+(rec.buf+' '+rec.part).trim()+'". אם המילים דומות למה שאמרת – ההקשבה לקריאה תעבוד טוב.':'המיקרופון נפתח, אבל לא זוהו מילים. מדברים קרוב יותר ובקול ברור, ובודקים שנבחר המיקרופון הנכון בהגדרות המכשיר.'))},5000)},e=>{rec.on=false;const c=(e&&(e.code||e.name||e.message))||'unknown';V.micErr=c;out('המיקרופון לא נפתח. '+micHelp(c))})});
   document.getElementById('oneChk').onchange=e=>{P.one=e.target.checked;save()};
   document.getElementById('autoChk').onchange=e=>{P.say=e.target.checked;save()};
   on('reset',()=>{if(!V.resetArm){V.resetArm=true;render();return}P={...P0,res:{},rd:{},hist:[],seen:['dog'],name:P.name};save();V.resetArm=false;V.tab=1;V.scr='home';render()});
