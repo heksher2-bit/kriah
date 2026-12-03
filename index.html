@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבינים (v17)</title>
+<title>קוראים ומבינים (v18)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -215,6 +215,15 @@ h2{color:var(--cc,var(--vio))}
 @media(max-width:420px){.fbnames{grid-template-columns:1fr}}
 .fbimp{margin:18px 0 8px;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,var(--c2b),var(--c6b));border-inline-start:6px solid var(--c1)}
 .fbimp p{margin:0;font-size:26px;font-weight:900;color:#e0367f}.fbimp span{font:600 17px 'Frank Ruhl Libre',serif;color:var(--ink)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.pod{display:grid;justify-items:center;gap:2px;padding:12px 6px;border-radius:18px;text-align:center}
+.pod .medal{font-size:36px;line-height:1}.pod b{font:800 21px 'Frank Ruhl Libre',serif;word-break:break-word}
+.pod .pst{display:flex;align-items:center;gap:3px;font:700 18px Rubik}.pod .pst svg{width:18px;height:18px}
+.pod .pnum{font-size:13px;color:inherit;opacity:.75}
+.pod.p1{order:2;background:linear-gradient(180deg,#fff1b8,#ffd84d);min-height:160px;color:#5a3d00}
+.pod.p2{order:1;background:linear-gradient(180deg,#eef1f6,#c9d3e3);min-height:130px;color:#2b3446}
+.pod.p3{order:3;background:linear-gradient(180deg,#ffe3cc,#f0b27a);min-height:110px;color:#5a2f0a}
+.pod.me{outline:4px solid #e0367f;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -492,7 +501,26 @@ let DB={cur:null,kids:{}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.kids)DB=d}catch(e){}
 let OLD=null;try{OLD=JSON.parse(localStorage.getItem('kriah_v4')||'null')}catch(e){}
 let P={...P0};
-function loadKid(n){DB.cur=n;P={...P0,...(DB.kids[n]||{})};if(!CD[P.char])P.char='dog';P.name=n}
+/* ---------- shared leaderboard + private visit log (parent's Google Sheet) ---------- */
+const API='https://script.google.com/macros/s/AKfycbyEeDb-ONy1UjTfDL3I9BdG6ol31V0lBeVwxBOqq7uDVfBRtLVrwQCg8eQLGz5c9nhw/exec';
+let GEO=null;
+function geo(){if(GEO)return GEO;GEO=fetch('https://ipwho.is/?fields=region,city,country_code').then(r=>r.json()).then(j=>({r:j.region||'',c:j.city||''})).catch(()=>({r:'',c:''}));return GEO}
+function device(){const u=navigator.userAgent;return /iPad|Tablet/i.test(u)?'טאבלט':/iPhone|Android.*Mobile/i.test(u)?'טלפון':/Android/i.test(u)?'טאבלט':'מחשב'}
+function api(params){const q=new URLSearchParams(params).toString();return fetch(API+'?'+q).then(r=>r.json()).then(j=>{if(j&&j.top){V.top=j.top;V.topErr=false;if(V.scr==='home')drawTop()}return j}).catch(()=>{if(!V.top)V.topErr=true;if(V.scr==='home')drawTop()})}
+let VISITED='';
+function logVisit(){if(!P.name||VISITED===P.uid)return;VISITED=P.uid;geo().then(g=>api({a:'visit',n:P.name,r:g.r,c:g.c,d:device()}))}
+function syncScore(){if(!P.name||!P.uid)return;api({a:'score',u:P.uid,n:P.name,s:P.stars,l:P.lvl})}
+function loadTop(){api({a:'top'})}
+function topHTML(){
+ if(!V.top)return `<p class="note">${V.topErr?'לא הצלחנו לטעון את הטבלה כרגע.':'טוֹעֵן...'}</p>`;
+ if(!V.top.length)return `<p class="nik" style="font-size:20px">עוֹד אֵין אַלּוּפִים – אוּלַי תִּהְיֶה הָרִאשׁוֹן?</p>`;
+ const M=['🥇','🥈','🥉'],cls=['p1','p2','p3'];
+ const me=V.top.findIndex(t=>t.n===P.name&&t.s===P.stars);
+ return `<div class="podium">${V.top.map((t,i)=>`<div class="pod ${cls[i]}${i===me?' me':''}"><span class="medal">${M[i]}</span><b>${esc(t.n)}</b><span class="pst">${I.star}${Number(t.s)||0}</span><span class="pnum">מָקוֹם ${['רִאשׁוֹן','שֵׁנִי','שְׁלִישִׁי'][i]}</span></div>`).join('')}</div>
+ ${me<0?`<p class="nik" style="font-size:18px;margin:10px 0 0">יֵשׁ לְךָ ${P.stars} כּוֹכָבִים. ${V.top.length===3?'צָרִיךְ עוֹד '+Math.max(1,V.top[2].s-P.stars+1)+' כְּדֵי לְהִכָּנֵס לַטַּבְלָה!':'שַׂחֵק וְתִכָּנֵס לַטַּבְלָה!'}</p>`:`<p class="nik" style="font-size:18px;margin:10px 0 0">כָּל הַכָּבוֹד! אַתָּה בַּטַּבְלָה!</p>`}`;
+}
+function drawTop(){const b=document.getElementById('topBox');if(b)b.innerHTML=topHTML()}
+function loadKid(n){DB.cur=n;P={...P0,...(DB.kids[n]||{})};if(!CD[P.char])P.char='dog';P.name=n;if(!P.uid)P.uid=Math.random().toString(36).slice(2)+Date.now().toString(36)}
 if(DB.cur&&DB.kids[DB.cur])loadKid(DB.cur);
 function save(){if(!DB.cur)return;DB.kids[DB.cur]=P;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 const unlocked=c=>P.stars>=c.need;
@@ -608,6 +636,7 @@ function home(){
  return topBar(false)+`<section class="card"><div class="hero"><div class="av">${chSvg(P.char)}</div><div>
   <div class="bub">${V.msg||'שָׁלוֹם <span class="curname">'+esc(P.name||'')+'</span>! בּוֹא נִקְרָא סִפּוּר יַחַד.'}</div><div class="row" style="margin-top:8px"><button class="btn alt" id="switchKid" style="min-height:40px;font-size:16px">לֹא אֲנִי? הַחְלָפַת שַׂחְקָן</button></div></div></div>
   <div class="row"><button class="btn big" data-go="${r.id}">${I.book} הַסִּפּוּר הַבָּא: ${r.t}</button></div></section>
+ <section class="card"><h2>🏆 טַבְלַת הָאַלּוּפִים</h2><div id="topBox">${topHTML()}</div></section>
  <section class="card"><h2>חַיּוֹת הַמַּחְמָד שֶׁלִּי</h2>
   <div class="shelf">${CH.map(c=>`<button class="pet${unlocked(c)?'':' lock'}${P.char===c.id?' on':''}" data-ch="${c.id}" ${unlocked(c)?'':'disabled'} aria-label="${unlocked(c)?c.n:'נעול'}">${chSvg(c.id)}<span>${unlocked(c)?c.n:c.need+'★'}</span></button>`).join('')}</div>
   ${np?`<p class="nik" style="font-size:20px;margin:12px 0 4px">עוֹד ${np.need-P.stars} כּוֹכָבִים וּ${np.n} יַצְטָרֵף אֵלֶיךָ!</p><div class="prog"><i style="width:${Math.max(4,Math.min(100,(P.stars-prev)/(np.need-prev)*100))}%"></i></div>`:'<p class="nik" style="font-size:20px">אָסַפְתָּ אֶת כָּל חַיּוֹת הַמַּחְמָד!</p>'}
@@ -708,7 +737,7 @@ function sendFb(){
  if(!F.type&&!F.rate&&!F.text.trim()){F.state='';document.getElementById('fbErr').textContent='בחר סוג משוב, דירוג, או כתוב משהו 🙂';sayI('בְּחַר מָה תִּרְצֶה לְסַפֵּר, אוֹ כְּתֹב לָנוּ.');return}
  const d=new URLSearchParams();d.append(FB_F.type,t?t[2]:'');d.append(FB_F.rate,r?r[2]:'');d.append(FB_F.text,F.text.trim());
  const kid=(F.kid!=null?F.kid:(P.name||'')).trim(),par=(F.parent!=null?F.parent:(P.parent||'')).trim();if(par){P.parent=par;save()}
- d.append(FB_F.kid,kid);d.append(FB_F.parent,par);d.append(FB_F.info,'רמה '+P.lvl+' | v17 | '+new Date().toLocaleString('he-IL'));
+ d.append(FB_F.kid,kid);d.append(FB_F.parent,par);d.append(FB_F.info,'רמה '+P.lvl+' | v18 | '+new Date().toLocaleString('he-IL'));
  F.state='sending';render();
  fetch(FB_URL,{method:'POST',mode:'no-cors',body:d}).then(()=>{F.state='sent';render();party(50);sfx(P.char);sayI('תּוֹדָה רַבָּה! הַמָּשׁוֹב שֶׁלְּךָ נִשְׁלַח.')},()=>{F.state='err';render()});
 }
@@ -768,7 +797,7 @@ function finish(){
  else if(st.lv===P.lvl&&same.length===2&&same.every(h=>h.r<.4)&&P.lvl>1){P.lvl--;V.tab=P.lvl;say+=' נִתְאַמֵּן עוֹד קְצָת בְּרָמָה '+P.lvl+'.'}
  const newCh=CH.filter(unlocked).map(c=>c.id).find(id=>!before.includes(id)&&!P.seen.includes(id));
  if(newCh)P.seen.push(newCh);
- party(70);sfx('tada');setTimeout(()=>sfx('kid'),700);save();V.endInfo={n,first,got:got+V.rdStars,skipped,say,newCh,rd};V.scr='end';V.msg='';render();scrollTo(0,0);speak(endText(V.endInfo));
+ party(70);sfx('tada');syncScore();setTimeout(()=>sfx('kid'),700);save();V.endInfo={n,first,got:got+V.rdStars,skipped,say,newCh,rd};V.scr='end';V.msg='';render();scrollTo(0,0);speak(endText(V.endInfo));
 }
 function bindSize(){const t=document.getElementById('txt');const set=d=>{V.fs=Math.max(20,Math.min(46,(V.fs||parseInt(getComputedStyle(t).fontSize))+d));t.style.setProperty('--fs',V.fs+'px')};
  const p=document.getElementById('fp'),m=document.getElementById('fm');if(p)p.onclick=()=>set(2);if(m)m.onclick=()=>set(-2)}
@@ -778,13 +807,13 @@ function bind(){
  if(V.scr==='who'){
   const greet=()=>sayI('שָׁלוֹם '+P.name+'! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.');
   on('sayWho',()=>sayI('שָׁלוֹם '+DB.cur+'! זֶה אַתָּה? אִם כֵּן, לְחַץ עַל הַכַּפְתּוֹר הַיָּרֹק. אִם לֹא, לְחַץ עַל זֶה לֹא אֲנִי.'));
-  on('isMe',()=>{loadKid(DB.cur);V.tab=P.lvl;V.scr='home';V.msg='';render();sfx(P.char);greet()});
+  on('isMe',()=>{loadKid(DB.cur);save();logVisit();syncScore();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx(P.char);greet()});
   on('notMe',()=>{V.whoStep='pick';render();sayI(Object.keys(DB.kids).length?'בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ. אִם אַתָּה חָדָשׁ, כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.':'כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ.')});
-  app.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>{loadKid(b.dataset.kid);save();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx(P.char);sayI('שָׁלוֹם '+P.name+'! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.')});
+  app.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>{loadKid(b.dataset.kid);save();logVisit();syncScore();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx(P.char);sayI('שָׁלוֹם '+P.name+'! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.')});
   const f=document.getElementById('kidForm');if(f)f.onsubmit=e=>{e.preventDefault();const n=document.getElementById('kidName').value.trim().slice(0,16);
    if(!n){document.getElementById('kidErr').textContent='צריך לכתוב כינוי 🙂';return}
    if(DB.kids[n]){document.getElementById('kidErr').textContent='הכינוי הזה כבר קיים – אפשר לבחור בו למעלה, או לכתוב כינוי אחר.';return}
-   const first=!Object.keys(DB.kids).length;DB.kids[n]=first&&OLD?{...OLD}:{};loadKid(n);save();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx('tada');party(40);sayI('שָׁלוֹם '+n+'! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.')};
+   const first=!Object.keys(DB.kids).length;DB.kids[n]=first&&OLD?{...OLD}:{};loadKid(n);save();logVisit();syncScore();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx('tada');party(40);sayI('שָׁלוֹם '+n+'! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.')};
   if(!Object.keys(DB.kids).length)setTimeout(()=>{const i=document.getElementById('kidName');if(i)i.focus()},50);
  }
  on('switchKid',()=>{V.scr='who';V.whoStep='pick';render()});
@@ -864,7 +893,7 @@ function finishRec(r){if(r.test)return;
  if(V.scr==='read')render();
  if(!text){V.micErr='silence';V.micMsg='לא שמעתי. קרא קצת יותר חזק ונסה שוב.';if(V.scr==='read')render()}
 }
-render();
+render();loadTop();
 function wireD(d){D=d;
   d.onPartial(({text})=>{if(rec&&rec.on){rec.part=text;live()}});
   d.onFinal(({text})=>{if(rec){rec.buf+=' '+text;rec.part='';if(rec.on)live()}});
