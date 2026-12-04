@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבינים (v19)</title>
+<title>קוראים ומבינים (v20)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -470,6 +470,7 @@ function questionSet(st,round){
   return {...q,o:p.map(k=>q.o[k]),a:q.a.map(x=>p.indexOf(x))}});
 }
 
+if(/collect/.test(location.search))setTimeout(()=>{window.__K={LV,HOW,GOOD,OOPS,PETMSG,CH,LET,fkey,frags}},0);
 const ALL=LV.flatMap(l=>l.st.map(s=>({...s,lv:l.n})));
 const HOW={two:'הַקִּיפוּ אֶת שְׁנֵי הַמִּשְׁפָּטִים הַנְּכוֹנִים.',not:'הַקִּיפוּ אֶת הַמִּשְׁפָּט שֶׁאֵינוֹ נָכוֹן.',one:'הַקִּיפוּ רַק תְּשׁוּבָה אַחַת נְכוֹנָה.',all:'הַקִּיפוּ אֶת כָּל הַתְּשׁוּבוֹת הַנְּכוֹנוֹת.',find:'מִצְאוּ אֶת הַמִּשְׁפָּט בַּסִּפּוּר וְגַעוּ בּוֹ.'};
 const GOOD=['כָּל הַכָּבוֹד!','קָרָאתָ יָפֶה!','מְצֻיָּן!','נָכוֹן מְאוֹד!','אַלּוּף!'];
@@ -535,13 +536,35 @@ let T=null,D=null,hasSpeech='speechSynthesis' in window,voice=null;
 function pickVoice(){if(!hasSpeech)return;const v=speechSynthesis.getVoices();voice=v.find(x=>/^(he|iw)/i.test(x.lang))||null}
 if(hasSpeech){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const plain=t=>t.replace(/["״]/g,'');
+/* recorded voice: Microsoft Edge Hebrew neural voice, prepared ahead of time in audio/ (works on every device).
+   Anything without a recording falls back to the device voice. */
+const fkey=s=>{s=plain(s).replace(/\s+/g,' ').trim();let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)}return (x>>>0).toString(36)};
+const frags=t=>plain(t).replace(/\s+/g,' ').trim().split(/(?<=[.!?:])\s+/).filter(Boolean);
+const AUD={map:null,el:null,file:'',run:0,timer:0,unlocked:false};
+try{fetch('audio/manifest.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.map)AUD.map=j.map}).catch(()=>{})}catch(e){}
+function aEl(){if(!AUD.el){AUD.el=new Audio();AUD.el.preload='auto'}return AUD.el}
+function unlockAudio(){if(AUD.unlocked||!AUD.map)return;AUD.unlocked=true;const e=aEl();if(!e.src){e.src='audio/ui.mp3';AUD.file='ui'}e.muted=true;const p=e.play();if(p)p.then(()=>{e.pause();e.muted=false},()=>{e.muted=false})}
+document.addEventListener('pointerdown',unlockAudio,{capture:true});
+function playSeg(seg,run,next){
+ const [file,start,dur]=seg,e=aEl();
+ const go=()=>{if(run!==AUD.run)return;try{e.currentTime=start}catch(x){}e.muted=false;const p=e.play();
+  const stop=()=>{if(run!==AUD.run)return;e.pause();next()};
+  if(p)p.then(()=>{AUD.timer=setTimeout(stop,dur*1000+60)},()=>next());else AUD.timer=setTimeout(stop,dur*1000+60)};
+ if(AUD.file!==file){AUD.file=file;e.src='audio/'+file+'.mp3';e.addEventListener('loadedmetadata',go,{once:true});e.load()}
+ else if(e.readyState>=1)go();else e.addEventListener('loadedmetadata',go,{once:true});
+}
 function speak(t,onend){
- if(T){T.speak(plain(t),{language:'he',rate:1.2}).then(()=>onend&&onend(),()=>browserSpeak(t,onend));return}
- browserSpeak(t,onend)}
+ hush();const run=++AUD.run,parts=frags(t);let i=0;
+ const done=()=>{if(run===AUD.run)onend&&onend()};
+ const step=()=>{if(run!==AUD.run)return;if(i>=parts.length)return done();const f=parts[i++],seg=AUD.map&&AUD.map[fkey(f)];
+  if(seg)playSeg(seg,run,step);else if(T)T.speak(f,{language:'he',rate:1.2}).then(step,()=>browserSpeak(f,step));else browserSpeak(f,step)};
+ step();
+}
 function browserSpeak(t,onend){
  if(!hasSpeech){onend&&onend();return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(t));u.lang='he-IL';if(voice)u.voice=voice;u.rate=1.2;u.onend=u.onerror=()=>{onend&&onend()};speechSynthesis.speak(u)}catch(e){onend&&onend()}}
-function hush(){try{T?T.stop():hasSpeech&&speechSynthesis.cancel()}catch(e){}}
+ try{const u=new SpeechSynthesisUtterance(plain(t));u.lang='he-IL';if(voice)u.voice=voice;u.rate=1.2;u.onend=u.onerror=()=>{onend&&onend()};speechSynthesis.speak(u)}catch(e){onend&&onend()}}
+function preloadStory(id){if(!AUD.map)return;try{const a=new Audio();a.preload='auto';a.src='audio/s_'+id+'.mp3'}catch(e){}}
+function hush(){AUD.run++;clearTimeout(AUD.timer);try{AUD.el&&AUD.el.pause()}catch(e){}try{T?T.stop():hasSpeech&&speechSynthesis.cancel()}catch(e){}}
 const spkBtn=(t,cls='ib')=>`<button class="${cls}" data-say="${encodeURIComponent(t)}" aria-label="הקראה">${I.spk}</button>`;
 /* reading-aloud scoring */
 const norm=w=>w.replace(/[֑-ׇ]/g,'').replace(/[^א-ת]/g,'').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');
@@ -742,7 +765,7 @@ function sendFb(){
  if(!F.type&&!F.rate&&!F.text.trim()){F.state='';document.getElementById('fbErr').textContent='בחר סוג משוב, דירוג, או כתוב משהו 🙂';sayI('בְּחַר מָה תִּרְצֶה לְסַפֵּר, אוֹ כְּתֹב לָנוּ.');return}
  const d=new URLSearchParams();d.append(FB_F.type,t?t[2]:'');d.append(FB_F.rate,r?r[2]:'');d.append(FB_F.text,F.text.trim());
  const kid=(F.kid!=null?F.kid:(P.name||'')).trim(),par=(F.parent!=null?F.parent:(P.parent||'')).trim();if(par){P.parent=par;save()}
- d.append(FB_F.kid,kid);d.append(FB_F.parent,par);d.append(FB_F.info,'רמה '+P.lvl+' | v19 | '+new Date().toLocaleString('he-IL'));
+ d.append(FB_F.kid,kid);d.append(FB_F.parent,par);d.append(FB_F.info,'רמה '+P.lvl+' | v20 | '+new Date().toLocaleString('he-IL'));
  F.state='sending';render();
  fetch(FB_URL,{method:'POST',mode:'no-cors',body:d}).then(()=>{F.state='sent';render();party(50);sfx(P.char);sayI('תּוֹדָה רַבָּה! הַמָּשׁוֹב שֶׁלְּךָ נִשְׁלַח.')},()=>{F.state='err';render()});
 }
@@ -762,12 +785,12 @@ function diagTips(e){const t=[];
  if(DIAG_ALL[e.os])t.push(...DIAG_ALL[e.os]);
  if(!t.length)t.push('מומלץ: Chrome באנדרואיד, Safari באייפון, Edge במחשב Windows.');return t}
 function diagHTML(){
- const e=env(),heb=!!T||(hasSpeech&&!!voice),mic=!!D;
+ const e=env(),heb=!!AUD.map||!!T||(hasSpeech&&!!voice),mic=!!D;
  const st=(ok,yes,no)=>`<li class="${ok?'dok':'dno'}"><span>${ok?'✓':'✗'}</span>${ok?yes:no}</li>`;
  return `<div class="card diag" style="margin:10px 0"><b style="font-size:20px">בדיקת רמקול ומיקרופון</b>
  <p class="note" style="margin:4px 0 8px">ההקראה וההקשבה משתמשות בקול ובזיהוי הדיבור של המכשיר עצמו, ולכן הן עובדות אחרת בכל מכשיר ודפדפן. כאן בודקים מה עובד במכשיר הזה ומה לעשות אם לא.</p>
  <p style="margin:6px 0"><b>המכשיר שזוהה:</b> ${e.name}</p>
- <ul class="dlist">${st(heb,'יש קול עברי להקראה','לא נמצא קול עברי – ההקראה עלולה לא להישמע או להישמע באנגלית')}${st(mic,'זיהוי דיבור זמין – אפשר להשתמש בהקשבה לקריאה','זיהוי דיבור לא זמין – ההורה נותן ציון לקריאה בכפתורים')}${V.micErr?`<li class="dno"><span>!</span>שגיאה אחרונה במיקרופון: ${esc(String(V.micErr))}</li>`:''}</ul>
+ <ul class="dlist">${st(heb,AUD.map?'הקראה בקול עברי מוקלט – עובדת בכל מכשיר':'יש קול עברי להקראה','לא נמצא קול עברי – ההקראה עלולה לא להישמע או להישמע באנגלית')}${st(mic,'זיהוי דיבור זמין – אפשר להשתמש בהקשבה לקריאה','זיהוי דיבור לא זמין – ההורה נותן ציון לקריאה בכפתורים')}${V.micErr?`<li class="dno"><span>!</span>שגיאה אחרונה במיקרופון: ${esc(String(V.micErr))}</li>`:''}</ul>
  <p style="margin:10px 0 4px"><b>שלבי הבדיקה:</b></p>
  <ol class="dsteps"><li>מגבירים את עוצמת הקול ולוחצים <b>בדיקת רמקול</b> – צריך לשמוע "שלום, אני מדבר" בעברית.</li><li>לוחצים <b>בדיקת מיקרופון</b>, מאשרים את המיקרופון אם הדפדפן שואל, ואומרים משפט קצר בקול – תוך 5 שניות יופיע מה נשמע.</li></ol>
  <div class="row"><button class="btn alt" id="tSpk" style="min-height:44px;font-size:17px">🔊 בדיקת רמקול</button><button class="btn alt" id="tMic" style="min-height:44px;font-size:17px" ${mic?'':'disabled'}>🎤 בדיקת מיקרופון (5 שניות)</button></div>
@@ -812,7 +835,7 @@ function micAbort(){
  if(window.claude){try{D.stop()}catch(e){}}
 }
 function micOff(){micAbort();if(D&&!window.claude){try{D.stop()}catch(e){}}}
-function startStory(id){const base=ALL.find(s=>s.id===id),round=((P.plays||{})[id]||0)%5;V.round=round;V.story={...base,q:questionSet(base,round)};V.rdRes={};V.si=0;V.whole=!P.one;V.fs=null;V.qi=0;V.ans=V.story.q.map(()=>({sel:[],tries:0,done:false,first:false,wrong:null,pick:null,fb:'',fbc:''}));V.scr='read';render();scrollTo(0,0);sayI(V.whole?'קְרָא אֶת הַסִּפּוּר בְּקוֹל. כְּשֶׁתְּסַיֵּם, לְחַץ עַל לַשְּׁאֵלוֹת.':READ_TIP,()=>{if(V.scr==='read'&&!(rec&&rec.on)){micStart();render()}})}
+function startStory(id){preloadStory(id);const base=ALL.find(s=>s.id===id),round=((P.plays||{})[id]||0)%5;V.round=round;V.story={...base,q:questionSet(base,round)};V.rdRes={};V.si=0;V.whole=!P.one;V.fs=null;V.qi=0;V.ans=V.story.q.map(()=>({sel:[],tries:0,done:false,first:false,wrong:null,pick:null,fb:'',fbc:''}));V.scr='read';render();scrollTo(0,0);sayI(V.whole?'קְרָא אֶת הַסִּפּוּר בְּקוֹל. כְּשֶׁתְּסַיֵּם, לְחַץ עַל לַשְּׁאֵלוֹת.':READ_TIP,()=>{if(V.scr==='read'&&!(rec&&rec.on)){micStart();render()}})}
 function goQ(i){V.qi=i;V.scr='quest';render();scrollTo(0,0);{const q=V.story.q[i],a=V.ans[i];if(!a.done)sayI((q.p?q.p+' ':'')+HOW[q.k])}}
 function check(ok,wrong){
  const q=V.story.q[V.qi],a=V.ans[V.qi],multi=q.k==='two'||q.k==='all';
@@ -840,15 +863,15 @@ function on(id,f){const e=document.getElementById(id);if(e)e.onclick=f}
 function bind(){
  on('snd',()=>{P.sound=!P.sound;save();render();if(P.sound)sfx('pop')});
  if(V.scr==='who'){
-  const greet=()=>sayI('שָׁלוֹם '+P.name+'! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.');
-  on('sayWho',()=>sayI('שָׁלוֹם '+DB.cur+'! זֶה אַתָּה? אִם כֵּן, לְחַץ עַל הַכַּפְתּוֹר הַיָּרֹק. אִם לֹא, לְחַץ עַל זֶה לֹא אֲנִי.'));
+  const greet=()=>sayI('שָׁלוֹם חָבֵר! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.');
+  on('sayWho',()=>sayI('שָׁלוֹם חָבֵר! זֶה אַתָּה? אִם כֵּן, לְחַץ עַל הַכַּפְתּוֹר הַיָּרֹק. אִם לֹא, לְחַץ עַל זֶה לֹא אֲנִי.'));
   on('isMe',()=>{loadKid(DB.cur);save();logVisit();syncScore();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx(P.char);greet()});
   on('notMe',()=>{V.whoStep='pick';render();sayI(Object.keys(DB.kids).length?'בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ. אִם אַתָּה חָדָשׁ, כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.':'כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ.')});
-  app.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>{loadKid(b.dataset.kid);save();logVisit();syncScore();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx(P.char);sayI('שָׁלוֹם '+P.name+'! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.')});
+  app.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>{loadKid(b.dataset.kid);save();logVisit();syncScore();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx(P.char);sayI('שָׁלוֹם חָבֵר! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.')});
   const f=document.getElementById('kidForm');if(f)f.onsubmit=e=>{e.preventDefault();const n=document.getElementById('kidName').value.trim().slice(0,16);
    if(!n){document.getElementById('kidErr').textContent='צריך לכתוב כינוי 🙂';return}
    if(DB.kids[n]){document.getElementById('kidErr').textContent='הכינוי הזה כבר קיים – אפשר לבחור בו למעלה, או לכתוב כינוי אחר.';return}
-   const first=!Object.keys(DB.kids).length;DB.kids[n]=first&&OLD?{...OLD}:{};loadKid(n);save();logVisit();syncScore();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx('tada');party(40);sayI('שָׁלוֹם '+n+'! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.')};
+   const first=!Object.keys(DB.kids).length;DB.kids[n]=first&&OLD?{...OLD}:{};loadKid(n);save();logVisit();syncScore();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx('tada');party(40);sayI('שָׁלוֹם חָבֵר! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.')};
   if(!Object.keys(DB.kids).length)setTimeout(()=>{const i=document.getElementById('kidName');if(i)i.focus()},50);
  }
  on('switchKid',()=>{V.scr='who';V.whoStep='pick';render()});
@@ -903,7 +926,7 @@ function bind(){
  if(V.scr==='parent'){
   const ls=document.getElementById('lvSel');ls.onchange=()=>{P.lvl=+ls.value;P.maxLvl=Math.max(P.maxLvl,P.lvl);V.tab=P.lvl;save();render()};
   const out=m=>{const o=document.getElementById('diagOut');if(o)o.textContent=m};
-  on('tSpk',()=>{const heb=!!T||(hasSpeech&&!!voice);out('מנסה להשמיע: "שלום, אני מדבר"...');speak('שָׁלוֹם, אֲנִי מְדַבֵּר',()=>out(heb?'ההשמעה הסתיימה. שמעת "שלום, אני מדבר" בעברית? מצוין – ההקראה עובדת. לא שמעת? בודקים עוצמת קול (מדיה), שהכרטיסייה לא מושתקת, ושמתג השקט באייפון כבוי.':'ההשמעה הסתיימה, אבל במכשיר הזה לא נמצא קול עברי – לכן ייתכן שלא שמעת כלום או ששמעת אנגלית. ראו "מה לעשות במכשיר הזה" למטה.'))});
+  on('tSpk',()=>{const heb=!!AUD.map||!!T||(hasSpeech&&!!voice);out('מנסה להשמיע: "שלום, אני מדבר"...');speak('שָׁלוֹם, אֲנִי מְדַבֵּר',()=>out(heb?'ההשמעה הסתיימה. שמעת "שלום, אני מדבר" בעברית? מצוין – ההקראה עובדת. לא שמעת? בודקים עוצמת קול (מדיה), שהכרטיסייה לא מושתקת, ושמתג השקט באייפון כבוי.':'ההשמעה הסתיימה, אבל במכשיר הזה לא נמצא קול עברי – לכן ייתכן שלא שמעת כלום או ששמעת אנגלית. ראו "מה לעשות במכשיר הזה" למטה.'))});
   on('tMic',()=>{let pr;try{pr=D.start()}catch(e){pr=Promise.reject(e)}rec={buf:'',part:'',on:true,key:-1,test:true};out('מקשיב... אמור משהו בקול');
    Promise.resolve(pr).then(()=>{setTimeout(()=>{rec.on=false;Promise.resolve(D.stop()).catch(()=>{}).then(()=>out((rec.buf+' '+rec.part).trim()?'✓ המיקרופון עובד! שמעתי: "'+(rec.buf+' '+rec.part).trim()+'". אם המילים דומות למה שאמרת – ההקשבה לקריאה תעבוד טוב.':'המיקרופון נפתח, אבל לא זוהו מילים. מדברים קרוב יותר ובקול ברור, ובודקים שנבחר המיקרופון הנכון בהגדרות המכשיר.'))},5000)},e=>{rec.on=false;const c=(e&&(e.code||e.name||e.message))||'unknown';V.micErr=c;out('המיקרופון לא נפתח. '+micHelp(c))})});
   document.getElementById('oneChk').onchange=e=>{P.one=e.target.checked;save()};
