@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבקיעים (v12)</title>
+<title>קוראים ומבקיעים (v13)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +112,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px
 .pet{border:2px solid var(--line);border-radius:16px;background:var(--paper);padding:6px;cursor:pointer;display:grid;justify-items:center;gap:2px;min-height:44px}
 .pet svg{width:62px;height:62px}.pet span{font:600 15px "Frank Ruhl Libre",serif}
 .pet.on{border-color:var(--vio);background:var(--vioBg)}
-.pet.lock svg{filter:grayscale(1) brightness(.3);opacity:.45}.pet.lock span{color:var(--soft);font-family:Rubik}
+.pet.lock svg{filter:grayscale(1) brightness(.3);opacity:.45}.pet.lock span{color:#9a9a9a}.pet .lneed{font:600 13px Rubik,sans-serif;color:#9a9a9a}
 .micbox{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
 .btn.rec{background:#d32f2f;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(211,47,47,.25)}}
@@ -548,7 +548,7 @@ const plain=t=>t.replace(/["״]/g,'');
 const fkey=s=>{s=plain(s).replace(/\s+/g,' ').trim();let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)}return (x>>>0).toString(36)};
 const frags=t=>plain(t).replace(/\s+/g,' ').trim().split(/(?<=[.!?:])\s+/).filter(Boolean);
 const AUD={map:null,el:null,file:'',run:0,timer:0,unlocked:false};
-try{const gm=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);Promise.all([gm('audio/manifest.json'),gm('audio/kadur3.json')]).then(([a,b])=>{const m={...((a&&a.map)||{}),...((b&&b.map)||{})};if(Object.keys(m).length)AUD.map=m}).catch(()=>{}).then(()=>setTimeout(greetEntry,50))}catch(e){setTimeout(greetEntry,50)}
+try{const gm=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);Promise.all([gm('audio/manifest.json'),gm('audio/kadur3.json'),gm('audio/kadur5.json?v=13')]).then(([a,b,c])=>{const m={...((a&&a.map)||{}),...((b&&b.map)||{}),...((c&&c.map)||{})};if(Object.keys(m).length)AUD.map=m}).catch(()=>{}).then(()=>setTimeout(greetEntry,50))}catch(e){setTimeout(greetEntry,50)}
 const GREET={done:false,wait:false};
 function entryText(){const names=Object.keys(DB.kids),cur=DB.cur&&DB.kids[DB.cur];
  return cur&&V.whoStep==='ask'?'שָׁלוֹם חָבֵר! זֶה אַתָּה? אִם כֵּן, לְחַץ עַל הַכַּפְתּוֹר הַיָּרֹק. אִם לֹא, לְחַץ עַל זֶה לֹא אֲנִי.':names.length?'שָׁלוֹם חָבֵר! בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ. אִם אַתָּה חָדָשׁ, כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.':'שָׁלוֹם חָבֵר! כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ.'}
@@ -647,7 +647,7 @@ let V={scr0:1,micErr:'',micMsg:'',rdRes:{},rdStars:0,scr:'who',whoStep:'ask',tab
 const app=document.getElementById('app');
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const curTp=()=>TOPICS.find(t=>t.id===P.topic)||TOPICS[0];
-/* ---------- per-topic gifts (v12) ---------- */
+/* ---------- per-topic gifts (v13) ---------- */
 const NEEDS=[0,6,14,24,34,46,58,72,88,105,125];
 const GRAW={
  teva:[['נֶבֶט','🌱'],['חַמָּנִית','🌻'],['צִבְעוֹנִי','🌷'],['עֵץ','🌳'],['פִּטְרִיָּה','🍄'],['קַקְטוּס','🌵'],['עֲלֵה שַׁלֶּכֶת','🍁'],['פֶּרַח','🌸'],['פַּרְפַּר','🦋'],['דְּבוֹרָה','🐝'],['קֶשֶׁת','🌈']],
@@ -709,7 +709,7 @@ function home(){
   <div class="row"><button class="btn big" data-go="${r.id}">${I.book} הַסִּפּוּר הַבָּא: ${r.t}</button></div><div class="row"><button class="btn alt topicbtn" id="toTopics">📚 נוֹשֵׂא הַסִּפּוּרִים: ${curTp().ic} ${curTp().n} – לְהַחְלָפָה</button></div></section>${curTp().id==='aretz'?`<section class="card" style="text-align:center"><h2>🎬 סִרְטוֹן: מַעֲרֶכֶת הַשֶּׁמֶשׁ</h2><p class="nik" style="font-size:20px">כַּדּוּר הָאָרֶץ, הַיָּרֵחַ וְהַשֶּׁמֶשׁ – בּוֹא נִצְפֶּה!</p><button class="btn big" id="toVid">▶ לִצְפִיָּה בַּסִּרְטוֹן</button></section>`:''}
  <section class="card"><h2>🏆 טַבְלַת הָאַלּוּפִים – ${curTp().ic} ${curTp().n}</h2><div id="topBox">${topHTML()}</div></section>
  <section class="card"><h2>${GT.ttl}</h2>
-  <div class="shelf">${GL.map(c=>`<button class="pet${unlocked(c)?'':' lock'}${comp()===c.id?' on':''}" data-ch="${c.id}" ${unlocked(c)?'':'disabled'} aria-label="${unlocked(c)?c.n:'נעול'}">${chSvg(c.id)}<span>${unlocked(c)?c.n:c.need+'★'}</span></button>`).join('')}</div>
+  <div class="shelf">${GL.map(c=>`<button class="pet${unlocked(c)?'':' lock'}${comp()===c.id?' on':''}" data-ch="${c.id}" ${unlocked(c)?'':'disabled'} aria-label="${unlocked(c)?c.n:c.n+' – נעול'}">${chSvg(c.id)}<span>${c.n}</span>${unlocked(c)?'':`<small class="lneed">${c.need}★</small>`}</button>`).join('')}</div>
   ${np?`<p class="nik" style="font-size:20px;margin:12px 0 4px">עוֹד ${np.need-TS} כּוֹכָבִים, ${GT.more}</p><div class="prog"><i style="width:${Math.max(4,Math.min(100,(TS-prev)/(np.need-prev)*100))}%"></i></div>`:`<p class="nik" style="font-size:20px">${GT.all}</p>`}
   <p class="note">${GT.note}</p></section>
  <section class="card"><h2>כָּל הַסִּפּוּרִים</h2>
