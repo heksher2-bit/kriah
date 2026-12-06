@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>בדיקת משפטים – קוראים ומבקיעים (v4)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:Rubik,Arial,sans-serif;background:#f4f1ea;margin:0;padding:20px;color:#222}main{max-width:720px;margin:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 4px 16px #0001}
+label{display:block;margin:14px 0 6px;font-weight:600}input{font-size:18px;padding:10px;width:100%;box-sizing:border-box;border:3px solid #1b8a3a;border-radius:10px;background:#fff}
+button{font-size:20px;padding:12px 22px;border:0;border-radius:12px;background:#1b8a3a;color:#fff;cursor:pointer;margin-top:16px}button:disabled{background:#aaa}
+#prog{font-size:22px;margin-top:14px;font-weight:700}#log{white-space:pre-wrap;font-size:13px;color:#777;margin-top:10px;max-height:200px;overflow:auto}</style></head><body><main>
+<h1>✅ בדיקת משפטים</h1>
+<p>Google מקשיב לכל משפט שנחתך ובודק שהוא נכון. בסוף יורד קובץ אחד: gemini_clips.json.<br><b>אם הדף נסגר – פותחים שוב ולוחצים התחל: ההתקדמות נשמרת.</b></p>
+<label for="key">מפתח Google (API key) – הדבק כאן:</label><input id="key" type="password" autocomplete="off" placeholder="לחץ כאן והדבק את המפתח (Ctrl+V)">
+<button id="go">▶ התחל בדיקה</button><div id="prog"></div><div id="log"></div></main>
+<script>
+const N=[60, 60, 60, 40, 60, 60, 57, 60, 60, 55, 60, 60, 37, 60, 60, 43, 60, 60, 59, 60, 60, 60, 60, 32];let R={};try{R=JSON.parse(localStorage.getItem('clipsR')||'{}')}catch(e){}
+try{const k=sessionStorage.getItem('gk');if(k)document.getElementById('key').value=k}catch(e){}
+const log=t=>{const l=document.getElementById('log');l.textContent+=t+'\n';l.scrollTop=1e9};const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const prog=()=>{document.getElementById('prog').textContent='נבדקו '+Object.keys(R).length+' מתוך '+N.length+' חלקים'};prog();
+async function pickModel(key){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':key}});const j=await r.json();
+ const t=j.models.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')).filter(n=>/^gemini-\d/.test(n)&&/flash/.test(n)&&!/tts|image|live|audio|lite|thinking|exp/.test(n));
+ const v=n=>parseFloat((n.match(/(\d+(\.\d+)?)/)||[0,0])[1])-(/preview/.test(n)?0.05:0);t.sort((a,b)=>v(b)-v(a));return t[0]}
+async function b64(url){const buf=await (await fetch(url)).arrayBuffer();let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+document.getElementById('go').onclick=async()=>{const key=document.getElementById('key').value.trim();if(!key){alert('צריך להדביק מפתח');return}try{sessionStorage.setItem('gk',key)}catch(e){}
+ const go=document.getElementById('go');go.disabled=true;let M;try{M=await pickModel(key);log('מודל: '+M)}catch(e){log('שגיאה: '+e.message);go.disabled=false;return}
+ for(let i=0;i<N.length;i++){if(R[i])continue;
+  for(let a=0;a<4&&!R[i];a++){try{const data=await b64('audio/gemchk/c'+String(i+1).padStart(2,'0')+'.mp3?v=1');
+   const prompt='This audio contains exactly '+N[i]+' short clips of Hebrew speech. After each clip there is a short beep tone. Transcribe what is said in EACH clip, in Hebrew letters without vowel marks, exactly as spoken (do not correct or guess). If a clip contains two sentences, write both. Return a JSON array of exactly '+N[i]+' strings, one per clip, in order.';
+   const body={contents:[{parts:[{inlineData:{mimeType:'audio/mpeg',data}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:{type:'STRING'}}}};
+   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+   const j=await r.json();const txt=j.candidates&&j.candidates[0].content.parts.map(p=>p.text||'').join('');if(!txt)throw new Error((j.error&&j.error.message)||'אין תשובה');
+   R[i]=JSON.parse(txt);try{localStorage.setItem('clipsR',JSON.stringify(R))}catch(e){}log('חלק '+(i+1)+': '+R[i].length+'/'+N[i])}catch(e){log('חלק '+(i+1)+' ניסיון '+(a+1)+': '+e.message);await sleep(25000)}}
+  prog();await sleep(6000)}
+ const blob=new Blob([JSON.stringify({model:M,R})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gemini_clips.json';document.body.appendChild(a);a.click();
+ document.getElementById('prog').textContent='✔ סיום! הקובץ gemini_clips.json ירד – צרף אותו לשיחה.';go.disabled=false};
+</script></body></html>
