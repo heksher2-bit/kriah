@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבקיעים (v11)</title>
+<title>קוראים ומבקיעים (v12)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -516,10 +516,10 @@ function device(){const u=navigator.userAgent;return /iPad|Tablet/i.test(u)?'ט�
 function api(params){const q=new URLSearchParams(params).toString();return fetch(API+'?'+q).then(r=>r.json()).then(j=>{if(j&&j.top){V.top=j.top;V.topErr=false;if(V.scr==='home')drawTop()}return j}).catch(()=>{if(!V.top)V.topErr=true;if(V.scr==='home')drawTop()})}
 let VISITED='';
 function logVisit(){if(!P.name||VISITED===P.uid)return;VISITED=P.uid;geo().then(g=>api({a:'visit',n:P.name,r:g.r,c:g.c,d:device()}))}
-const API2='';/* כתובת סקריפט טבלאות לפי נושא */
+const API2='https://script.google.com/macros/s/AKfycbx1UTxR5wiNfZmBMXkN20mb3P9npe9b83qkvOe9P2PKo3rxg73KH-ibgkJ_tdHW4N2TcQ/exec';/* כתובת סקריפט טבלאות לפי נושא */
 
 function api2(params){if(!API2)return Promise.resolve(null);const q=new URLSearchParams(params).toString();return fetch(API2+'?'+q).then(r=>r.json()).then(j=>{if(j&&j.top&&j.g){V.tops=V.tops||{};V.tops[j.g]=j.top;if(V.scr==='home')drawTop()}return j}).catch(()=>{V.tops=V.tops||{};V.tops['err_'+params.g]=1;if(V.scr==='home')drawTop()})}
-function syncScore(tp){if(!P.name||!P.uid)return;api({a:'score',u:P.uid,n:P.name,s:P.stars,l:P.lvl});const t=tp||curTp().id;api2({a:'score',u:P.uid,n:P.name,s:tpStars(t),l:P.lvl,g:t})}
+function syncScore(tp){if(!P.name||!P.uid)return;api({a:'score',u:P.uid,n:P.name,s:P.stars,l:P.lvl});const L=tp?[tp]:[...new Set([curTp().id,...Object.keys(P.ts||{}).filter(k=>tpStars(k)>0)])];L.forEach(t=>api2({a:'score',u:P.uid,n:P.name,s:tpStars(t),l:P.lvl,g:t}))}
 function loadTop(){if(API2)api2({a:'top',g:curTp().id});else api({a:'top'})}
 function topHTML(){
  V.tops=V.tops||{};const TPI=curTp().id,LIST=API2?V.tops[TPI]:(TPI==='kadur'?V.top:null),MY=API2?tpStars(TPI):P.stars;
@@ -647,7 +647,7 @@ let V={scr0:1,micErr:'',micMsg:'',rdRes:{},rdStars:0,scr:'who',whoStep:'ask',tab
 const app=document.getElementById('app');
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const curTp=()=>TOPICS.find(t=>t.id===P.topic)||TOPICS[0];
-/* ---------- per-topic gifts (v11) ---------- */
+/* ---------- per-topic gifts (v12) ---------- */
 const NEEDS=[0,6,14,24,34,46,58,72,88,105,125];
 const GRAW={
  teva:[['נֶבֶט','🌱'],['חַמָּנִית','🌻'],['צִבְעוֹנִי','🌷'],['עֵץ','🌳'],['פִּטְרִיָּה','🍄'],['קַקְטוּס','🌵'],['עֲלֵה שַׁלֶּכֶת','🍁'],['פֶּרַח','🌸'],['פַּרְפַּר','🦋'],['דְּבוֹרָה','🐝'],['קֶשֶׁת','🌈']],
