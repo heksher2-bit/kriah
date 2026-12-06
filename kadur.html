@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבקיעים (v10)</title>
+<title>קוראים ומבקיעים (v11)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -647,7 +647,7 @@ let V={scr0:1,micErr:'',micMsg:'',rdRes:{},rdStars:0,scr:'who',whoStep:'ask',tab
 const app=document.getElementById('app');
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const curTp=()=>TOPICS.find(t=>t.id===P.topic)||TOPICS[0];
-/* ---------- per-topic gifts (v10) ---------- */
+/* ---------- per-topic gifts (v11) ---------- */
 const NEEDS=[0,6,14,24,34,46,58,72,88,105,125];
 const GRAW={
  teva:[['נֶבֶט','🌱'],['חַמָּנִית','🌻'],['צִבְעוֹנִי','🌷'],['עֵץ','🌳'],['פִּטְרִיָּה','🍄'],['קַקְטוּס','🌵'],['עֲלֵה שַׁלֶּכֶת','🍁'],['פֶּרַח','🌸'],['פַּרְפַּר','🦋'],['דְּבוֹרָה','🐝'],['קֶשֶׁת','🌈']],
@@ -682,7 +682,7 @@ function topBar(back){return `<div class="top">${back?`<button class="ib" id="ex
 
 function render(){
  if(!DB.cur&&V.scr!=='who')V.scr='who';
- const f={who,home,chars,read,quest,end,parent,fb,diagscr,topics}[V.scr];app.innerHTML=f();bind();
+ const f={who,home,chars,read,quest,end,parent,fb,diagscr,topics,video}[V.scr];app.innerHTML=f();bind();
 }
 function nextPet(tp){return GIFTS[tp||curTp().id].find(c=>!unlocked(c))}
 function who(){
@@ -706,7 +706,7 @@ function home(){
  const avg=k=>{const v=P.hist.slice(-5).map(x=>x[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)+'%':'—'};
  return topBar(false)+`<section class="card"><div class="hero"><div class="av">${chSvg(comp())}</div><div>
   <div class="bub">${V.msg||'שָׁלוֹם <span class="curname">'+esc(P.name||'')+'</span>! בּוֹא נִקְרָא סִפּוּר יַחַד.'}</div><div class="row" style="margin-top:8px"><button class="btn alt" id="switchKid" style="min-height:40px;font-size:16px">לֹא אֲנִי? הַחְלָפַת שַׂחְקָן</button></div></div></div>
-  <div class="row"><button class="btn big" data-go="${r.id}">${I.book} הַסִּפּוּר הַבָּא: ${r.t}</button></div><div class="row"><button class="btn alt topicbtn" id="toTopics">📚 נוֹשֵׂא הַסִּפּוּרִים: ${curTp().ic} ${curTp().n} – לְהַחְלָפָה</button></div></section>
+  <div class="row"><button class="btn big" data-go="${r.id}">${I.book} הַסִּפּוּר הַבָּא: ${r.t}</button></div><div class="row"><button class="btn alt topicbtn" id="toTopics">📚 נוֹשֵׂא הַסִּפּוּרִים: ${curTp().ic} ${curTp().n} – לְהַחְלָפָה</button></div></section>${curTp().id==='aretz'?`<section class="card" style="text-align:center"><h2>🎬 סִרְטוֹן: מַעֲרֶכֶת הַשֶּׁמֶשׁ</h2><p class="nik" style="font-size:20px">כַּדּוּר הָאָרֶץ, הַיָּרֵחַ וְהַשֶּׁמֶשׁ – בּוֹא נִצְפֶּה!</p><button class="btn big" id="toVid">▶ לִצְפִיָּה בַּסִּרְטוֹן</button></section>`:''}
  <section class="card"><h2>🏆 טַבְלַת הָאַלּוּפִים – ${curTp().ic} ${curTp().n}</h2><div id="topBox">${topHTML()}</div></section>
  <section class="card"><h2>${GT.ttl}</h2>
   <div class="shelf">${GL.map(c=>`<button class="pet${unlocked(c)?'':' lock'}${comp()===c.id?' on':''}" data-ch="${c.id}" ${unlocked(c)?'':'disabled'} aria-label="${unlocked(c)?c.n:'נעול'}">${chSvg(c.id)}<span>${unlocked(c)?c.n:c.need+'★'}</span></button>`).join('')}</div>
@@ -844,6 +844,9 @@ function diagHTML(){
  <details class="dall"><summary>הוראות לכל המכשירים</summary>${[['android','אנדרואיד'],['ios','אייפון / אייפד'],['windows','מחשב Windows'],['mac','מחשב מק'],['firefox','Firefox']].map(([k,n])=>`<p><b>${n}</b></p><ul class="dtips">${DIAG_ALL[k].map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</details></div>`;
 }
 function micHelp(c){return c==='not_granted'||c==='not-allowed'||c==='NotAllowedError'?'המיקרופון חסום. לוחצים על המנעול ליד כתובת האתר ← מיקרופון ← אפשר, ואז מנסים שוב.':c==='network'?'אין חיבור לשירות זיהוי הדיבור. בודקים שיש אינטרנט ומנסים שוב.':c==='audio-capture'?'לא נמצא מיקרופון. בודקים שהמיקרופון מחובר ונבחר בהגדרות המכשיר.':'קוד שגיאה: '+c+'. נסו לרענן את הדף, או לעבור לדפדפן המומלץ למכשיר.'}
+const VID={url:'',busy:false,err:false};
+function loadVid(){if(VID.url||VID.busy)return;VID.busy=true;VID.err=false;Promise.all([0,1,2,3].map(i=>fetch('video/solar_system.part'+i).then(r=>{if(!r.ok)throw 0;return r.blob()}))).then(b=>{VID.url=URL.createObjectURL(new Blob(b,{type:'video/mp4'}));VID.busy=false;if(V.scr==='video')render()}).catch(()=>{VID.busy=false;VID.err=true;if(V.scr==='video')render()})}
+function video(){return topBar(true)+`<section class="card" style="text-align:center"><h2>🎬 מַעֲרֶכֶת הַשֶּׁמֶשׁ</h2>${VID.url?`<video src="${VID.url}" controls autoplay playsinline style="width:100%;border-radius:16px;background:#000"></video>`:VID.err?`<p class="note" style="color:var(--bad)">לא הצלחנו לטעון את הסרטון. בדקו את החיבור לאינטרנט ונסו שוב.</p><button class="btn" id="vidRetry">לנסות שוב</button>`:`<p class="nik" style="font-size:22px">הַסִּרְטוֹן נִטְעָן... רֶגַע אֶחָד</p>`}<div class="row" style="margin-top:12px"><button class="btn alt" id="vidBack">חֲזָרָה לַסִּפּוּרִים</button></div></section>`}
 function topics(){return topBar(true)+`<section class="card"><h2>בְּחַר נוֹשֵׂא לַסִּפּוּרִים</h2><div class="menu">${TOPICS.map(t=>`<button class="mi${t.id===curTp().id?' rec':''}" data-tp="${t.id}"><b>${t.ic} ${t.n}</b><span>${ALL.filter(s=>s.tp===t.id).length} סִפּוּרִים</span></button>`).join('')}</div></section>`}
 function diagscr(){return topBar(true)+diagHTML()}
 function parent(){
@@ -996,6 +999,9 @@ function bind(){
  on('toFb',()=>{V.fbf={type:'',rate:'',text:'',state:''};V.scr='fb';render();scrollTo(0,0);sayI('עַל מָה תִּרְצֶה לְסַפֵּר? וְהֲכִי חָשׁוּב: כְּתֹב לָנוּ מָה צָרִיךְ לְשַׁפֵּר בַּמִּשְׂחָק. בַּסּוֹף לְחַץ עַל שְׁלַח.')});
 
  on('toFb2',()=>{V.fbf={type:'',rate:'',text:'',state:''};V.scr='fb';render();scrollTo(0,0);sayI('עַל מָה תִּרְצֶה לְסַפֵּר? וְהֲכִי חָשׁוּב: כְּתֹב לָנוּ מָה צָרִיךְ לְשַׁפֵּר בַּמִּשְׂחָק. בַּסּוֹף לְחַץ עַל שְׁלַח.')});
+ on('toVid',()=>{hush();V.scr='video';loadVid();render();scrollTo(0,0)});
+ on('vidBack',()=>{V.scr='home';render();scrollTo(0,0)});
+ on('vidRetry',()=>{loadVid();render()});
  on('toTopics',()=>{hush();V.scr='topics';render();scrollTo(0,0);sayI('בְּחַר נוֹשֵׂא לַסִּפּוּרִים.')});
  if(V.scr==='topics')app.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{P.topic=b.dataset.tp;save();V.scr='home';V.tab=recStory().lv;render();scrollTo(0,0);sfx('kick');loadTop();syncScore()});
  on('toDiag',()=>{hush();V.scr='diagscr';render();scrollTo(0,0)});
