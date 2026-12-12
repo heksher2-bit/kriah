@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>גן המספרים (v5)</title>
+<title>גן המספרים (v6)</title>
 <meta name="claude:search" content="משחק חשבון ויזואלי לילדים עם 17 שלבים וארבע רמות קושי (קל, בינוני, קשה, אלוף): ספירה, התאמת מספר לכמות, יותר ופחות, מספר חסר, חיבור וחיסור, חיבור וחיסור עד 100 ולוח הכפל. הילד רואה ציורים של תפוחים, דגים, בלונים ופרחים, ולוחץ על התשובה הנכונה. כולל כוכבים, הקראה קולית בעברית ופתיחת שלבים בהדרגה, בסגנון משחק גינה צבעוני.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
@@ -74,8 +74,8 @@ h1{margin:0;font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:800}
 <main id="map">
  <div class="diff" id="diff" role="radiogroup" aria-label="רמת קושי"></div>
  <div class="map" id="levels"></div>
- <p class="note">בוחרים רמת קושי ושלב. בכל רמה מסיימים שלב ופותחים את הבא. אפשר ללחוץ על הרמקול כדי לשמוע את השאלה.</p>
- <button class="link" id="unlockAll">להורים: לפתוח את כל השלבים</button>
+ <p class="note">בוחרים רמת קושי ושלב. כל השלבים פתוחים. אפשר ללחוץ על הרמקול כדי לשמוע את השאלה.</p>
+ <button class="link" id="unlockAll" hidden>להורים: לפתוח את כל השלבים</button>
 </main>
 
 <style>
@@ -187,6 +187,7 @@ const LV=[
 const KEY='gan-numbers-v3';
 let save={diff:1,stars:DIFF.map(()=>LV.map(()=>0)),open:DIFF.map(()=>1)};
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.stars&&v.open){while(v.stars.length<DIFF.length)v.stars.push(LV.map(()=>0));while(v.open.length<DIFF.length)v.open.push(1);v.stars=v.stars.map(a=>{while(a.length<LV.length)a.push(0);return a});v.open=v.open.map((o,ds)=>{while(o<LV.length&&v.stars[ds][o-1]>0)o++;return o});save=v}}catch(e){}
+save.open=DIFF.map(()=>LV.length);
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[r(0,a.length-1)];
