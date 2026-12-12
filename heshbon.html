@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>גן המספרים</title>
-<meta name="claude:search" content="משחק חשבון ויזואלי לילדים בני 5 עם עשרה שלבים וארבע רמות קושי (קל, בינוני, קשה, אלוף): ספירה, התאמת מספר לכמות, יותר ופחות, מספר חסר, חיבור וחיסור. הילד רואה ציורים של תפוחים, דגים, בלונים ופרחים, ולוחץ על התשובה הנכונה. כולל כוכבים, הקראה קולית בעברית ופתיחת שלבים בהדרגה, בסגנון משחק גינה צבעוני.">
+<title>גן המספרים (v5)</title>
+<meta name="claude:search" content="משחק חשבון ויזואלי לילדים עם 17 שלבים וארבע רמות קושי (קל, בינוני, קשה, אלוף): ספירה, התאמת מספר לכמות, יותר ופחות, מספר חסר, חיבור וחיסור, חיבור וחיסור עד 100 ולוח הכפל. הילד רואה ציורים של תפוחים, דגים, בלונים ופרחים, ולוחץ על התשובה הנכונה. כולל כוכבים, הקראה קולית בעברית ופתיחת שלבים בהדרגה, בסגנון משחק גינה צבעוני.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,7 @@ h1{margin:0;font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:800}
 .sub{margin:2px 0 0;color:var(--soft);font-size:16px}
 </style>
 <div class="wrap">
-<header class="top"><div class="sun" aria-hidden="true"></div><div><h1>גן המספרים</h1><p class="sub">משחק חשבון בתמונות לגיל 5</p></div></header>
+<header class="top"><div class="sun" aria-hidden="true"></div><div><h1>גן המספרים</h1><p class="sub">משחק חשבון בתמונות: מספירה ועד לוח הכפל</p></div></header>
 
 <style>
 .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
@@ -99,6 +99,14 @@ h1{margin:0;font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:800}
 .eq{width:100%;text-align:center;font-size:clamp(30px,7vw,42px);font-weight:800;letter-spacing:.06em}
 button.grp{box-shadow:0 5px 0 #0002;min-height:120px;min-width:130px;align-content:center;transition:transform .15s}
 button.grp:active{transform:translateY(3px)}
+.blk{display:flex;gap:5px;align-items:flex-end;justify-content:center;padding:10px 12px;border-radius:22px;background:var(--sky2);direction:ltr}
+.blk i{display:block;width:12px;border-radius:3px;animation:pop .4s backwards cubic-bezier(.3,1.6,.5,1)}
+.blk .ten{height:84px;background:repeating-linear-gradient(#29a8ff 0 7.4px,#1b7fd0 7.4px 8.4px)}
+.blk .ones{display:flex;flex-direction:column-reverse;gap:1px;margin-inline-start:4px}
+.blk .one{height:7.4px;background:#ef4b3f}
+.blk .out{opacity:.25;outline:2px dashed var(--soft)}
+@media(max-width:500px){.blk{gap:4px;padding:8px}.blk i{width:10px}.blk .ten{height:64px;background:repeating-linear-gradient(#29a8ff 0 5.4px,#1b7fd0 5.4px 6.4px)}.blk .one{height:5.4px}}
+.mulg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
 </style>
 <main id="play" hidden>
  <div class="bar">
@@ -114,7 +122,7 @@ button.grp:active{transform:translateY(3px)}
 .ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
 .a{border-radius:26px;padding:10px 6px 12px;background:var(--sun);color:#1f2a44;box-shadow:0 7px 0 #d99a00;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:118px;transition:transform .12s,opacity .3s}
 .a:active{transform:translateY(5px);box-shadow:0 2px 0 #d99a00}
-.a{min-height:104px}.a .d{font-size:clamp(44px,12vw,60px);font-weight:800;line-height:1}
+.a{min-height:104px}.a .d{font-size:clamp(44px,12vw,60px);font-weight:800;line-height:1}.a .d.sm{font-size:clamp(30px,8.5vw,52px)}
 .dots{display:grid;grid-template-columns:repeat(5,9px);gap:4px;direction:ltr}
 .dots i{width:9px;height:9px;border-radius:50%;background:#1f2a44}
 .a.no{opacity:.3;pointer-events:none;animation:shake .4s}
@@ -168,10 +176,17 @@ const LV=[
  {k:'add',m:[4,5,10,15],s:'star',t:m=>`חיבור עד ${m}`},
  {k:'sub',m:[4,5,10,15],s:'balloon',t:m=>`חיסור עד ${m}`},
  {k:'add',m:[7,10,15,20],s:'flower',t:m=>`חיבור עד ${m}`},
- {k:'sub',m:[7,10,15,20],s:'balloon',t:m=>`חיסור עד ${m}`}];
+ {k:'sub',m:[7,10,15,20],s:'balloon',t:m=>`חיסור עד ${m}`},
+ {k:'add10',m:[50,100,100,100],s:'apple',t:m=>`חיבור עשרות עד ${m}`},
+ {k:'sub10',m:[50,100,100,100],s:'balloon',t:m=>`חיסור עשרות עד ${m}`},
+ {k:'add2',m:[50,100,100,100],s:'star',t:m=>`חיבור עד ${m}`},
+ {k:'sub2',m:[50,100,100,100],s:'fish',t:m=>`חיסור עד ${m}`},
+ {k:'mulE',m:[5,10,10,10],s:'ladybug',t:()=>'כפל ב-2, 5, 10'},
+ {k:'mul',m:[5,6,8,10],s:'flower',t:m=>`לוח הכפל עד ${m}`},
+ {k:'mul',m:[10,10,10,10],s:'star',t:()=>'לוח הכפל המלא'}];
 const KEY='gan-numbers-v3';
 let save={diff:1,stars:DIFF.map(()=>LV.map(()=>0)),open:DIFF.map(()=>1)};
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.stars&&v.open){while(v.stars.length<DIFF.length)v.stars.push(LV.map(()=>0));while(v.open.length<DIFF.length)v.open.push(1);v.stars=v.stars.map(a=>{while(a.length<LV.length)a.push(0);return a});save=v}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.stars&&v.open){while(v.stars.length<DIFF.length)v.stars.push(LV.map(()=>0));while(v.open.length<DIFF.length)v.open.push(1);v.stars=v.stars.map(a=>{while(a.length<LV.length)a.push(0);return a});v.open=v.open.map((o,ds)=>{while(o<LV.length&&v.stars[ds][o-1]>0)o++;return o});save=v}}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[r(0,a.length-1)];
@@ -204,6 +219,9 @@ function gbtns(nums,s){return nums.map((n,k)=>`<button class="grp" data-k="${k}"
 function dots(n){return `<span class="dots">${'<i></i>'.repeat(n)}</span>`}
 function opts(right,lo,hi,k){const s=new Set([right]);let t=0;while(s.size<k&&t++<200)s.add(r(lo,hi));return [...s].sort(()=>Math.random()-.5)}
 function distinct(k,lo,hi,gap){const a=[];let t=0;while(a.length<k&&t++<500){const v=r(lo,hi);if(a.every(x=>Math.abs(x-v)>=gap))a.push(v)}return a}
+function near(right,k,cands,cap=100){const s=new Set([right]);for(const v of cands.filter(v=>v>=0&&v<=Math.max(cap,right)&&v!==right).sort(()=>Math.random()-.5)){if(s.size>=k)break;s.add(v)}let t=0;while(s.size<k&&t++<100){const v=right+r(-6,6);if(v>=0&&v<=Math.max(cap,right))s.add(v)}return [...s].sort(()=>Math.random()-.5)}
+const nearAS=x=>[x+1,x-1,x+10,x-10,x+2,x-2,x+9,x-9,x+11,x-11];
+function blocks(n,out=0){const t=Math.floor(n/10),o=n%10,ot=Math.floor(out/10),oo=out%10;return `<div class="blk">${Array.from({length:t},(_,j)=>`<i class="ten ${j>=t-ot?'out':''}" style="animation-delay:${j*50}ms"></i>`).join('')}${o?`<span class="ones">${Array.from({length:o},(_,j)=>`<i class="one ${j>=o-oo?'out':''}" style="animation-delay:${(t+j)*50}ms"></i>`).join('')}</span>`:''}</div>`}
 const PER=()=>D().per;
 function prog(){$('prog').innerHTML=Array.from({length:PER()},(_,k)=>use('sstar',k<qi?'on':'')).join('')}
 
@@ -216,9 +234,14 @@ function next(){
  if(l.k==='seq'){const len=save.diff===0?3:save.diff===3?5:4,st=r(1,m-len+1),hole=r(save.diff===0?1:0,len-1);ans=st+hole;const seq=Array.from({length:len},(_,j)=>st+j);q='איזה מספר חסר?';said='איזה מספר חסר? '+seq.map(v=>v===ans?'מה חסר?':w(v)).join(', ');html=`<div class="seq">${seq.map((v,j)=>v===ans?'<span class="qbox">?</span>':`<span class="tile" style="animation-delay:${j*90}ms">${v}</span>`).join('')}</div>`;o=opts(ans,Math.max(1,ans-3),Math.min(m,ans+3),k)}
  if(l.k==='add'){const s=pick(KEYS),a=r(1,m-1),b=r(1,m-a);ans=a+b;q=`${a} ועוד ${b}. כמה ביחד?`;said=`${w(a)} ועוד ${w(b)}. כמה זה ביחד? לחצו על המספר הנכון.`;const z=osz(Math.max(a,b));html=group(a,s,z)+'<span class="sign">+</span>'+group(b,s,z)+'<span class="sign">=</span><span class="qbox">?</span>'+`<div class="eq">${a} + ${b} = ?</div>`;o=opts(ans,2,m,k)}
  if(l.k==='sub'){const a=r(2,m),b=r(1,a-1);ans=a-b;q=`היו ${a} בלונים, ${b} עפו. כמה נשארו?`;said=`היו ${w(a)} בלונים. ${w(b)} עפו למעלה. כמה בלונים נשארו? לחצו על המספר הנכון.`;html=`<div class="grp" style="--c:${Math.min(a,5)}">${objs(a,'balloon',osz(a),j=>j>=a-b?'gone':'')}</div><div class="eq">${a} − ${b} = ?</div>`;o=opts(ans,1,m-1,k)}
+ if(l.k==='add10'){const T=m/10,a=10*r(1,T-1),b=10*r(1,T-a/10);ans=a+b;q=`${a} ועוד ${b}. כמה ביחד?`;said=`${a} ועוד ${b}. כמה זה ביחד?`;html=blocks(a)+'<span class="sign">+</span>'+blocks(b)+`<div class="eq">${a} + ${b} = ?</div>`;o=near(ans,k,[ans+10,ans-10,ans+20,ans-20,ans+1,ans-1])}
+ if(l.k==='sub10'){const T=m/10,a=10*r(2,T),b=10*r(1,a/10-1);ans=a-b;q=`${a} פחות ${b}. כמה נשאר?`;said=`${a} פחות ${b}. כמה נשאר?`;html=blocks(a,b)+`<div class="eq">${a} − ${b} = ?</div>`;o=near(ans,k,[ans+10,ans-10,ans+20,ans-20,ans+1,ans-1])}
+ if(l.k==='add2'){const carry=save.diff>=2;let a,b,t=0;do{a=r(10,m-1);b=r(1,Math.min(m-a,save.diff===0?20:99))}while(!carry&&(a%10)+(b%10)>=10&&t++<200);ans=a+b;q=`${a} ועוד ${b}. כמה ביחד?`;said=`${a} ועוד ${b}. כמה זה ביחד?`;html=blocks(a)+'<span class="sign">+</span>'+blocks(b)+`<div class="eq">${a} + ${b} = ?</div>`;o=near(ans,k,nearAS(ans))}
+ if(l.k==='sub2'){const borrow=save.diff>=2;let a,b,t=0;do{a=r(11,m);b=r(1,Math.min(a-1,save.diff===0?20:99))}while(!borrow&&(a%10)<(b%10)&&t++<200);ans=a-b;q=`${a} פחות ${b}. כמה נשאר?`;said=`${a} פחות ${b}. כמה נשאר?`;html=blocks(a,(a%10)>=(b%10)?b:0)+`<div class="eq">${a} − ${b} = ?</div>`;o=near(ans,k,nearAS(ans))}
+ if(l.k==='mulE'||l.k==='mul'){let a,b;if(l.k==='mulE'){a=pick(save.diff===0?[2,10]:[2,5,10]);b=r(1,m)}else{a=r(1,m);b=r(1,m);if(save.diff>=2&&m===10&&Math.random()<.7){a=r(3,10);b=r(3,10)}}if(Math.random()<.5)[a,b]=[b,a];ans=a*b;q=`${a} כפול ${b}. כמה זה?`;said=`${a} כפול ${b}. כמה זה?`;const s=pick(KEYS);html=(a<=6&&b<=6&&ans<=30?`<div class="mulg">${Array.from({length:a},()=>group(b,s,innerWidth<500?26:32)).join('')}</div>`:'')+`<div class="eq">${a} × ${b} = ?</div>`;o=near(ans,k,[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,ans+1,ans-1,ans+10,ans-10])}
  $('q').textContent=q;$('board').innerHTML=html;
  $('ans').hidden=!o;
- if(o){$('ans').style.gridTemplateColumns=`repeat(${o.length},minmax(0,1fr))`;$('ans').innerHTML=o.map(n=>`<button class="a ${d.dots?'':'nd'}" data-n="${n}" aria-label="${n}"><span class="d">${n}</span>${dots(n)}</button>`).join('')}
+ if(o){$('ans').style.gridTemplateColumns=`repeat(${o.length},minmax(0,1fr))`;$('ans').innerHTML=o.map(n=>`<button class="a ${d.dots?'':'nd'}" data-n="${n}" aria-label="${n}"><span class="d ${n>=100?'sm':''}">${n}</span>${n<=20?dots(n):''}</button>`).join('')}
  speak(said);
 }
 
