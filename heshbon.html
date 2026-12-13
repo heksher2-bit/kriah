@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>גן המספרים (v8)</title>
+<title>גן המספרים (v9)</title>
 <meta name="claude:search" content="משחק חשבון ויזואלי לילדים עם 17 שלבים וארבע רמות קושי (קל, בינוני, קשה, אלוף): ספירה, התאמת מספר לכמות, יותר ופחות, מספר חסר, חיבור וחיסור, חיבור וחיסור עד 100 ולוח הכפל. הילד רואה ציורים של תפוחים, דגים, בלונים ופרחים, ולוחץ על התשובה הנכונה. כולל כוכבים, הקראה קולית בעברית ופתיחת שלבים בהדרגה, בסגנון משחק גינה צבעוני.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
@@ -168,8 +168,8 @@ button.grp:active{transform:translateY(3px)}
 .cells{display:grid;grid-template-columns:repeat(10,var(--cs));gap:3px;padding:3px;border-radius:10px}
 .cells i{width:var(--cs);height:var(--cs);border-radius:6px;background:light-dark(#ffffffb3,#ffffff14);box-shadow:inset 0 0 0 1.5px light-dark(#c7d6e6,#3a5275)}
 .cells i:nth-child(5){margin-right:4px}
-.cells i.b{background:#29a8ff;box-shadow:inset 0 -3px 0 #0a7fd0}
-.cells i.n{background:#ff9a2e;box-shadow:inset 0 -3px 0 #e06f00;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+.cells i.b{background:var(--k);box-shadow:inset 0 -3px 0 #0003,inset 0 0 0 1.5px #0004}
+.cells i.n{background:var(--k);box-shadow:inset 0 -3px 0 #0003,inset 0 0 0 1.5px #0004;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
 .cells i.x{background:transparent;box-shadow:inset 0 0 0 2px #ef4b3f88;opacity:.5}
 .row.full .cells{background:light-dark(#5cbf4a33,#5cbf4a44)}
 .row.flash .cells{animation:flash .7s}
@@ -179,14 +179,14 @@ button.grp:active{transform:translateY(3px)}
 .row.full .grip{visibility:visible}
 .cnt{font-size:clamp(20px,5vw,26px);font-weight:800;direction:rtl;text-align:center;line-height:1.3}
 .cnt b{display:inline-block;min-width:1.4em;padding:0 6px;border-radius:10px;color:#fff}
-.cnt .t{background:#29a8ff}.cnt .u{background:#ff9a2e}
+.cnt .t{background:#ff8c1a}.cnt .u{background:#5b6787}
 .tray{width:100%;min-height:70px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;padding:12px;border-radius:20px;background:light-dark(#fff4d6,#3a3320);border:3px solid #ffc92866}
 .tray .lbl{width:100%;text-align:center;font-size:15px;color:var(--soft);direction:rtl}
 .pc{display:flex;gap:2px;padding:5px;border-radius:10px;background:light-dark(#fff,#243655);box-shadow:0 4px 0 #0002;cursor:grab;touch-action:none;position:relative}
 .pc.u{display:grid;grid-template-columns:repeat(5,auto)}
 .cells i.sel{opacity:.3}
 .rx{min-height:1.4em;font-size:clamp(20px,5vw,26px);font-weight:800;color:#ef4b3f;direction:rtl;text-align:center}
-.pc i{width:clamp(22px,6.6vw,30px);height:clamp(22px,6.6vw,30px);border-radius:4px;background:#ff9a2e;box-shadow:inset 0 -2px 0 #e06f00}
+.pc i{width:clamp(22px,6.6vw,30px);height:clamp(22px,6.6vw,30px);border-radius:4px;background:var(--k);box-shadow:inset 0 -2px 0 #0003,inset 0 0 0 1.5px #0004}
 .pc.used{visibility:hidden}
 .pc.sm i{width:clamp(18px,5.5vw,26px);height:clamp(18px,5.5vw,26px)}
 .play-pad{padding-top:64px}
@@ -197,8 +197,8 @@ button.grp:active{transform:translateY(3px)}
 .bask b{font-size:20px}.bask span{font-size:15px;color:var(--soft)}
 .ghost{position:fixed;z-index:20;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);opacity:.92;filter:drop-shadow(0 8px 10px #0004)}
 .ghost.back{transition:all .25s ease-in;opacity:0}
-.ghost.one{width:36px;height:36px;border-radius:6px;background:#29a8ff}
-.ghost.ten{display:flex;gap:2px}.ghost.ten i{width:26px;height:26px;border-radius:4px;background:#29a8ff}
+.ghost.one{width:36px;height:36px;border-radius:6px;background:var(--k,#ff8c1a)}
+.ghost.ten{display:flex;gap:2px}.ghost.ten i{width:26px;height:26px;border-radius:4px;background:var(--k,#ff8c1a);box-shadow:inset 0 0 0 1.5px #0004}
 .rw.done .tray,.rw.done .bask{display:none}
 .homeb{position:fixed;z-index:15;top:max(12px,env(safe-area-inset-top));left:12px;display:flex;align-items:center;gap:6px;padding:10px 16px 10px 12px;border-radius:999px;background:var(--grass);color:#fff;font-weight:800;font-size:18px;box-shadow:0 5px 0 #2f7d24;min-height:50px}
 .homeb svg{width:26px;height:26px}
@@ -313,21 +313,24 @@ $('back').onclick=()=>goHome();
 
 // ===== tens ruler (drag & drop) =====
 let R=null,drag=null;
+const KC=['','#ffffff','#e53935','#8bdc5a','#8e44ad','#ffd21f','#6b7d2a','#222222','#8b5a2b','#1e6fe0','#ff8c1a'];
+function segsOf(v){const s=[];for(let i=0;i<Math.floor(v/10);i++)s.push(10);if(v%10)s.push(v%10);return s}
+function cellColor(c){const sg=R.mode==='sub'?segsOf(R.v):R.segs;let t=0;for(const n of sg){t+=n;if(c<t)return KC[n]}return KC[1]}
 function mkR(mode,a,b){const pieces=[];if(mode==='add'){for(let i=0;i<Math.floor(b/10);i++)pieces.push(10);if(b%10)pieces.push(b%10)}if(mode==='mul')for(let i=0;i<a;i++)pieces.push(b);
- const top=mode==='add'?a+b:mode==='sub'?a:a*b;return {mode,a,b,pieces,used:pieces.map(()=>false),v:mode==='sub'?a:(mode==='mul'?0:a),add:0,rem:0,rows:Math.max(1,Math.ceil(top/10)),done:false,msg:''}}
+ const top=mode==='add'?a+b:mode==='sub'?a:a*b;return {mode,a,b,pieces,used:pieces.map(()=>false),v:mode==='sub'?a:(mode==='mul'?0:a),add:0,rem:0,rows:Math.max(1,Math.ceil(top/10)),done:false,msg:'',segs:mode==='add'?segsOf(a):[],lastFrom:mode==='add'?a:0}}
 function tu(v){const t=Math.floor(v/10),u=v%10;return [t?(t===1?'עשרת אחת':`${t} עשרות`):'',u?(u===1?'יחידה אחת':`${u} יחידות`):''].filter(Boolean).join(' ו')||'אפס'}
-function cellCls(c){if(R.mode==='sub')return c<R.v?'b':c<R.v+R.rem?'x':'';const base=R.mode==='add'?R.a:0;return c<base?'b':c<base+R.add?'n':''}
+function cellCls(c){if(R.mode==='sub')return c<R.v?'b':c<R.v+R.rem?'x':'';const v=curV();return c<v?(c>=R.lastFrom?'n':'b'):''}
 function curV(){return R.mode==='sub'?R.v:(R.mode==='add'?R.a:0)+R.add}
 function drawR(){const v=curV(),t=Math.floor(v/10),u=v%10;
- let rows='';for(let i=0;i<R.rows;i++){const full=v>=(i+1)*10;rows+=`<div class="row ${full?'full':''}" data-r="${i}"><span class="rl">${(i+1)*10}</span><span class="cells">${Array.from({length:10},(_,j)=>`<i class="${cellCls(i*10+j)}" data-c="${i*10+j}"></i>`).join('')}</span>${R.mode==='sub'?`<span class="grip" data-r="${i}" role="button" aria-label="להוריד עשרת">10</span>`:''}</div>`}
+ let rows='';for(let i=0;i<R.rows;i++){const full=v>=(i+1)*10;rows+=`<div class="row ${full?'full':''}" data-r="${i}"><span class="rl">${(i+1)*10}</span><span class="cells">${Array.from({length:10},(_,j)=>`<i class="${cellCls(i*10+j)}" data-c="${i*10+j}"${cellCls(i*10+j)&&cellCls(i*10+j)!=='x'?` style="--k:${cellColor(i*10+j)}"`:''}></i>`).join('')}</span>${R.mode==='sub'?`<span class="grip" data-r="${i}" role="button" aria-label="להוריד עשרת">10</span>`:''}</div>`}
  const cnt=`<div class="cnt">בסרגל: <b class="t">${t}</b> ${t===1?'עשרת':'עשרות'} ו־<b class="u">${u}</b> ${u===1?'יחידה':'יחידות'}</div>`;
  let below='';
  if(R.mode==='sub')below=`<div class="bask" id="bask"><b>סל: מורידים ${R.b}</b><span>הורדנו ${R.rem} · נשאר להוריד ${R.b-R.rem}</span></div>`;
- else below=`<div class="tray" id="tray"><div class="lbl">${R.mode==='add'?'גררו אל הסרגל: מוט = 10, קוביות = יחידות':`גררו ${R.a} קבוצות של ${R.b} אל הסרגל`}</div>${R.pieces.map((p,i)=>`<button class="pc ${R.used[i]?'used':''} ${R.mode==='mul'?(p>5&&p!==10?'sm':''):(p<10?'u':'')}" data-i="${i}" aria-label="${p===10?'מוט של עשר':p===1?'קובייה אחת':'קבוצה של '+p}">${'<i></i>'.repeat(p)}<span class="tag">${p}</span></button>`).join('')}</div>`;
+ else below=`<div class="tray" id="tray"><div class="lbl">${R.mode==='add'?'גררו אל הסרגל: מוט = 10, קוביות = יחידות':`גררו ${R.a} קבוצות של ${R.b} אל הסרגל`}</div>${R.pieces.map((p,i)=>`<button style="--k:${KC[p]}" class="pc ${R.used[i]?'used':''} ${R.mode==='mul'?(p>5&&p!==10?'sm':''):(p<10?'u':'')}" data-i="${i}" aria-label="${p===10?'מוט של עשר':p===1?'קובייה אחת':'קבוצה של '+p}">${'<i></i>'.repeat(p)}<span class="tag">${p}</span></button>`).join('')}</div>`;
  const rw=$('rw');rw.className='rw'+(R.mode==='sub'?' s':'')+(R.done?' done':'');rw.innerHTML=`<div class="rul ${R.mode==='sub'?'sub':''}" id="rul">${rows}</div>${cnt}<div class="rx" id="rx">${R.msg}</div>${below}`}
 function flashRow(i){const el=document.querySelector(`.row[data-r="${i}"]`);if(el){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),700)}}
 function finishR(silent){R.done=true;drawR();tone([523,784]);const v=curV();if(!silent)speak(`בסרגל יש ${tu(v)}. כמה זה?`);setTimeout(()=>$('ans').scrollIntoView({block:'nearest',behavior:'smooth'}),150)}
-function applyPiece(i){if(!R||R.done||R.used[i])return;const before=curV();R.used[i]=true;R.add+=R.pieces[i];const after=curV();R.msg=`${before} ועוד ${R.pieces[i]} זה ${after}`;drawR();const last=R.used.every(Boolean);speak(R.msg+(last?`. בסרגל יש ${tu(after)}. כמה זה?`:''));
+function applyPiece(i){if(!R||R.done||R.used[i])return;const before=curV();R.used[i]=true;R.add+=R.pieces[i];R.segs.push(R.pieces[i]);R.lastFrom=before;const after=curV();R.msg=`${before} ועוד ${R.pieces[i]} זה ${after}`;drawR();const last=R.used.every(Boolean);speak(R.msg+(last?`. בסרגל יש ${tu(after)}. כמה זה?`:''));
  if(Math.floor(after/10)>Math.floor(before/10)){tone([660,990]);for(let r=Math.floor(before/10);r<Math.floor(after/10);r++)flashRow(r)}else tone([700]);
  if(last)setTimeout(()=>finishR(true),350)}
 function applyRemove(size,row){if(!R||R.done)return;const need=R.b-R.rem;
@@ -339,7 +342,7 @@ $('board').addEventListener('pointerdown',e=>{if(!R||R.done||busy)return;let src
  if(R.mode!=='sub'){src=e.target.closest('.pc:not(.used)');kind='pc'}
  else{src=e.target.closest('.grip');kind='grip';if(!src){src=e.target.closest('.cells i.b');kind='one'}if(kind==='grip'&&!src.closest('.row.full'))src=null}
  if(!src)return;e.preventDefault();
- let g,n=kind==='grip'?10:0;if(kind==='pc'){g=src.cloneNode(true);g.classList.remove('used')}else if(kind==='grip'){g=document.createElement('div');g.className='ten';g.innerHTML='<i></i>'.repeat(10)}else{const c=+src.dataset.c,end=Math.min(R.v,Math.floor(c/10)*10+10);n=end-c;g=document.createElement('div');g.className='ten';g.innerHTML='<i></i>'.repeat(n);document.querySelectorAll('.cells i').forEach(x=>{const k=+x.dataset.c;if(k>=c&&k<end)x.classList.add('sel')})}
+ let g,n=kind==='grip'?10:0;if(kind==='pc'){g=src.cloneNode(true);g.classList.remove('used')}else if(kind==='grip'){g=document.createElement('div');g.className='ten';g.innerHTML='<i></i>'.repeat(10);g.style.setProperty('--k',KC[10])}else{const c=+src.dataset.c,end=Math.min(R.v,Math.floor(c/10)*10+10);n=end-c;g=document.createElement('div');g.className='ten';g.innerHTML='<i></i>'.repeat(n);g.style.setProperty('--k',KC[n]);document.querySelectorAll('.cells i').forEach(x=>{const k=+x.dataset.c;if(k>=c&&k<end)x.classList.add('sel')})}
  g.classList.add('ghost');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';document.body.appendChild(g);if(kind==='pc')src.style.visibility='hidden';
  drag={src,kind,g,n,x0:e.clientX,y0:e.clientY,moved:false}});
 let asT=null;function autoScroll(y){clearInterval(asT);const h=innerHeight,z=70;const v=y<z?-12:y>h-z?12:0;if(v)asT=setInterval(()=>scrollBy(0,v),16)}
