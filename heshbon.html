@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>גן המספרים (v9)</title>
+<title>גן המספרים (v10)</title>
 <meta name="claude:search" content="משחק חשבון ויזואלי לילדים עם 17 שלבים וארבע רמות קושי (קל, בינוני, קשה, אלוף): ספירה, התאמת מספר לכמות, יותר ופחות, מספר חסר, חיבור וחיסור, חיבור וחיסור עד 100 ולוח הכפל. הילד רואה ציורים של תפוחים, דגים, בלונים ופרחים, ולוחץ על התשובה הנכונה. כולל כוכבים, הקראה קולית בעברית ופתיחת שלבים בהדרגה, בסגנון משחק גינה צבעוני.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
@@ -98,6 +98,9 @@ h1{margin:0;font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:800}
 .sign{font-size:clamp(34px,8vw,48px);font-weight:800;color:var(--soft)}
 .qbox{width:64px;height:72px;border-radius:18px;border:4px dashed var(--soft);display:grid;place-items:center;font-size:40px;font-weight:800;color:var(--soft)}
 .eq{width:100%;text-align:center;font-size:clamp(30px,7vw,42px);font-weight:800;letter-spacing:.06em}
+.rw .eq{font-size:clamp(22px,6vw,40px);white-space:nowrap;letter-spacing:.02em}
+.rx{direction:ltr!important;unicode-bidi:isolate}
+.eq .cur{color:#ef4b3f;text-decoration:underline;text-underline-offset:6px}.eq .dn{opacity:.45}
 button.grp{box-shadow:0 5px 0 #0002;min-height:120px;min-width:130px;align-content:center;transition:transform .15s}
 button.grp:active{transform:translateY(3px)}
 .blk{display:flex;gap:5px;align-items:flex-end;justify-content:center;padding:10px 12px;border-radius:22px;background:var(--sky2);direction:ltr}
@@ -233,7 +236,9 @@ const LV=[
  {k:'sub2',m:[50,100,100,100],s:'fish',t:m=>`חיסור עד ${m}`},
  {k:'mulE',m:[5,10,10,10],s:'ladybug',t:()=>'כפל ב-2, 5, 10'},
  {k:'mul',m:[5,6,8,10],s:'flower',t:m=>`לוח הכפל עד ${m}`},
- {k:'mul',m:[10,10,10,10],s:'star',t:()=>'לוח הכפל המלא'}];
+ {k:'mul',m:[10,10,10,10],s:'star',t:()=>'לוח הכפל המלא'},
+ {k:'add3',m:[10,20,50,100],s:'apple',t:m=>`${save.diff>=2?'ארבעה':'שלושה'} מספרים בחיבור עד ${m}`},
+ {k:'mix',m:[10,20,50,100],s:'balloon',t:m=>`חיבור וחיסור יחד עד ${m}`}];
 const KEY='gan-numbers-v3';
 let save={diff:1,stars:DIFF.map(()=>LV.map(()=>0)),open:DIFF.map(()=>1)};
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.stars&&v.open){while(v.stars.length<DIFF.length)v.stars.push(LV.map(()=>0));while(v.open.length<DIFF.length)v.open.push(1);v.stars=v.stars.map(a=>{while(a.length<LV.length)a.push(0);return a});v.open=v.open.map((o,ds)=>{while(o<LV.length&&v.stars[ds][o-1]>0)o++;return o});save=v}}catch(e){}
@@ -278,7 +283,7 @@ function prog(){$('prog').innerHTML=Array.from({length:PER()},(_,k)=>use('sstar'
 
 function next(){
  busy=false;prog();
- const l=LV[cur],m=M(cur),d=D(),k=d.opt;let q='',html='',o=null,RA=null,RB=null;
+ const l=LV[cur],m=M(cur),d=D(),k=d.opt;let q='',html='',o=null,RA=null,RB=null,RT=null;
  if(l.k==='count'){const s=pick(KEYS),n=r(1,m);ans=n;q=`כמה ${SPR[s]} יש?`;said=`כמה ${SPR[s]} יש? ספרו אותם, ולחצו על המספר הנכון.`;html=group(n,s);o=opts(n,1,m,k)}
  if(l.k==='more'||l.k==='less'){const s=pick(KEYS),g=save.diff>=2?3:2,nums=distinct(g,1,m,save.diff===0?2:1),best=l.k==='more'?Math.max(...nums):Math.min(...nums);ans=nums.indexOf(best);const w=l.k==='more'?'יותר':'פחות';q=`איפה יש ${w} ${SPR[s]}?`;said=`איפה יש ${w} ${SPR[s]}? לחצו על הקבוצה שיש בה ${w}.`;html=gbtns(nums,s)}
  if(l.k==='match'){const s=pick(KEYS),nums=distinct(k,1,m,1),n=pick(nums);ans=nums.indexOf(n);q=`איפה יש ${n}?`;said=`איפה יש ${w(n)}? לחצו על הקבוצה הנכונה.`;html=`<div class="target">${n}</div>`+gbtns(nums,s)}
@@ -290,8 +295,13 @@ function next(){
  if(l.k==='add2'){const carry=save.diff>=2;let a,b,t=0;do{a=r(10,m-1);b=r(1,Math.min(m-a,save.diff===0?20:99))}while(!carry&&(a%10)+(b%10)>=10&&t++<200);RA=a;RB=b;ans=a+b;q=`${a} ועוד ${b}. כמה ביחד?`;said=`${a} ועוד ${b}. כמה זה ביחד?`;html=blocks(a)+'<span class="sign">+</span>'+blocks(b)+`<div class="eq">${a} + ${b} = ?</div>`;o=near(ans,k,nearAS(ans))}
  if(l.k==='sub2'){const borrow=save.diff>=2;let a,b,t=0;do{a=r(11,m);b=r(1,Math.min(a-1,save.diff===0?20:99))}while(!borrow&&(a%10)<(b%10)&&t++<200);RA=a;RB=b;ans=a-b;q=`${a} פחות ${b}. כמה נשאר?`;said=`${a} פחות ${b}. כמה נשאר?`;html=blocks(a,(a%10)>=(b%10)?b:0)+`<div class="eq">${a} − ${b} = ?</div>`;o=near(ans,k,nearAS(ans))}
  if(l.k==='mulE'||l.k==='mul'){let a,b;if(l.k==='mulE'){a=pick(save.diff===0?[2,10]:[2,5,10]);b=r(1,m)}else{a=r(1,m);b=r(1,m);if(save.diff>=2&&m===10&&Math.random()<.7){a=r(3,10);b=r(3,10)}}if(Math.random()<.5)[a,b]=[b,a];RA=a;RB=b;ans=a*b;q=`${a} כפול ${b}. כמה זה?`;said=`${a} כפול ${b}. כמה זה?`;const s=pick(KEYS);html=(a<=6&&b<=6&&ans<=30?`<div class="mulg">${Array.from({length:a},()=>group(b,s,innerWidth<500?26:32)).join('')}</div>`:'')+`<div class="eq">${a} × ${b} = ?</div>`;o=near(ans,k,[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,ans+1,ans-1,ans+10,ans-10])}
+ if(l.k==='add3'||l.k==='mix'){const n=save.diff>=2?4:3;let T,t=0;
+  if(l.k==='add3'){const cap=Math.max(2,Math.floor(m/(n-1)));do{T=Array.from({length:n},()=>({s:1,n:r(1,cap)}))}while(T.reduce((a,x)=>a+x.n,0)>m&&t++<500)}
+  else{do{let c=r(Math.ceil(m/3),m);T=[{s:1,n:c}];for(let i=1;i<n;i++){const neg=c>1&&(c>=m||Math.random()<.5);const v=neg?r(1,Math.min(c-1,Math.max(1,Math.floor(m/2)))):r(1,Math.max(1,Math.min(m-c,Math.floor(m/2))));T.push({s:neg?-1:1,n:v});c+=neg?-v:v}}while((!T.some(x=>x.s<0)||!T.slice(1).some(x=>x.s>0)||T.reduce((a,x)=>a+x.s*x.n,0)<1)&&t++<500)}
+  RT=T;ans=T.reduce((a,x)=>a+x.s*x.n,0);const ex=T.map((x,i)=>(i?(x.s>0?' + ':' − '):'')+x.n).join('');q=`${ex}. כמה זה?`;said=WS(ex)+'. כמה זה?';o=near(ans,k,nearAS(ans))}
  R=null;
- if(RA!==null){const mode=/^add/.test(l.k)?'add':/^sub/.test(l.k)?'sub':'mul';const eq=(html.match(/<div class="eq">.*?<\/div>/)||[''])[0];R=mkR(mode,RA,RB);html=eq+`<div class="rw" id="rw"></div>`;
+ if(RT){R=mkR('as',RT);html=`<div class="rw" id="rw"></div>`;said=said.replace(/ ?כמה זה\?/,'')+' גררו לפי הסדר: מוסיפים אל הסרגל, ומורידים אל הסל.'}
+ else if(RA!==null){const mode=/^add/.test(l.k)?'add':/^sub/.test(l.k)?'sub':'mul';const eq=(html.match(/<div class="eq">.*?<\/div>/)||[''])[0];R=mode==='mul'?mkR('mul',[{s:1,n:0},{s:1,n:RA*RB,pieces:Array(RA).fill(RB)}],RA,RB):mkR('as',[{s:1,n:RA},{s:mode==='sub'?-1:1,n:RB}]);html=(mode==='mul'?eq:'')+`<div class="rw" id="rw"></div>`;
   said=said.replace(/ ?(לחצו על המספר הנכון|כמה זה ביחד\?|כמה נשאר\?|כמה זה\?)\.?/g,'').trim()+' '+(mode==='add'?'גררו את המוטות והקוביות אל הסרגל.':mode==='sub'?`גררו ${w(RB)} מהסרגל אל הסל.`:`גררו ${w(RA)} קבוצות של ${w(RB)} אל הסרגל.`)}
  if(R)said+=' אפשר גם לבחור תשובה ישר.';
  $('q').textContent=q;$('board').innerHTML=html;
@@ -316,26 +326,39 @@ let R=null,drag=null;
 const KC=['','#ffffff','#e53935','#8bdc5a','#8e44ad','#ffd21f','#6b7d2a','#222222','#8b5a2b','#1e6fe0','#ff8c1a'];
 function segsOf(v){const s=[];for(let i=0;i<Math.floor(v/10);i++)s.push(10);if(v%10)s.push(v%10);return s}
 function cellColor(c){const sg=R.mode==='sub'?segsOf(R.v):R.segs;let t=0;for(const n of sg){t+=n;if(c<t)return KC[n]}return KC[1]}
-function mkR(mode,a,b){const pieces=[];if(mode==='add'){for(let i=0;i<Math.floor(b/10);i++)pieces.push(10);if(b%10)pieces.push(b%10)}if(mode==='mul')for(let i=0;i<a;i++)pieces.push(b);
- const top=mode==='add'?a+b:mode==='sub'?a:a*b;return {mode,a,b,pieces,used:pieces.map(()=>false),v:mode==='sub'?a:(mode==='mul'?0:a),add:0,rem:0,rows:Math.max(1,Math.ceil(top/10)),done:false,msg:'',segs:mode==='add'?segsOf(a):[],lastFrom:mode==='add'?a:0}}
+const WS=x=>String(x).replace(/\+/g,'ועוד').replace(/−/g,'פחות');
+function mkR(kind,terms,mc,ms){const ps=[];let p=0;for(const t of terms){p+=t.s*t.n;ps.push(p)}
+ R={kind,terms,mc,ms,k:0,mode:'add',a:terms[0].n,b:0,v:terms[0].n,pieces:[],used:[],add:0,rem:0,rows:Math.max(1,Math.ceil(Math.max(...ps,terms[0].n)/10)),done:false,expr:terms[0].n?[String(terms[0].n)]:[],msg:'',segs:segsOf(terms[0].n),lastFrom:terms[0].n};
+ R.msg=R.expr.join(' ');startStage(1);return R}
+function startStage(k){const t=R.terms[k];R.k=k;R.b=t.n;
+ if(t.s>0){if(R.mode==='sub')R.segs=segsOf(R.v);R.mode=R.kind==='mul'?'mul':'add';R.a=R.v;R.add=0;R.lastFrom=R.v;const pc=t.pieces||[];if(!t.pieces){for(let i=0;i<Math.floor(t.n/10);i++)pc.push(10);if(t.n%10)pc.push(t.n%10)}R.pieces=pc;R.used=pc.map(()=>false)}
+ else{if(R.mode!=='sub')R.v=curV();R.mode='sub';R.rem=0;R.pieces=[];R.used=[]}}
 function tu(v){const t=Math.floor(v/10),u=v%10;return [t?(t===1?'עשרת אחת':`${t} עשרות`):'',u?(u===1?'יחידה אחת':`${u} יחידות`):''].filter(Boolean).join(' ו')||'אפס'}
 function cellCls(c){if(R.mode==='sub')return c<R.v?'b':c<R.v+R.rem?'x':'';const v=curV();return c<v?(c>=R.lastFrom?'n':'b'):''}
-function curV(){return R.mode==='sub'?R.v:(R.mode==='add'?R.a:0)+R.add}
+function curV(){return R.mode==='sub'?R.v:R.a+R.add}
+function eqHTML(){if(R.kind==='mul')return '';return `<div class="eq">${R.terms.map((t,i)=>(i?(t.s>0?' + ':' − '):'')+`<span class="${!R.done&&i===R.k?'cur':(i&&i<R.k)||R.done?'dn':''}">${t.n}</span>`).join('')} = ?</div>`}
 function drawR(){const v=curV(),t=Math.floor(v/10),u=v%10;
- let rows='';for(let i=0;i<R.rows;i++){const full=v>=(i+1)*10;rows+=`<div class="row ${full?'full':''}" data-r="${i}"><span class="rl">${(i+1)*10}</span><span class="cells">${Array.from({length:10},(_,j)=>`<i class="${cellCls(i*10+j)}" data-c="${i*10+j}"${cellCls(i*10+j)&&cellCls(i*10+j)!=='x'?` style="--k:${cellColor(i*10+j)}"`:''}></i>`).join('')}</span>${R.mode==='sub'?`<span class="grip" data-r="${i}" role="button" aria-label="להוריד עשרת">10</span>`:''}</div>`}
+ let rows='';for(let i=0;i<R.rows;i++){const full=v>=(i+1)*10;rows+=`<div class="row ${full?'full':''}" data-r="${i}"><span class="rl">${(i+1)*10}</span><span class="cells">${Array.from({length:10},(_,j)=>{const c=i*10+j,k=cellCls(c);return `<i class="${k}" data-c="${c}"${k&&k!=='x'?` style="--k:${cellColor(c)}"`:''}></i>`}).join('')}</span>${R.mode==='sub'?`<span class="grip" data-r="${i}" role="button" aria-label="להוריד עשרת">10</span>`:''}</div>`}
  const cnt=`<div class="cnt">בסרגל: <b class="t">${t}</b> ${t===1?'עשרת':'עשרות'} ו־<b class="u">${u}</b> ${u===1?'יחידה':'יחידות'}</div>`;
  let below='';
  if(R.mode==='sub')below=`<div class="bask" id="bask"><b>סל: מורידים ${R.b}</b><span>הורדנו ${R.rem} · נשאר להוריד ${R.b-R.rem}</span></div>`;
- else below=`<div class="tray" id="tray"><div class="lbl">${R.mode==='add'?'גררו אל הסרגל: מוט = 10, קוביות = יחידות':`גררו ${R.a} קבוצות של ${R.b} אל הסרגל`}</div>${R.pieces.map((p,i)=>`<button style="--k:${KC[p]}" class="pc ${R.used[i]?'used':''} ${R.mode==='mul'?(p>5&&p!==10?'sm':''):(p<10?'u':'')}" data-i="${i}" aria-label="${p===10?'מוט של עשר':p===1?'קובייה אחת':'קבוצה של '+p}">${'<i></i>'.repeat(p)}<span class="tag">${p}</span></button>`).join('')}</div>`;
- const rw=$('rw');rw.className='rw'+(R.mode==='sub'?' s':'')+(R.done?' done':'');rw.innerHTML=`<div class="rul ${R.mode==='sub'?'sub':''}" id="rul">${rows}</div>${cnt}<div class="rx" id="rx">${R.msg}</div>${below}`}
+ else below=`<div class="tray" id="tray"><div class="lbl">${R.mode==='add'?`גררו את ${R.b} אל הסרגל: מוט = 10, קוביות = יחידות`:`גררו ${R.mc} קבוצות של ${R.ms} אל הסרגל`}</div>${R.pieces.map((p,i)=>`<button style="--k:${KC[p]}" class="pc ${R.used[i]?'used':''} ${R.mode==='mul'?(p>5&&p!==10?'sm':''):(p<10?'u':'')}" data-i="${i}" aria-label="${p===10?'מוט של עשר':p===1?'קובייה אחת':'קבוצה של '+p}">${'<i></i>'.repeat(p)}<span class="tag">${p}</span></button>`).join('')}</div>`;
+ const rw=$('rw');rw.className='rw'+(R.mode==='sub'?' s':'')+(R.done?' done':'');rw.innerHTML=`${eqHTML()}<div class="rul ${R.mode==='sub'?'sub':''}" id="rul">${rows}</div>${cnt}<div class="rx" id="rx">${R.msg}</div>${below}`}
 function flashRow(i){const el=document.querySelector(`.row[data-r="${i}"]`);if(el){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),700)}}
-function finishR(silent){R.done=true;drawR();tone([523,784]);const v=curV();if(!silent)speak(`בסרגל יש ${tu(v)}. כמה זה?`);setTimeout(()=>$('ans').scrollIntoView({block:'nearest',behavior:'smooth'}),150)}
-function applyPiece(i){if(!R||R.done||R.used[i])return;const before=curV();R.used[i]=true;R.add+=R.pieces[i];R.segs.push(R.pieces[i]);R.lastFrom=before;const after=curV();R.msg=`${before} ועוד ${R.pieces[i]} זה ${after}`;drawR();const last=R.used.every(Boolean);speak(R.msg+(last?`. בסרגל יש ${tu(after)}. כמה זה?`:''));
- if(Math.floor(after/10)>Math.floor(before/10)){tone([660,990]);for(let r=Math.floor(before/10);r<Math.floor(after/10);r++)flashRow(r)}else tone([700]);
- if(last)setTimeout(()=>finishR(true),350)}
+function finishR(silent){R.done=true;drawR();tone([523,784]);if(!silent)speak('כמה זה?');setTimeout(()=>$('ans').scrollIntoView({block:'nearest',behavior:'smooth'}),150)}
+// after each drop: show and say only the numbers, never the result
+function stepDone(){const more=R.k<R.terms.length-1;let tail='';
+ if(R.kind!=='mul'){R.expr=R.terms.slice(0,R.k+1).map((t,i)=>(i?(t.s>0?'+ ':'− '):'')+t.n);R.msg=R.expr.join(' ')}
+ if(more){startStage(R.k+1);const t=R.terms[R.k];tail=t.s>0?`. עכשיו מוסיפים ${t.n}`:`. עכשיו מורידים ${t.n}, גררו אל הסל`}else tail='. כמה זה?';
+ drawR();speak(WS(R.msg)+tail);if(!more)setTimeout(()=>finishR(true),350)}
+function applyPiece(i){if(!R||R.done||R.used[i])return;const before=curV();R.used[i]=true;R.add+=R.pieces[i];R.segs.push(R.pieces[i]);R.lastFrom=before;const after=curV();
+ R.expr.push((R.expr.length?'+ ':'')+R.pieces[i]);R.msg=R.expr.join(' ');
+ if(Math.floor(after/10)>Math.floor(before/10)){tone([660,990]);for(let r=Math.floor(before/10);r<Math.floor(after/10);r++)setTimeout(()=>flashRow(r),30)}else tone([700]);
+ if(R.used.every(Boolean)){R.v=after;stepDone()}else{drawR();speak(WS(R.msg))}}
 function applyRemove(size,row){if(!R||R.done)return;const need=R.b-R.rem;
  if(size>need){tone([220,170],'triangle',.14);speak(need===1?'צריך להוריד רק עוד אחת':`צריך להוריד רק עוד ${need}`);return false}
- const before=R.v;R.v-=size;R.rem+=size;R.msg=`${before} פחות ${size} זה ${R.v}`;drawR();const last=R.rem===R.b;speak(R.msg+(last?`. בסרגל יש ${tu(R.v)}. כמה זה?`:''));tone(size===10?[660,440]:[600]);if(last)setTimeout(()=>finishR(true),350);return true}
+ R.v-=size;R.rem+=size;R.expr.push('− '+size);R.msg=R.expr.join(' ');tone(size===10?[660,440]:[600]);
+ if(R.rem===R.b)stepDone();else{drawR();speak(WS(R.msg))}return true}
 function hint(el){el&&el.classList.add('wig');setTimeout(()=>el&&el.classList.remove('wig'),400);speak(R.mode==='sub'?'גררו אל הסל':'גררו אל הסרגל')}
 function inRect(el,x,y,pad=24){if(!el)return false;const b=el.getBoundingClientRect();return x>b.left-pad&&x<b.right+pad&&y>b.top-pad&&y<b.bottom+pad}
 $('board').addEventListener('pointerdown',e=>{if(!R||R.done||busy)return;let src=null,kind=null;
