@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבקיעים (v15)</title>
+<title>קוראים ומבקיעים (v16)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -596,7 +596,7 @@ const plain=t=>t.replace(/["״]/g,'');
 const fkey=s=>{s=plain(s).replace(/\s+/g,' ').trim();let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)}return (x>>>0).toString(36)};
 const frags=t=>plain(t).replace(/\s+/g,' ').trim().split(/(?<=[.!?:])\s+/).filter(Boolean);
 const AUD={map:null,el:null,file:'',run:0,timer:0,unlocked:false};
-try{const gm=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);Promise.all([gm('audio/manifest.json'),gm('audio/kadur3.json'),gm('audio/kadur5.json?v=13')]).then(([a,b,c])=>{const m={...((a&&a.map)||{}),...((b&&b.map)||{}),...((c&&c.map)||{})};if(Object.keys(m).length)AUD.map=m}).catch(()=>{}).then(()=>setTimeout(greetEntry,50))}catch(e){setTimeout(greetEntry,50)}
+try{const gm=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);Promise.all([gm('audio/manifest.json'),gm('audio/kadur3.json'),gm('audio/kadur5.json?v=13'),gm('audio/kadur6.json?v=16')]).then(([a,b,c,d])=>{const m={...((a&&a.map)||{}),...((b&&b.map)||{}),...((c&&c.map)||{}),...((d&&d.map)||{})};if(Object.keys(m).length)AUD.map=m}).catch(()=>{}).then(()=>setTimeout(greetEntry,50))}catch(e){setTimeout(greetEntry,50)}
 const GREET={done:false,wait:false};
 function entryText(){const names=Object.keys(DB.kids),cur=DB.cur&&DB.kids[DB.cur];
  return cur&&V.whoStep==='ask'?'שָׁלוֹם חָבֵר! זֶה אַתָּה? אִם כֵּן, לְחַץ עַל הַכַּפְתּוֹר הַיָּרֹק. אִם לֹא, לְחַץ עַל זֶה לֹא אֲנִי.':names.length?'שָׁלוֹם חָבֵר! בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ. אִם אַתָּה חָדָשׁ, כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.':'שָׁלוֹם חָבֵר! כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ.'}
