@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבקיעים (v17)</title>
+<title>קוראים ומבקיעים (v18)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -598,7 +598,7 @@ const plain=t=>t.replace(/["״]/g,'');
 const fkey=s=>{s=plain(s).replace(/\s+/g,' ').trim();let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)}return (x>>>0).toString(36)};
 const frags=t=>plain(t).replace(/\s+/g,' ').trim().split(/(?<=[.!?:])\s+/).filter(Boolean);
 const AUD={map:null,el:null,file:'',run:0,timer:0,unlocked:false};
-try{const gm=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);Promise.all([gm('audio/manifest.json'),gm('audio/kadur3.json'),gm('audio/kadur5.json?v=13'),gm('audio/kadur6.json?v=16'),gm('audio/kadur7.json?v=17')]).then(([a,b,c,d,e7])=>{const m={...((a&&a.map)||{}),...((b&&b.map)||{}),...((c&&c.map)||{}),...((d&&d.map)||{}),...((e7&&e7.map)||{})};if(Object.keys(m).length)AUD.map=m}).catch(()=>{}).then(()=>setTimeout(greetEntry,50))}catch(e){setTimeout(greetEntry,50)}
+try{const gm=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);Promise.all([gm('audio/manifest.json'),gm('audio/kadur3.json'),gm('audio/kadur5.json?v=13'),gm('audio/kadur6.json?v=16'),gm('audio/kadur7.json?v=17'),gm('audio/kadur8.json?v=18')]).then(([a,b,c,d,e7,e8])=>{const m={...((a&&a.map)||{}),...((b&&b.map)||{}),...((c&&c.map)||{}),...((d&&d.map)||{}),...((e7&&e7.map)||{}),...((e8&&e8.map)||{})};if(Object.keys(m).length)AUD.map=m}).catch(()=>{}).then(()=>setTimeout(greetEntry,50))}catch(e){setTimeout(greetEntry,50)}
 const GREET={done:false,wait:false};
 function entryText(){const names=Object.keys(DB.kids),cur=DB.cur&&DB.kids[DB.cur];
  return (cur&&V.whoStep==='ask'?'שָׁלוֹם חָבֵר! זֶה אַתָּה? אִם כֵּן, לְחַץ עַל הַכַּפְתּוֹר הַיָּרֹק. אִם לֹא, לְחַץ עַל זֶה לֹא אֲנִי.':names.length?'שָׁלוֹם חָבֵר! בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ. אִם אַתָּה חָדָשׁ, כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.':'שָׁלוֹם חָבֵר! כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ.')+' רוֹצֶה לִבְדֹּק אֶת הָרַמְקוֹל וְהַמִּיקְרוֹפוֹן? לְחַץ עַל הַכַּפְתּוֹר הַכָּתֹם.'}
@@ -746,21 +746,21 @@ function nextPet(tp){return GIFTS[tp||curTp().id].find(c=>!unlocked(c))}
 function who(){
  const names=Object.keys(DB.kids),cur=DB.cur&&DB.kids[DB.cur]?DB.cur:null;
  const step=cur?V.whoStep:'new';
- const head=`<div class="top"><span class="pill" style="font-family:'Frank Ruhl Libre',serif;font-size:20px">קוֹרְאִים וּמַבְקִיעִים</span></div>`;
- const form=`<section class="card"><h2>${names.length?'מִשְׁתַּמֵּשׁ חָדָשׁ? כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ':'כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ'}</h2>
+ const head=`<div class="top">${step==='pick'&&cur?`<button class="ib" id="whoBack" aria-label="חזרה">${I.pv}</button>`:''}<span class="pill" style="font-family:'Frank Ruhl Libre',serif;font-size:20px">קוֹרְאִים וּמַבְקִיעִים</span></div>`;
+ const fh=names.length?'מִשְׁתַּמֵּשׁ חָדָשׁ? כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ':'כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ';const form=`<section class="card"><div class="qh" style="align-items:center"><h2 style="margin:0;flex:1">${fh}</h2>${spkBtn(fh+', '+'וְאָז לְחַץ עַל מַתְחִילִים.')}</div>
   <form id="kidForm" class="row" style="align-items:center"><input id="kidName" maxlength="16" autocomplete="off" placeholder="הַשֵּׁם שֶׁלִּי" style="flex:1;min-width:0;min-height:56px;font:600 24px 'Frank Ruhl Libre',serif;padding:8px 16px;border-radius:18px;border:3px solid var(--c4b);background:var(--paper);color:var(--ink)"><button class="btn" type="submit">מַתְחִילִים!</button></form>
   <p class="note" id="kidErr"></p></section>`;
  if(step==='nik'){const pet=P.char||'zahavi';
   return head+`<section class="card" style="text-align:center"><div class="askav">${chSvg(pet)}</div>
    <div class="row" style="justify-content:center;align-items:center;margin:0"><p class="askq" style="font-size:clamp(26px,6vw,36px)">אֵיךְ תִּרְצֶה לִקְרֹא?</p><button class="ib" id="sayNik" aria-label="השמע את השאלה">${I.spk}</button></div>
-   <div class="askbtns"><button class="btn big yes" id="nikOn">עִם נִקּוּד <span style="font-weight:400;opacity:.85">(סֵפֶר)</span></button><button class="btn big" id="nikOff" style="background:#7b5cff">בלי ניקוד <span style="font-weight:400;opacity:.85">(ספר)</span></button></div>
+   <div class="askbtns"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;display:grid"><button class="btn big yes" id="nikOn">עִם נִקּוּד <span style="font-weight:400;opacity:.85">(סֵפֶר)</span></button></div>${spkBtn('עִם נִקּוּד.')}</div><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;display:grid"><button class="btn big" id="nikOff" style="background:#7b5cff">בלי ניקוד <span style="font-weight:400;opacity:.85">(ספר)</span></button></div>${spkBtn('בְּלִי נִקּוּד.')}</div></div>
    <p class="note">אפשר לשנות בכל רגע בכפתור ליד "החלפת שחקן".</p></section>`}
  if(step==='ask'){const pet=(DB.kids[cur].char)||'zahavi';
   return head+`<section class="card" style="text-align:center"><div class="askav">${chSvg(pet)}</div>
    <div class="row" style="justify-content:center;align-items:center;margin:0"><p class="askq">שָׁלוֹם <span class="curname">${esc(cur)}</span>!<br>זֶה אַתָּה?</p><button class="ib" id="sayWho" aria-label="השמע את השאלה">${I.spk}</button></div>
-   <div class="askbtns"><button class="btn big yes" id="isMe">כֵּן, זֶה אֲנִי! מַמְשִׁיכִים</button><button class="btn alt big" id="notMe">לֹא, זֶה לֹא אֲנִי</button></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn orange" id="toCheck" style="min-height:48px;font-size:18px">🔧 בְּדִיקַת רַמְקוֹל וּמִיקְרוֹפוֹן</button></div><p class="note" style="text-align:center;margin-top:4px">לא חובה. מומלץ אם לא שומעים או אם המשחק לא שומע אותך.</p></section>`}
- return head+`<section class="card"><div class="hero"><div class="av">${chSvg('ball')}</div><div><div class="bub">${names.length?'בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ, וְתַחְזֹר לַמָּקוֹם שֶׁבּוֹ הָיִיתָ.':'שָׁלוֹם! אַתָּה חָדָשׁ כָּאן. כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.'}</div></div></div>
-  ${names.length?`<h2 style="margin-top:14px">בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ</h2><div class="shelf">${names.map(n=>`<button class="pet${n===cur?' curkid':''}" data-kid="${esc(n)}">${chSvg((DB.kids[n].char)||'zahavi')}<span>${esc(n)}</span></button>`).join('')}</div>`:''}</section>`+form+`<section class="card"><div class="row" style="justify-content:center;margin-top:14px"><button class="btn orange" id="toCheck" style="min-height:48px;font-size:18px">🔧 בְּדִיקַת רַמְקוֹל וּמִיקְרוֹפוֹן</button></div><p class="note" style="text-align:center;margin-top:4px">לא חובה. מומלץ אם לא שומעים או אם המשחק לא שומע אותך.</p></section>`;
+   <div class="askbtns"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;display:grid"><button class="btn big yes" id="isMe">כֵּן, זֶה אֲנִי! מַמְשִׁיכִים</button></div>${spkBtn('כֵּן, זֶה אֲנִי! מַמְשִׁיכִים.')}</div><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;display:grid"><button class="btn alt big" id="notMe">לֹא, זֶה לֹא אֲנִי</button></div>${spkBtn('לֹא, זֶה לֹא אֲנִי.')}</div></div><div class="row" style="justify-content:center;align-items:center;margin-top:14px"><button class="btn orange" id="toCheck" style="min-height:48px;font-size:18px">🔧 בְּדִיקַת רַמְקוֹל וּמִיקְרוֹפוֹן</button>${spkBtn('רוֹצֶה לִבְדֹּק אֶת הָרַמְקוֹל וְהַמִּיקְרוֹפוֹן? לְחַץ עַל הַכַּפְתּוֹר הַכָּתֹם.')}</div><p class="note" style="text-align:center;margin-top:4px">לא חובה. מומלץ אם לא שומעים או אם המשחק לא שומע אותך.</p></section>`}
+ return head+`<section class="card"><div class="hero"><div class="av">${chSvg('ball')}</div><div><div class="bub">${names.length?'בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ, וְתַחְזֹר לַמָּקוֹם שֶׁבּוֹ הָיִיתָ.':'שָׁלוֹם! אַתָּה חָדָשׁ כָּאן. כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.'}</div><div class="row" style="margin-top:6px">${spkBtn(names.length?'בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ, וְתַחְזֹר לַמָּקוֹם שֶׁבּוֹ הָיִיתָ.':'שָׁלוֹם! אַתָּה חָדָשׁ כָּאן. כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.')}</div></div></div>
+  ${names.length?`<div class="qh" style="align-items:center;margin-top:14px"><h2 style="margin:0;flex:1">בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ</h2>${spkBtn('בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ. לְחַץ עַל הַחֻלְצָה עִם הַשֵּׁם שֶׁלְּךָ.')}</div><div class="shelf">${names.map(n=>`<button class="pet${n===cur?' curkid':''}" data-kid="${esc(n)}">${chSvg((DB.kids[n].char)||'zahavi')}<span>${esc(n)}</span></button>`).join('')}</div>`:''}</section>`+form+`<section class="card"><div class="row" style="justify-content:center;align-items:center;margin-top:14px"><button class="btn orange" id="toCheck" style="min-height:48px;font-size:18px">🔧 בְּדִיקַת רַמְקוֹל וּמִיקְרוֹפוֹן</button>${spkBtn('רוֹצֶה לִבְדֹּק אֶת הָרַמְקוֹל וְהַמִּיקְרוֹפוֹן? לְחַץ עַל הַכַּפְתּוֹר הַכָּתֹם.')}</div><p class="note" style="text-align:center;margin-top:4px">לא חובה. מומלץ אם לא שומעים או אם המשחק לא שומע אותך.</p></section>`;
 }
 function home(){
  const r=recStory(),done=Object.keys(P.res).length,TPID=curTp().id,GL=GIFTS[TPID],GT=GTXT[TPID],TS=tpStars(TPID),np=nextPet(TPID),prev=np?(GL[GL.indexOf(np)-1]||{need:0}).need:0;
@@ -914,31 +914,32 @@ function topics(){return topBar(true)+`<section class="card"><h2>בְּחַר נ
 
 /* ---------- v17: optional speaker + mic check ---------- */
 const CK={opening:false,spk:'',mic:'',lst:[],streams:[],raf:0,peak:{},auto:true,heard:'',busy:false,from:'who'};
-const CKT={spk:'לְחַץ עַל הַכַּפְתּוֹר, וְתַקְשִׁיב.',ask:'שָׁמַעְתָּ אוֹתִי?',mic:'דַּבֵּר בְּקוֹל, וּבְחַר אֶת הַמִּיקְרוֹפוֹן שֶׁהַפַּס שֶׁלּוֹ זָז.',say:'עַכְשָׁיו לְחַץ עַל הַכַּפְתּוֹר, וְאֱמֹר: שָׁלוֹם.',ok:'מְצֻיָּן! הַכֹּל מוּכָן.'};
+const CKT={spk:'לְחַץ עַל הַכַּפְתּוֹר הַכָּתֹם, וְתַקְשִׁיב.',ask:'שָׁמַעְתָּ אוֹתִי? אִם כֵּן, לְחַץ עַל כֵּן. אִם לֹא, לְחַץ עַל לֹא.',open:'לְחַץ עַל הַכַּפְתּוֹר הַכָּתֹם פְּתַח מִיקְרוֹפוֹן. לְמַעְלָה יִפָּתַח חַלּוֹן קָטָן בְּאַנְגְּלִית. לְחַץ בּוֹ עַל הַכַּפְתּוֹר הָרִאשׁוֹן מִלְמַעְלָה.',mic:'עַכְשָׁיו אַתָּה רוֹאֶה רְשִׁימָה שֶׁל מִיקְרוֹפוֹנִים. לְיַד כָּל אֶחָד יֵשׁ פַּס. דַּבֵּר בְּקוֹל. הַפַּס הַיָּרֹק יָזוּז לְיַד הַמִּיקְרוֹפוֹן שֶׁשּׁוֹמֵעַ אוֹתְךָ. לְחַץ לְיָדוֹ עַל זֶה שֶׁלִּי.',say:'עַכְשָׁיו לְחַץ עַל הַכַּפְתּוֹר הַכָּתֹם, וְאֱמֹר בְּקוֹל: שָׁלוֹם. הַמִּלָּה שֶׁאָמַרְתָּ תּוֹפִיעַ עַל הַמָּסָךְ.',ok:'מְצֻיָּן! הַכֹּל מוּכָן.'};
 function ckStopAll(){cancelAnimationFrame(CK.raf);CK.raf=0;CK.streams.forEach(o=>{try{o.st.getTracks().forEach(t=>t.stop())}catch(e){}});CK.streams=[]}
 function ckscr(){
  const spkFix=`<ul class="dtips"><li>מגבירים את עוצמת הקול במכשיר.</li><li>בודקים שהכרטיסייה בדפדפן לא מושתקת (לחיצה ימנית על הכרטיסייה ← ביטול השתקה).</li><li>במחשב: לוחצים על סמל הרמקול בשורת המשימות ובוחרים את הרמקולים או האוזניות שמחוברים.</li><li>באייפון: מכבים את מתג השקט שבצד הטלפון.</li><li>אוזניות? מוודאים שהן מחוברות עד הסוף.</li></ul>`;
  const rows=CK.lst.map(d=>`<div class="mrow${d.deviceId===MIC.id?' on':''}"><b>${d.deviceId===MIC.id?'✓ ':''}${esc(d.label||'מיקרופון')}</b><button class="btn ${d.deviceId===MIC.id?'':'alt'} sm" data-mic="${esc(d.deviceId)}" style="min-height:40px;font-size:16px">${d.deviceId===MIC.id?'נִבְחַר':'זֶה שֶׁלִּי'}</button><div class="mbar"><i id="mb_${esc(d.deviceId).replace(/[^\w-]/g,'')}"></i></div></div>`).join('');
  return `<div class="top"><button class="ib" id="ckBack" aria-label="חזרה">${I.x}</button><span class="pill">🔧 בְּדִיקָה</span></div>
  <section class="card"><h2>בְּדִיקַת רַמְקוֹל וּמִיקְרוֹפוֹן</h2>
- <div class="ckstep" style="border:0;padding:0;margin:0"><h3>1. רַמְקוֹל</h3><p class="nik">${CKT.spk}</p>
+ <div class="ckstep" style="border:0;padding:0;margin:0"><h3>1. רַמְקוֹל</h3><div class="qh" style="align-items:center"><p class="nik" style="flex:1;margin:0">${CKT.spk}</p>${spkBtn(CKT.spk)}</div>
  <div class="row"><button class="btn orange" id="ckSpk">🔊 הַשְׁמַע</button></div>
- ${CK.spk==='asked'||CK.spk==='yes'||CK.spk==='no'?`<p class="nik" style="font-size:22px">${CKT.ask}</p><div class="row"><button class="btn" id="ckSpkY">כֵּן</button><button class="btn alt" id="ckSpkN">לֹא</button></div>`:''}
+ ${CK.spk==='asked'||CK.spk==='yes'||CK.spk==='no'?`<div class="qh" style="align-items:center"><p class="nik" style="font-size:22px;flex:1;margin:0">${CKT.ask}</p>${spkBtn(CKT.ask)}</div><div class="row"><button class="btn" id="ckSpkY">כֵּן</button><button class="btn alt" id="ckSpkN">לֹא</button></div>`:''}
  ${CK.spk==='yes'?'<p class="ckok">✓ הרמקול עובד.</p>':''}${CK.spk==='no'?'<p class="ckbad">כך מתקנים:</p>'+spkFix+'<p class="note">אחרי התיקון לוחצים שוב על "השמע".</p>':''}</div>
  <div class="ckstep"><h3>2. מִיקְרוֹפוֹן</h3>
+ ${CK.wait&&!CK.lst.length?`<p class="ckbad" style="font-size:19px">⬆️ מחכים לאישור: למעלה, ליד שורת הכתובת, פתוח חלון באנגלית. לוחצים בו על הכפתור הראשון מלמעלה – <span dir="ltr">Allow while visiting the site</span>.</p>`:''}
  ${CK.mic==='denied'?`<p class="ckbad">הדפדפן חוסם את המיקרופון.</p><ul class="dtips"><li>לוחצים על הסמל שמשמאל לכתובת האתר (מנעול או הגדרות) ← מיקרופון ← אפשר.</li><li>מרעננים את הדף ולוחצים שוב על "פתח מיקרופון".</li></ul>`:''}
  ${CK.mic==='none'?`<p class="ckbad">לא נמצא מיקרופון במכשיר.</p><ul class="dtips"><li>מחברים מיקרופון או אוזניות עם מיקרופון, ולוחצים שוב.</li></ul>`:''}
- ${CK.lst.length?`<p class="nik">${CKT.mic}</p><div class="mlist">${rows}</div><p class="note">הפס הירוק זז כשהמיקרופון שומע. בוחרים את המיקרופון שהפס שלו זז כשמדברים.</p>`:`<div class="row"><button class="btn orange" id="ckMic">🎤 פְּתַח מִיקְרוֹפוֹן</button></div><p class="note">אם הדפדפן שואל – מאשרים את המיקרופון.</p>`}</div>
- ${D?`<div class="ckstep"><h3>3. הַאִם הַמִּשְׂחָק מֵבִין אוֹתְךָ?</h3><p class="nik">${CKT.say}</p>
+ ${CK.lst.length?`<div class="qh" style="align-items:center"><p class="nik" style="flex:1;margin:0">${CKT.mic}</p>${spkBtn(CKT.mic)}</div><div class="mlist">${rows}</div><p class="note">הפס הירוק זז כשהמיקרופון שומע. בוחרים את המיקרופון שהפס שלו זז כשמדברים.</p>`:`<div class="qh" style="align-items:center"><p class="nik" style="flex:1;margin:0">${CKT.open}</p>${spkBtn(CKT.open)}</div><div class="row"><button class="btn orange" id="ckMic">🎤 פְּתַח מִיקְרוֹפוֹן</button></div><p style="margin:10px 0 4px"><b>כך נראה החלון שיופיע למעלה (באנגלית):</b></p><div dir="ltr" style="max-width:330px;margin:0 auto;background:#fff;color:#202124;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.25);padding:12px 14px;font:14px Arial,sans-serif;text-align:left"><div style="font-size:13px;margin-bottom:6px">heksher2-bit.github.io wants to</div><div style="margin-bottom:10px">🎤 Use your microphones</div><div style="position:relative;border:3px solid #ff7a00;border-radius:18px;padding:7px 10px;margin-bottom:6px;background:#e8f0fe;color:#0b57d0;font-weight:700">Allow while visiting the site<span dir="rtl" style="position:absolute;right:-6px;top:-24px;background:#ff7a00;color:#fff;border-radius:10px;padding:1px 8px;font:700 14px sans-serif">👇 לוחצים כאן</span></div><div style="border:1px solid #ccc;border-radius:18px;padding:7px 10px;margin-bottom:6px;color:#0b57d0">Allow this time</div><div style="border:1px solid #ccc;border-radius:18px;padding:7px 10px;color:#0b57d0">Never allow</div></div><p class="note" style="margin-top:6px">החלון מופיע ליד שורת הכתובת. לוחצים על הכפתור הראשון מלמעלה: <b dir="ltr">Allow while visiting the site</b> (בטלפון: <b dir="ltr">While visiting the site</b>). לא לוחצים על <b dir="ltr">Never allow</b>. אם לא הופיע חלון – המיקרופון כבר מאושר, ופשוט ממשיכים.</p>`}</div>
+ ${D?`<div class="ckstep"><h3>3. הַאִם הַמִּשְׂחָק מֵבִין אוֹתְךָ?</h3><div class="qh" style="align-items:center"><p class="nik" style="flex:1;margin:0">${CKT.say}</p>${spkBtn(CKT.say)}</div>
  <div class="row"><button class="btn ${CK.busy?'rec':'orange'}" id="ckSay" ${CK.busy?'disabled':''}>${I.mic} ${CK.busy?'מַקְשִׁיב...':'אֱמֹר: שָׁלוֹם'}</button></div>
  <p id="ckHeard" aria-live="polite">${CK.heard}</p></div>`:`<div class="ckstep"><p class="note">בדפדפן הזה אין זיהוי דיבור. אפשר לשחק, וההורה נותן ציון לקריאה בכפתורים. מומלץ Chrome במחשב ובאנדרואיד.</p></div>`}
  <div class="row" style="margin-top:14px"><button class="btn big" id="ckDone">${DB.cur&&CK.from==='home'?'חֲזָרָה לַמִּשְׂחָק':'סִיַּמְתִּי, מַמְשִׁיכִים'}</button></div>
  <p class="note" style="text-align:center"><button class="btn alt sm" id="ckMore" style="min-height:36px;font-size:15px">הוראות נוספות למכשירים שונים</button></p></section>`;
 }
 async function ckOpenMics(){
- ckStopAll();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){CK.mic='none';render();return}
- let first;try{first=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){CK.mic=(e&&(e.name==='NotFoundError'||e.name==='OverconstrainedError'))?'none':'denied';render();return}
- first.getTracks().forEach(t=>t.stop());
+ ckStopAll();const hw=setTimeout(()=>{if(V.scr==='check'&&!CK.lst.length){CK.wait=true;render()}},800);if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){CK.mic='none';render();return}
+ let first;try{first=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){clearTimeout(hw);CK.wait=false;CK.mic=(e&&(e.name==='NotFoundError'||e.name==='OverconstrainedError'))?'none':'denied';render();return}
+ clearTimeout(hw);CK.wait=false;first.getTracks().forEach(t=>t.stop());
  const all=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId!=='default'&&d.deviceId!=='communications'&&!/stereo mix|מיקס סטריאו|what u hear/i.test(d.label));
  CK.lst=all.length?all:[{deviceId:'',label:'מיקרופון'}];CK.mic='ok';CK.peak={};
  if(MIC.id&&!CK.lst.some(d=>d.deviceId===MIC.id)){MIC={id:''};saveMic()}
@@ -960,7 +961,7 @@ function ckBind(){
  on('ckDone',()=>{ckStopAll();CK.lst=[];hush();V.scr=CK.from==='home'&&DB.cur?'home':'who';render();scrollTo(0,0);if(V.scr==='who')sayI(entryText())});
  on('ckMore',()=>{ckStopAll();CK.lst=[];hush();V.scr='diagscr';render();scrollTo(0,0)});
  on('ckSpk',()=>{AUD.unlocked=true;speak('שָׁלוֹם חָבֵר!',()=>{CK.spk=CK.spk==='yes'?'yes':'asked';render();speak(CKT.ask)})});
- on('ckSpkY',()=>{CK.spk='yes';render();sfx('goal')});on('ckSpkN',()=>{CK.spk='no';render()});
+ on('ckSpkY',()=>{CK.spk='yes';render();sfx('goal');setTimeout(()=>speak(CKT.open),500)});on('ckSpkN',()=>{CK.spk='no';render()});
  on('ckMic',()=>{CK.auto=true;ckOpenMics().then(()=>{if(V.scr==='check'&&CK.lst.length)speak(CKT.mic)})});
  app.querySelectorAll('[data-mic]').forEach(b=>b.onclick=()=>{CK.auto=false;MIC={id:b.dataset.mic};saveMic();render();sfx('kick')});
  on('ckSay',()=>{if(!D||CK.busy)return;CK.busy=true;CK.heard='';const keep=CK.streams.length;cancelAnimationFrame(CK.raf);CK.raf=0;ckStopAll();render();
@@ -1072,6 +1073,7 @@ function bind(){
   on('sayNik',()=>sayI(NIKQ));
   const setNik=v=>{P.nik=v;save();V.whoStep='ask';V.tab=P.lvl;V.scr='home';V.msg='';render();if(V.nikFx==='tada')party(40);greet()};
   on('nikOn',()=>setNik(true));on('nikOff',()=>setNik(false));
+  on('whoBack',()=>{hush();V.whoStep='ask';render();sayI(entryText())});
   on('isMe',()=>{loadKid(DB.cur);save();logVisit();syncScore();askNik('goal')});
   on('notMe',()=>{V.whoStep='pick';render();sayI(Object.keys(DB.kids).length?'בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ. אִם אַתָּה חָדָשׁ, כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.':'כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ.')});
   app.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>{loadKid(b.dataset.kid);save();logVisit();syncScore();askNik('goal')});
