@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבקיעים (v14)</title>
+<title>קוראים ומבקיעים (v15)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -728,9 +728,13 @@ function recStory(){const TS=ALL.filter(s=>s.tp===curTp().id);let l=TS.filter(s=
 function hintAfter(){const h=P.hist.slice(-3);if(!h.length)return 2;return h.reduce((a,b)=>a+b.r,0)/h.length<.5?1:2}
 function topBar(back){return `<div class="top">${back?`<button class="ib" id="exit" aria-label="הביתה">${I.x}</button>`:`<span class="pill" style="font-family:'Frank Ruhl Libre',serif;font-size:20px">קוֹרְאִים וּמַבְקִיעִים</span>`}<span style="display:flex;gap:8px"><button class="ib" id="snd" aria-label="${P.sound?'השתקת צלילים':'הפעלת צלילים'}">${P.sound?I.spk:I.mute}</button><span class="pill" id="sp">${I.star}<span>${P.stars}</span></span></span></div>`}
 
+const NIKQ='אֵיךְ תִּרְצֶה לִקְרֹא אֶת הַסִּפּוּרִים? עִם נִקּוּד אוֹ בְּלִי נִקּוּד?';
+const unNik=t=>t.replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g,'');
+function applyNik(){if(P.nik!==false||!(V.scr==='read'||V.scr==='quest'))return;app.querySelectorAll('.txt,.opts,.qh h3,.qh .how').forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())n.nodeValue=unNik(n.nodeValue)})}
+function nikBtn(){return `<button class="btn alt" id="nikSw" style="min-height:40px;font-size:16px">${P.nik===false?'קריאה: בלי ניקוד ⇄':'קְרִיאָה: עִם נִקּוּד ⇄'}</button>`}
 function render(){
  if(!DB.cur&&V.scr!=='who')V.scr='who';
- const f={who,home,chars,read,quest,end,parent,fb,diagscr,topics,video}[V.scr];app.innerHTML=f();bind();
+ const f={who,home,chars,read,quest,end,parent,fb,diagscr,topics,video}[V.scr];app.innerHTML=f();bind();applyNik();
 }
 function nextPet(tp){return GIFTS[tp||curTp().id].find(c=>!unlocked(c))}
 function who(){
@@ -740,6 +744,11 @@ function who(){
  const form=`<section class="card"><h2>${names.length?'מִשְׁתַּמֵּשׁ חָדָשׁ? כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ':'כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ'}</h2>
   <form id="kidForm" class="row" style="align-items:center"><input id="kidName" maxlength="16" autocomplete="off" placeholder="הַשֵּׁם שֶׁלִּי" style="flex:1;min-width:0;min-height:56px;font:600 24px 'Frank Ruhl Libre',serif;padding:8px 16px;border-radius:18px;border:3px solid var(--c4b);background:var(--paper);color:var(--ink)"><button class="btn" type="submit">מַתְחִילִים!</button></form>
   <p class="note" id="kidErr"></p></section>`;
+ if(step==='nik'){const pet=P.char||'zahavi';
+  return head+`<section class="card" style="text-align:center"><div class="askav">${chSvg(pet)}</div>
+   <div class="row" style="justify-content:center;align-items:center;margin:0"><p class="askq" style="font-size:clamp(26px,6vw,36px)">אֵיךְ תִּרְצֶה לִקְרֹא?</p><button class="ib" id="sayNik" aria-label="השמע את השאלה">${I.spk}</button></div>
+   <div class="askbtns"><button class="btn big yes" id="nikOn">עִם נִקּוּד <span style="font-weight:400;opacity:.85">(סֵפֶר)</span></button><button class="btn big" id="nikOff" style="background:#7b5cff">בלי ניקוד <span style="font-weight:400;opacity:.85">(ספר)</span></button></div>
+   <p class="note">אפשר לשנות בכל רגע בכפתור ליד "החלפת שחקן".</p></section>`}
  if(step==='ask'){const pet=(DB.kids[cur].char)||'zahavi';
   return head+`<section class="card" style="text-align:center"><div class="askav">${chSvg(pet)}</div>
    <div class="row" style="justify-content:center;align-items:center;margin:0"><p class="askq">שָׁלוֹם <span class="curname">${esc(cur)}</span>!<br>זֶה אַתָּה?</p><button class="ib" id="sayWho" aria-label="השמע את השאלה">${I.spk}</button></div>
@@ -753,7 +762,7 @@ function home(){
  const lv=LV.find(l=>l.n===V.tab),hh=P.hist.slice(-10);
  const avg=k=>{const v=P.hist.slice(-5).map(x=>x[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)+'%':'—'};
  return topBar(false)+`<section class="card"><div class="hero"><div class="av">${chSvg(comp())}</div><div>
-  <div class="bub">${V.msg||'שָׁלוֹם <span class="curname">'+esc(P.name||'')+'</span>! בּוֹא נִקְרָא סִפּוּר יַחַד.'}</div><div class="row" style="margin-top:8px"><button class="btn alt" id="switchKid" style="min-height:40px;font-size:16px">לֹא אֲנִי? הַחְלָפַת שַׂחְקָן</button></div></div></div>
+  <div class="bub">${V.msg||'שָׁלוֹם <span class="curname">'+esc(P.name||'')+'</span>! בּוֹא נִקְרָא סִפּוּר יַחַד.'}</div><div class="row" style="margin-top:8px"><button class="btn alt" id="switchKid" style="min-height:40px;font-size:16px">לֹא אֲנִי? הַחְלָפַת שַׂחְקָן</button>${nikBtn()}</div></div></div>
   <div class="row"><button class="btn big" data-go="${r.id}">${I.book} הַסִּפּוּר הַבָּא: ${r.t}</button></div><div class="row"><button class="btn alt topicbtn" id="toTopics">📚 נוֹשֵׂא הַסִּפּוּרִים: ${curTp().ic} ${curTp().n} – לְהַחְלָפָה</button></div></section>${curTp().id==='aretz'?`<section class="card" style="text-align:center"><h2>🎬 סִרְטוֹן: מַעֲרֶכֶת הַשֶּׁמֶשׁ</h2><p class="nik" style="font-size:20px">כַּדּוּר הָאָרֶץ, הַיָּרֵחַ וְהַשֶּׁמֶשׁ – בּוֹא נִצְפֶּה!</p><button class="btn big" id="toVid">▶ לִצְפִיָּה בַּסִּרְטוֹן</button></section>`:''}
  <section class="card"><h2>🏆 טַבְלַת הָאַלּוּפִים – ${curTp().ic} ${curTp().n}</h2><div id="topBox">${topHTML()}</div></section>
  <section class="card"><h2>${GT.ttl}</h2>
@@ -995,16 +1004,21 @@ function bind(){
  if(V.scr==='who'){
   const greet=()=>sayI('שָׁלוֹם חָבֵר! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.');
   on('sayWho',()=>sayI('שָׁלוֹם חָבֵר! זֶה אַתָּה? אִם כֵּן, לְחַץ עַל הַכַּפְתּוֹר הַיָּרֹק. אִם לֹא, לְחַץ עַל זֶה לֹא אֲנִי.'));
-  on('isMe',()=>{loadKid(DB.cur);save();logVisit();syncScore();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx('goal');greet()});
+  const askNik=fx=>{V.whoStep='nik';V.nikFx=fx;render();sfx(fx);sayI(NIKQ)};
+  on('sayNik',()=>sayI(NIKQ));
+  const setNik=v=>{P.nik=v;save();V.whoStep='ask';V.tab=P.lvl;V.scr='home';V.msg='';render();if(V.nikFx==='tada')party(40);greet()};
+  on('nikOn',()=>setNik(true));on('nikOff',()=>setNik(false));
+  on('isMe',()=>{loadKid(DB.cur);save();logVisit();syncScore();askNik('goal')});
   on('notMe',()=>{V.whoStep='pick';render();sayI(Object.keys(DB.kids).length?'בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ. אִם אַתָּה חָדָשׁ, כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.':'כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ.')});
-  app.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>{loadKid(b.dataset.kid);save();logVisit();syncScore();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx('goal');sayI('שָׁלוֹם חָבֵר! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.')});
+  app.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>{loadKid(b.dataset.kid);save();logVisit();syncScore();askNik('goal')});
   const f=document.getElementById('kidForm');if(f)f.onsubmit=e=>{e.preventDefault();const n=document.getElementById('kidName').value.trim().slice(0,16);
    if(!n){document.getElementById('kidErr').textContent='צריך לכתוב כינוי 🙂';return}
    if(DB.kids[n]){document.getElementById('kidErr').textContent='הכינוי הזה כבר קיים – אפשר לבחור בו למעלה, או לכתוב כינוי אחר.';return}
-   const first=!Object.keys(DB.kids).length;DB.kids[n]=first&&OLD?{...OLD}:{};loadKid(n);save();logVisit();syncScore();V.tab=P.lvl;V.scr='home';V.msg='';render();sfx('tada');party(40);sayI('שָׁלוֹם חָבֵר! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.')};
+   const first=!Object.keys(DB.kids).length;DB.kids[n]=first&&OLD?{...OLD}:{};loadKid(n);save();logVisit();syncScore();askNik('tada')};
   if(!Object.keys(DB.kids).length)setTimeout(()=>{const i=document.getElementById('kidName');if(i)i.focus()},50);
  }
  on('switchKid',()=>{V.scr='who';V.whoStep='pick';render()});
+ on('nikSw',()=>{P.nik=P.nik===false;save();render();sfx('kick');sayI(P.nik===false?'עַכְשָׁיו קוֹרְאִים בְּלִי נִקּוּד.':'עַכְשָׁיו קוֹרְאִים עִם נִקּוּד.')});
  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();const qm=qListening();if(qm)qMicStop();speak(decodeURIComponent(b.dataset.say),()=>{if(qm&&V.scr==='quest'&&!V.ans[V.qi].done)qMicStart()})});
  on('exit',()=>{hush();micOff();V.scr='home';V.resetArm=false;render()});
  if(V.scr==='home'){
