@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>קוראים ומבקיעים (v16)</title>
+<title>קוראים ומבקיעים (v17)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -114,6 +114,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px
 .pet.on{border-color:var(--vio);background:var(--vioBg)}
 .pet.lock svg{filter:grayscale(1) brightness(.3);opacity:.45}.pet.lock span{color:#9a9a9a}.pet .lneed{font:600 13px Rubik,sans-serif;color:#9a9a9a}
 .micbox{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.btn.orange{background:linear-gradient(135deg,#ffb020,#ff7a00)!important;box-shadow:0 4px 0 #c25a00!important;color:#fff}
+.mlist{display:grid;gap:10px;margin:10px 0}.mrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--c4b);border:3px solid transparent}.mrow.on{border-color:#22b35e;background:var(--c3b)}.mrow b{font-size:16px;word-break:break-word}.mbar{grid-column:1/-1;height:14px;border-radius:8px;background:rgba(0,0,0,.12);overflow:hidden}.mbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22b35e,#9be15d);transition:width .08s}.ckstep{border-top:2px dashed var(--c4b);padding-top:12px;margin-top:12px}.ckstep h3{margin:0 0 6px}.ckok{color:#1f9d55;font-weight:700}.ckbad{color:var(--bad);font-weight:700}
 .btn.rec{background:#d32f2f;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(211,47,47,.25)}}
 @media(prefers-reduced-motion:reduce){.btn.rec{animation:none}}
@@ -596,10 +598,10 @@ const plain=t=>t.replace(/["״]/g,'');
 const fkey=s=>{s=plain(s).replace(/\s+/g,' ').trim();let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)}return (x>>>0).toString(36)};
 const frags=t=>plain(t).replace(/\s+/g,' ').trim().split(/(?<=[.!?:])\s+/).filter(Boolean);
 const AUD={map:null,el:null,file:'',run:0,timer:0,unlocked:false};
-try{const gm=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);Promise.all([gm('audio/manifest.json'),gm('audio/kadur3.json'),gm('audio/kadur5.json?v=13'),gm('audio/kadur6.json?v=16')]).then(([a,b,c,d])=>{const m={...((a&&a.map)||{}),...((b&&b.map)||{}),...((c&&c.map)||{}),...((d&&d.map)||{})};if(Object.keys(m).length)AUD.map=m}).catch(()=>{}).then(()=>setTimeout(greetEntry,50))}catch(e){setTimeout(greetEntry,50)}
+try{const gm=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);Promise.all([gm('audio/manifest.json'),gm('audio/kadur3.json'),gm('audio/kadur5.json?v=13'),gm('audio/kadur6.json?v=16'),gm('audio/kadur7.json?v=17')]).then(([a,b,c,d,e7])=>{const m={...((a&&a.map)||{}),...((b&&b.map)||{}),...((c&&c.map)||{}),...((d&&d.map)||{}),...((e7&&e7.map)||{})};if(Object.keys(m).length)AUD.map=m}).catch(()=>{}).then(()=>setTimeout(greetEntry,50))}catch(e){setTimeout(greetEntry,50)}
 const GREET={done:false,wait:false};
 function entryText(){const names=Object.keys(DB.kids),cur=DB.cur&&DB.kids[DB.cur];
- return cur&&V.whoStep==='ask'?'שָׁלוֹם חָבֵר! זֶה אַתָּה? אִם כֵּן, לְחַץ עַל הַכַּפְתּוֹר הַיָּרֹק. אִם לֹא, לְחַץ עַל זֶה לֹא אֲנִי.':names.length?'שָׁלוֹם חָבֵר! בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ. אִם אַתָּה חָדָשׁ, כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.':'שָׁלוֹם חָבֵר! כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ.'}
+ return (cur&&V.whoStep==='ask'?'שָׁלוֹם חָבֵר! זֶה אַתָּה? אִם כֵּן, לְחַץ עַל הַכַּפְתּוֹר הַיָּרֹק. אִם לֹא, לְחַץ עַל זֶה לֹא אֲנִי.':names.length?'שָׁלוֹם חָבֵר! בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ. אִם אַתָּה חָדָשׁ, כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.':'שָׁלוֹם חָבֵר! כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ.')+' רוֹצֶה לִבְדֹּק אֶת הָרַמְקוֹל וְהַמִּיקְרוֹפוֹן? לְחַץ עַל הַכַּפְתּוֹר הַכָּתֹם.'}
 function greetEntry(){if(GREET.done||V.scr!=='who'||!sayOn())return;GREET.done=true;AUD.ok=false;speak(entryText());
  setTimeout(()=>{if(!AUD.ok&&!(hasSpeech&&speechSynthesis.speaking))GREET.wait=true},1200)}
 window.addEventListener('pointerdown',()=>{if(!GREET.wait)return;GREET.wait=false;if(V.scr!=='who')return;AUD.unlocked=true;speak(entryText())},{capture:true});
@@ -637,18 +639,22 @@ function scoreRead(target,heard){
 }
 let rec=null; // {buf, part, on}
 /* phone browsers: built-in speech recognition (Chrome on Android, Safari on iPhone) when the page runs on its own site */
+const MKEY='kriah_mic';let MIC={id:''};try{MIC=JSON.parse(localStorage.getItem(MKEY))||{id:''}}catch(e){}
+function saveMic(){try{localStorage.setItem(MKEY,JSON.stringify(MIC))}catch(e){}}
+async function micTrack(){if(!MIC.id||!navigator.mediaDevices)return null;try{const st=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:MIC.id}}});return st.getAudioTracks()[0]}catch(e){if(e&&e.name==='OverconstrainedError'){MIC={id:''};saveMic()}return null}}
 function webRec(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
  let r=null,cP,cF,cS;
  return {
-  start(){return new Promise((res,rej)=>{
+  start(){return new Promise(async(res,rej)=>{
    if(r){try{r.onend=null;r.onresult=null;r.onerror=null;r.abort()}catch(e){}}
+   if(r&&r._tr){try{r._tr.stop()}catch(e){}}const tr=await micTrack();
    if(r){try{r.onresult=r.onerror=r.onstart=null;r.onend=null;r.abort()}catch(e){}}r=new SR();r.lang='he-IL';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
    r.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)cF&&cF({text:t});else tmp+=t}cP&&cP({text:tmp})};
    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')rej({code:'not_granted'})};
-   r.onend=()=>{cS&&cS({state:'idle',reason:'stopped'})};
+   r._tr=tr;const rr=r;r.onend=()=>{if(rr._tr){try{rr._tr.stop()}catch(e){}}cS&&cS({state:'idle',reason:'stopped'})};
    r.onstart=()=>res();
-   try{r.start()}catch(err){rej({code:'failed'})}})},
+   try{if(tr){try{r.start(tr)}catch(e){r._tr=null;try{tr.stop()}catch(e2){}r.start()}}else r.start()}catch(err){rej({code:'failed'})}})},
   stop(){return new Promise(res=>{if(!r)return res();const o=r.onend;r.onend=()=>{o&&o();res()};try{r.stop()}catch(e){res()}setTimeout(res,2500)})},
   onPartial(f){cP=f},onFinal(f){cF=f},onState(f){cS=f}};
 }
@@ -733,8 +739,8 @@ const unNik=t=>t.replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g,
 function applyNik(){if(P.nik!==false||!(V.scr==='read'||V.scr==='quest'))return;app.querySelectorAll('.txt,.opts,.qh h3,.qh .how').forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())n.nodeValue=unNik(n.nodeValue)})}
 function nikBtn(){return `<button class="btn alt" id="nikSw" style="min-height:40px;font-size:16px">${P.nik===false?'קריאה: בלי ניקוד ⇄':'קְרִיאָה: עִם נִקּוּד ⇄'}</button>`}
 function render(){
- if(!DB.cur&&V.scr!=='who')V.scr='who';
- const f={who,home,chars,read,quest,end,parent,fb,diagscr,topics,video}[V.scr];app.innerHTML=f();bind();applyNik();
+ if(!DB.cur&&V.scr!=='who'&&V.scr!=='check')V.scr='who';if(V.scr!=='check')ckStopAll();
+ const f={who,home,chars,read,quest,end,parent,fb,diagscr,topics,video,check:ckscr}[V.scr];app.innerHTML=f();bind();applyNik();
 }
 function nextPet(tp){return GIFTS[tp||curTp().id].find(c=>!unlocked(c))}
 function who(){
@@ -752,9 +758,9 @@ function who(){
  if(step==='ask'){const pet=(DB.kids[cur].char)||'zahavi';
   return head+`<section class="card" style="text-align:center"><div class="askav">${chSvg(pet)}</div>
    <div class="row" style="justify-content:center;align-items:center;margin:0"><p class="askq">שָׁלוֹם <span class="curname">${esc(cur)}</span>!<br>זֶה אַתָּה?</p><button class="ib" id="sayWho" aria-label="השמע את השאלה">${I.spk}</button></div>
-   <div class="askbtns"><button class="btn big yes" id="isMe">כֵּן, זֶה אֲנִי! מַמְשִׁיכִים</button><button class="btn alt big" id="notMe">לֹא, זֶה לֹא אֲנִי</button></div></section>`}
+   <div class="askbtns"><button class="btn big yes" id="isMe">כֵּן, זֶה אֲנִי! מַמְשִׁיכִים</button><button class="btn alt big" id="notMe">לֹא, זֶה לֹא אֲנִי</button></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn orange" id="toCheck" style="min-height:48px;font-size:18px">🔧 בְּדִיקַת רַמְקוֹל וּמִיקְרוֹפוֹן</button></div><p class="note" style="text-align:center;margin-top:4px">לא חובה. מומלץ אם לא שומעים או אם המשחק לא שומע אותך.</p></section>`}
  return head+`<section class="card"><div class="hero"><div class="av">${chSvg('ball')}</div><div><div class="bub">${names.length?'בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ, וְתַחְזֹר לַמָּקוֹם שֶׁבּוֹ הָיִיתָ.':'שָׁלוֹם! אַתָּה חָדָשׁ כָּאן. כְּתֹב אֶת הַשֵּׁם שֶׁלְּךָ לְמַטָּה.'}</div></div></div>
-  ${names.length?`<h2 style="margin-top:14px">בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ</h2><div class="shelf">${names.map(n=>`<button class="pet${n===cur?' curkid':''}" data-kid="${esc(n)}">${chSvg((DB.kids[n].char)||'zahavi')}<span>${esc(n)}</span></button>`).join('')}</div>`:''}</section>`+form;
+  ${names.length?`<h2 style="margin-top:14px">בְּחַר אֶת הַשֵּׁם שֶׁלְּךָ</h2><div class="shelf">${names.map(n=>`<button class="pet${n===cur?' curkid':''}" data-kid="${esc(n)}">${chSvg((DB.kids[n].char)||'zahavi')}<span>${esc(n)}</span></button>`).join('')}</div>`:''}</section>`+form+`<section class="card"><div class="row" style="justify-content:center;margin-top:14px"><button class="btn orange" id="toCheck" style="min-height:48px;font-size:18px">🔧 בְּדִיקַת רַמְקוֹל וּמִיקְרוֹפוֹן</button></div><p class="note" style="text-align:center;margin-top:4px">לא חובה. מומלץ אם לא שומעים או אם המשחק לא שומע אותך.</p></section>`;
 }
 function home(){
  const r=recStory(),done=Object.keys(P.res).length,TPID=curTp().id,GL=GIFTS[TPID],GT=GTXT[TPID],TS=tpStars(TPID),np=nextPet(TPID),prev=np?(GL[GL.indexOf(np)-1]||{need:0}).need:0;
@@ -905,6 +911,64 @@ const VID={url:'',busy:false,err:false};
 function loadVid(){if(VID.url||VID.busy)return;VID.busy=true;VID.err=false;Promise.all([0,1,2,3].map(i=>fetch('video/solar_system.part'+i).then(r=>{if(!r.ok)throw 0;return r.blob()}))).then(b=>{VID.url=URL.createObjectURL(new Blob(b,{type:'video/mp4'}));VID.busy=false;if(V.scr==='video')render()}).catch(()=>{VID.busy=false;VID.err=true;if(V.scr==='video')render()})}
 function video(){return topBar(true)+`<section class="card" style="text-align:center"><h2>🎬 מַעֲרֶכֶת הַשֶּׁמֶשׁ</h2>${VID.url?`<video src="${VID.url}" controls autoplay playsinline style="width:100%;border-radius:16px;background:#000"></video>`:VID.err?`<p class="note" style="color:var(--bad)">לא הצלחנו לטעון את הסרטון. בדקו את החיבור לאינטרנט ונסו שוב.</p><button class="btn" id="vidRetry">לנסות שוב</button>`:`<p class="nik" style="font-size:22px">הַסִּרְטוֹן נִטְעָן... רֶגַע אֶחָד</p>`}<div class="row" style="margin-top:12px"><button class="btn alt" id="vidBack">חֲזָרָה לַסִּפּוּרִים</button></div></section>`}
 function topics(){return topBar(true)+`<section class="card"><h2>בְּחַר נוֹשֵׂא לַסִּפּוּרִים</h2><div class="menu">${TOPICS.map(t=>`<button class="mi${t.id===curTp().id?' rec':''}" data-tp="${t.id}"><b>${t.ic} ${t.n}</b><span>${ALL.filter(s=>s.tp===t.id).length} סִפּוּרִים</span></button>`).join('')}</div></section>`}
+
+/* ---------- v17: optional speaker + mic check ---------- */
+const CK={opening:false,spk:'',mic:'',lst:[],streams:[],raf:0,peak:{},auto:true,heard:'',busy:false,from:'who'};
+const CKT={spk:'לְחַץ עַל הַכַּפְתּוֹר, וְתַקְשִׁיב.',ask:'שָׁמַעְתָּ אוֹתִי?',mic:'דַּבֵּר בְּקוֹל, וּבְחַר אֶת הַמִּיקְרוֹפוֹן שֶׁהַפַּס שֶׁלּוֹ זָז.',say:'עַכְשָׁיו לְחַץ עַל הַכַּפְתּוֹר, וְאֱמֹר: שָׁלוֹם.',ok:'מְצֻיָּן! הַכֹּל מוּכָן.'};
+function ckStopAll(){cancelAnimationFrame(CK.raf);CK.raf=0;CK.streams.forEach(o=>{try{o.st.getTracks().forEach(t=>t.stop())}catch(e){}});CK.streams=[]}
+function ckscr(){
+ const spkFix=`<ul class="dtips"><li>מגבירים את עוצמת הקול במכשיר.</li><li>בודקים שהכרטיסייה בדפדפן לא מושתקת (לחיצה ימנית על הכרטיסייה ← ביטול השתקה).</li><li>במחשב: לוחצים על סמל הרמקול בשורת המשימות ובוחרים את הרמקולים או האוזניות שמחוברים.</li><li>באייפון: מכבים את מתג השקט שבצד הטלפון.</li><li>אוזניות? מוודאים שהן מחוברות עד הסוף.</li></ul>`;
+ const rows=CK.lst.map(d=>`<div class="mrow${d.deviceId===MIC.id?' on':''}"><b>${d.deviceId===MIC.id?'✓ ':''}${esc(d.label||'מיקרופון')}</b><button class="btn ${d.deviceId===MIC.id?'':'alt'} sm" data-mic="${esc(d.deviceId)}" style="min-height:40px;font-size:16px">${d.deviceId===MIC.id?'נִבְחַר':'זֶה שֶׁלִּי'}</button><div class="mbar"><i id="mb_${esc(d.deviceId).replace(/[^\w-]/g,'')}"></i></div></div>`).join('');
+ return `<div class="top"><button class="ib" id="ckBack" aria-label="חזרה">${I.x}</button><span class="pill">🔧 בְּדִיקָה</span></div>
+ <section class="card"><h2>בְּדִיקַת רַמְקוֹל וּמִיקְרוֹפוֹן</h2>
+ <div class="ckstep" style="border:0;padding:0;margin:0"><h3>1. רַמְקוֹל</h3><p class="nik">${CKT.spk}</p>
+ <div class="row"><button class="btn orange" id="ckSpk">🔊 הַשְׁמַע</button></div>
+ ${CK.spk==='asked'||CK.spk==='yes'||CK.spk==='no'?`<p class="nik" style="font-size:22px">${CKT.ask}</p><div class="row"><button class="btn" id="ckSpkY">כֵּן</button><button class="btn alt" id="ckSpkN">לֹא</button></div>`:''}
+ ${CK.spk==='yes'?'<p class="ckok">✓ הרמקול עובד.</p>':''}${CK.spk==='no'?'<p class="ckbad">כך מתקנים:</p>'+spkFix+'<p class="note">אחרי התיקון לוחצים שוב על "השמע".</p>':''}</div>
+ <div class="ckstep"><h3>2. מִיקְרוֹפוֹן</h3>
+ ${CK.mic==='denied'?`<p class="ckbad">הדפדפן חוסם את המיקרופון.</p><ul class="dtips"><li>לוחצים על הסמל שמשמאל לכתובת האתר (מנעול או הגדרות) ← מיקרופון ← אפשר.</li><li>מרעננים את הדף ולוחצים שוב על "פתח מיקרופון".</li></ul>`:''}
+ ${CK.mic==='none'?`<p class="ckbad">לא נמצא מיקרופון במכשיר.</p><ul class="dtips"><li>מחברים מיקרופון או אוזניות עם מיקרופון, ולוחצים שוב.</li></ul>`:''}
+ ${CK.lst.length?`<p class="nik">${CKT.mic}</p><div class="mlist">${rows}</div><p class="note">הפס הירוק זז כשהמיקרופון שומע. בוחרים את המיקרופון שהפס שלו זז כשמדברים.</p>`:`<div class="row"><button class="btn orange" id="ckMic">🎤 פְּתַח מִיקְרוֹפוֹן</button></div><p class="note">אם הדפדפן שואל – מאשרים את המיקרופון.</p>`}</div>
+ ${D?`<div class="ckstep"><h3>3. הַאִם הַמִּשְׂחָק מֵבִין אוֹתְךָ?</h3><p class="nik">${CKT.say}</p>
+ <div class="row"><button class="btn ${CK.busy?'rec':'orange'}" id="ckSay" ${CK.busy?'disabled':''}>${I.mic} ${CK.busy?'מַקְשִׁיב...':'אֱמֹר: שָׁלוֹם'}</button></div>
+ <p id="ckHeard" aria-live="polite">${CK.heard}</p></div>`:`<div class="ckstep"><p class="note">בדפדפן הזה אין זיהוי דיבור. אפשר לשחק, וההורה נותן ציון לקריאה בכפתורים. מומלץ Chrome במחשב ובאנדרואיד.</p></div>`}
+ <div class="row" style="margin-top:14px"><button class="btn big" id="ckDone">${DB.cur&&CK.from==='home'?'חֲזָרָה לַמִּשְׂחָק':'סִיַּמְתִּי, מַמְשִׁיכִים'}</button></div>
+ <p class="note" style="text-align:center"><button class="btn alt sm" id="ckMore" style="min-height:36px;font-size:15px">הוראות נוספות למכשירים שונים</button></p></section>`;
+}
+async function ckOpenMics(){
+ ckStopAll();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){CK.mic='none';render();return}
+ let first;try{first=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){CK.mic=(e&&(e.name==='NotFoundError'||e.name==='OverconstrainedError'))?'none':'denied';render();return}
+ first.getTracks().forEach(t=>t.stop());
+ const all=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId!=='default'&&d.deviceId!=='communications'&&!/stereo mix|מיקס סטריאו|what u hear/i.test(d.label));
+ CK.lst=all.length?all:[{deviceId:'',label:'מיקרופון'}];CK.mic='ok';CK.peak={};
+ if(MIC.id&&!CK.lst.some(d=>d.deviceId===MIC.id)){MIC={id:''};saveMic()}
+ if(V.scr!=='check')return;CK.opening=true;render();
+ for(const d of CK.lst){if(!d.deviceId)continue;try{const st=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:d.deviceId}}});const c=ac();if(!c)break;const an=c.createAnalyser();an.fftSize=1024;c.createMediaStreamSource(st).connect(an);CK.streams.push({id:d.deviceId,st,an,buf:new Float32Array(1024),lv:0})}catch(e){}}
+ CK.opening=false;if(V.scr!=='check'){ckStopAll();return}
+ if(!MIC.id&&CK.streams.length===1){MIC={id:CK.streams[0].id};saveMic();render();return}
+ render();
+}
+function ckLoop(){
+ const loop=()=>{let best=null;for(const o of CK.streams){o.an.getFloatTimeDomainData(o.buf);let m=0;for(const v of o.buf)m=Math.max(m,Math.abs(v));o.lv=Math.max(m,o.lv*.9);CK.peak[o.id]=Math.max(CK.peak[o.id]||0,m);
+  const el=document.getElementById('mb_'+o.id.replace(/[^\w-]/g,''));if(el)el.style.width=Math.min(100,o.lv*260)+'%';if(!best||o.lv>best.lv)best=o}
+  if(CK.auto&&best&&best.lv>.08&&best.id!==MIC.id){const cur=CK.streams.find(o=>o.id===MIC.id);if(!cur||cur.lv<.02){MIC={id:best.id};saveMic();CK.raf=0;render();return}}
+  CK.raf=requestAnimationFrame(loop)};
+ cancelAnimationFrame(CK.raf);CK.raf=requestAnimationFrame(loop);
+}
+function ckBind(){
+ on('ckBack',()=>{ckStopAll();CK.lst=[];hush();V.scr=CK.from==='home'&&DB.cur?'home':'who';render();scrollTo(0,0)});
+ on('ckDone',()=>{ckStopAll();CK.lst=[];hush();V.scr=CK.from==='home'&&DB.cur?'home':'who';render();scrollTo(0,0);if(V.scr==='who')sayI(entryText())});
+ on('ckMore',()=>{ckStopAll();CK.lst=[];hush();V.scr='diagscr';render();scrollTo(0,0)});
+ on('ckSpk',()=>{AUD.unlocked=true;speak('שָׁלוֹם חָבֵר!',()=>{CK.spk=CK.spk==='yes'?'yes':'asked';render();speak(CKT.ask)})});
+ on('ckSpkY',()=>{CK.spk='yes';render();sfx('goal')});on('ckSpkN',()=>{CK.spk='no';render()});
+ on('ckMic',()=>{CK.auto=true;ckOpenMics().then(()=>{if(V.scr==='check'&&CK.lst.length)speak(CKT.mic)})});
+ app.querySelectorAll('[data-mic]').forEach(b=>b.onclick=()=>{CK.auto=false;MIC={id:b.dataset.mic};saveMic();render();sfx('kick')});
+ on('ckSay',()=>{if(!D||CK.busy)return;CK.busy=true;CK.heard='';const keep=CK.streams.length;cancelAnimationFrame(CK.raf);CK.raf=0;ckStopAll();render();
+  rec={buf:'',part:'',on:true,key:-1,test:true};const tk=setInterval(()=>{const o=document.getElementById('ckHeard');const t=(rec.buf+' '+rec.part).trim();if(o&&t)o.textContent='שׁוֹמֵעַ: '+t},300);
+  let ended=false;const end=()=>{if(ended)return;ended=true;clearInterval(tk);const t=(rec.buf+' '+rec.part).trim();rec.on=false;Promise.resolve(D.stop()).catch(()=>{}).then(()=>{CK.busy=false;CK.heard=t?`<span class="ckok">✓ הַמִּשְׂחָק שָׁמַע: "${esc(t)}"</span><br>${CKT.ok}`:`<span class="ckbad">לא שמעתי מילים.</span><ul class="dtips"><li>מדברים קרוב למיקרופון ובקול ברור.</li><li>בשלב 2 בוחרים מיקרופון אחר – את זה שהפס שלו זז כשמדברים – ומנסים שוב.</li><li>בודקים שיש חיבור לאינטרנט.</li></ul>`;if(V.scr!=='check')return;render();if(t)speak(CKT.ok);if(keep)ckOpenMics()})};
+  setTimeout(end,9000);Promise.resolve(D.start()).then(()=>setTimeout(end,6000),e=>{if(ended)return;ended=true;clearInterval(tk);rec.on=false;CK.busy=false;const c=(e&&(e.code||e.name||e.message))||'unknown';CK.heard=`<span class="ckbad">${esc(micHelp(c))}</span>`;render()})});
+ if(CK.streams.length&&!CK.busy)ckLoop();
+}
 function diagscr(){return topBar(true)+diagHTML()}
 function parent(){
  const rows=ALL.map(s=>`<tr><td>${s.lv}</td><td class="nik">${s.t}</td><td>${P.res[s.id]!=null?Math.round(P.res[s.id]*100)+'%':'—'}</td></tr>`).join('');
@@ -1003,7 +1067,7 @@ function bind(){
  on('snd',()=>{P.sound=!P.sound;save();render();if(P.sound)sfx('pop')});
  if(V.scr==='who'){
   const greet=()=>sayI('שָׁלוֹם חָבֵר! לְחַץ עַל הַכַּפְתּוֹר הַסָּגֹל, וְנִקְרָא סִפּוּר יַחַד.');
-  on('sayWho',()=>sayI('שָׁלוֹם חָבֵר! זֶה אַתָּה? אִם כֵּן, לְחַץ עַל הַכַּפְתּוֹר הַיָּרֹק. אִם לֹא, לְחַץ עַל זֶה לֹא אֲנִי.'));
+  on('sayWho',()=>sayI(entryText()));
   const askNik=fx=>{V.whoStep='nik';V.nikFx=fx;render();sfx(fx);sayI(NIKQ)};
   on('sayNik',()=>sayI(NIKQ));
   const setNik=v=>{P.nik=v;save();V.whoStep='ask';V.tab=P.lvl;V.scr='home';V.msg='';render();if(V.nikFx==='tada')party(40);greet()};
@@ -1018,6 +1082,8 @@ function bind(){
   if(!Object.keys(DB.kids).length)setTimeout(()=>{const i=document.getElementById('kidName');if(i)i.focus()},50);
  }
  on('switchKid',()=>{V.scr='who';V.whoStep='pick';render()});
+ on('toCheck',()=>{hush();CK.from=V.scr==='home'?'home':'who';CK.spk='';CK.heard='';CK.mic='';CK.lst=[];V.scr='check';render();scrollTo(0,0);speak(CKT.spk)});
+ if(V.scr==='check')ckBind();
  on('nikSw',()=>{P.nik=P.nik===false;save();render();sfx('kick');sayI(P.nik===false?'עַכְשָׁיו קוֹרְאִים בְּלִי נִקּוּד.':'עַכְשָׁיו קוֹרְאִים עִם נִקּוּד.')});
  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();const qm=qListening();if(qm)qMicStop();speak(decodeURIComponent(b.dataset.say),()=>{if(qm&&V.scr==='quest'&&!V.ans[V.qi].done)qMicStart()})});
  on('exit',()=>{hush();micOff();V.scr='home';V.resetArm=false;render()});
@@ -1052,7 +1118,7 @@ function bind(){
    else{a.sel=[i];check(q.a.includes(i),[i])}});
   on('chk',()=>check(a.sel.length===q.a.length&&q.a.every(x=>a.sel.includes(x)),a.sel.filter(x=>!q.a.includes(x))));
   app.querySelectorAll('[data-s]').forEach(s=>{const f=()=>{if(q.k!=='find'||a.done)return;a.pick=+s.dataset.s;check(q.a.includes(a.pick))};s.onclick=f;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
-  on('toDiag2',()=>{qMicStop();V.scr='diagscr';render();scrollTo(0,0)});
+  on('toDiag2',()=>{qMicStop();CK.from='home';CK.spk='';CK.heard='';CK.mic='';CK.lst=[];V.scr='check';render();scrollTo(0,0)});
   on('qmic',()=>{if(qListening()){qMicStop();render()}else qMicStart()});
   on('qPrev',()=>goQ(V.qi-1));on('qNext',()=>goQ(V.qi+1));
   on('fin',()=>{const open=V.ans.findIndex(x=>!x.done);if(open>=0&&!V.finArm){V.finArm=true;a.fb='יֵשׁ עוֹד שְׁאֵלָה בְּלִי תְּשׁוּבָה (מִסְפָּר '+(open+1)+'). לַחַץ שׁוּב עַל "סִיּוּם" כְּדֵי לְסַיֵּם בְּכָל זֹאת.';a.fbc='';render();return}V.finArm=false;finish()});
@@ -1066,7 +1132,7 @@ function bind(){
  on('vidRetry',()=>{loadVid();render()});
  on('toTopics',()=>{hush();V.scr='topics';render();scrollTo(0,0);sayI('בְּחַר נוֹשֵׂא לַסִּפּוּרִים.')});
  if(V.scr==='topics')app.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{P.topic=b.dataset.tp;save();V.scr='home';V.tab=recStory().lv;render();scrollTo(0,0);sfx('kick');loadTop();syncScore()});
- on('toDiag',()=>{hush();V.scr='diagscr';render();scrollTo(0,0)});
+ on('toDiag',()=>{hush();CK.from='home';CK.spk='';CK.heard='';CK.mic='';CK.lst=[];V.scr='check';render();scrollTo(0,0)});
  if(V.scr==='fb'){
   const F=V.fbf;
   app.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{F.type=F.type===b.dataset.type?'':b.dataset.type;F.text=document.getElementById('fbText').value;render();sfx('pop')});
