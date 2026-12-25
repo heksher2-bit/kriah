@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>מצא מוצר דומה (v3)</title>
+<title>מצא מוצר דומה (v4)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Rubik:wght@500;600&display=swap">
@@ -89,6 +89,12 @@ h1 { font-size: clamp(26px, 4.2vw, 34px); letter-spacing: -0.01em; line-height: 
 .thumbs .t { width: 44px; height: 44px; background: var(--tile); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .thumbs img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .thumbs .more { align-self: center; font-size: 13px; color: var(--muted); padding-inline: 4px; }
+#folders { margin-top: 14px; } #folders h3 { margin: 0 0 6px; font-size: 14px; }
+#folderList { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+#folderList li { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+#folderList bdi { flex: 1; min-width: 0; overflow-wrap: anywhere; } #folderList small { color: var(--muted); white-space: nowrap; }
+#folderList button { width: 36px; height: 36px; border: 0; background: none; color: var(--err); font-size: 20px; cursor: pointer; border-radius: 6px; }
+.fhint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 .note { margin: 12px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-size: 13px; }
 
 .qtile { aspect-ratio: 4 / 3; max-width: 100%; background: var(--tile); border: 1px solid var(--line); border-radius: 8px;
@@ -176,16 +182,22 @@ h1 { font-size: clamp(26px, 4.2vw, 34px); letter-spacing: -0.01em; line-height: 
       <section class="panel" aria-labelledby="h-folder">
         <h2 class="step-h" id="h-folder"><span class="num">1</span>תיקיית המוצרים</h2>
         <div class="drop" id="folderDrop">
-          <button class="btn primary" id="folderBtn" type="button">בחירת תיקייה</button>
-          <p class="hint">או גררו תיקייה לכאן</p>
+          <button class="btn primary" id="folderBtn" type="button">הוספת תיקייה</button>
+          <p class="hint">או גררו לכאן תיקייה אחת או יותר</p>
           <button class="linkbtn" id="filesBtn" type="button">בחירת קבצים בודדים</button>
+        </div>
+        <div id="folders" hidden>
+          <h3>התיקיות הקבועות שלי</h3>
+          <ul id="folderList"></ul>
+          <button class="btn" id="rescan" type="button">בדיקת קבצים חדשים</button>
+          <p class="fhint" id="folderMsg" role="status"></p>
         </div>
         <p class="status" id="libStatus" aria-live="polite"></p>
         <ul class="issues" id="libIssues" hidden></ul>
         <div class="progress" id="libProgress" hidden><i id="libBar"></i></div>
         <div class="thumbs" id="libThumbs"></div>
         <p class="note"><button class="linkbtn" id="clearCache" type="button">ניקוי זיכרון מטמון</button> <span id="cacheMsg" aria-live="polite"></span></p>
-        <p class="note" id="demoNote" hidden>זו ספריית דוגמה של 24 מוצרים שנוצרו בדפדפן. בחרו תיקייה משלכם כדי לחפש בה.</p>
+        <p class="note" id="demoNote" hidden>זו ספריית דוגמה של 24 מוצרים שנוצרו בדפדפן. הוסיפו תיקייה משלכם כדי לחפש בה.</p>
       </section>
 
       <section class="panel" aria-labelledby="h-query">
@@ -251,7 +263,7 @@ h1 { font-size: clamp(26px, 4.2vw, 34px); letter-spacing: -0.01em; line-height: 
 
   <details class="how">
     <summary>איך הדמיון מחושב</summary>
-    <p>רוב הציון (85%) נקבע על ידי DINOv3, מודל ראייה של Meta שמזהה צורה ומבנה ולא רק צבע. הוא רץ בדפדפן שלכם, והקבצים לא נשלחים לשום מקום. 15% הנותרים הם השוואת צבע, צורה וקווי מתאר. הרקע מוסר אוטומטית כשהוא אחיד. ברקע עמוס כדאי לחתוך את התמונה סביב החלק, או לצלם על משטח חלק. חלקים כמעט זהים שנבדלים רק בגודל קשה להבדיל לפי תמונה, ולכן כדאי להזין גם מידות.</p>
+    <p>רוב הציון (85%) נקבע על ידי DINOv3, מודל ראייה של Meta שמזהה צורה ומבנה ולא רק צבע. הוא רץ בדפדפן שלכם, והקבצים לא נשלחים לשום מקום. התיקיות שהוספתם והניתוח שלהן נשמרים בדפדפן הזה, במחשב הזה בלבד. 15% הנותרים הם השוואת צבע, צורה וקווי מתאר. הרקע מוסר אוטומטית כשהוא אחיד. ברקע עמוס כדאי לחתוך את התמונה סביב החלק, או לצלם על משטח חלק. חלקים כמעט זהים שנבדלים רק בגודל קשה להבדיל לפי תמונה, ולכן כדאי להזין גם מידות.</p>
     <p>בקבצי PDF כל עמוד נחשב לתמונה נפרדת (עד 3 עמודים בכל קובץ), והתוצאה מציגה את העמוד המתאים. עמוד עם מוצר אחד בולט מתאים יותר מעמוד שיש בו הרבה מוצרים יחד.</p>
     <p>קבצי CAD: מודלים (STL, OBJ, 3MF, STEP, IGES) נבדקים מ-14 כיוונים. קובצי STEP ו-IGES הופכים לגוף מלא במנוע OpenCascade, ואם זה לא מצליח הם מצוירים כשלד קווים. DXF מצויר כשרטוט. בקבצים מקוריים של SolidWorks, Solid Edge ו-DWG נשלפת התמונה המקדימה ששמורה בתוך הקובץ, אם יש כזו. כשקובץ CAD מעורב בהשוואה, הדמיון נקבע לפי צורה בלבד, בלי צבע. מקובצי Parasolid (X_T ו-X_B) נקראות רק נקודות הקודקוד, ולכן התוצאה משוערת. בקובצי Solid Edge (PAR, PSM) שיש בהם מודל Parasolid מוטמע, האפליקציה משתמשת בו ולא בתמונה המקדימה.</p>
   </details>
@@ -1703,6 +1715,102 @@ function cachePut(k, v) { return cacheReq('readwrite', function (st) { return st
 function cacheClear() { return cacheReq('readwrite', function (st) { return st.clear(); }); }
 function cacheKey(f, name) { return CACHE_VER + (AI.state === 'on' ? 'a' : 'n') + '|' + PDF_CAP + '|' + name + '|' + f.size + '|' + f.lastModified; }
 
+function pathOf(f) { return f.path0 || f.webkitRelativePath || f.name; }
+async function thumbOf(file) {
+  var bm = await createImageBitmap(file), k = Math.min(1, 480 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k));
+  var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(bm, 0, 0, c.width, c.height); bm.close();
+  return new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.86); });
+}
+/* ---------- permanent folders: remembered in this browser. The list and the analysis are kept, so the search works right
+   when the page opens; the folders themselves are read again only to look for new or changed files. ---------- */
+var FD = { list: [], busy: false, db: null };
+FD.can = typeof window.showDirectoryPicker === 'function';
+FD.store = function (mode, fn) {
+  if (!FD.db) FD.db = new Promise(function (res, rej) { var r = indexedDB.open('spf-folders', 1); r.onupgradeneeded = function () { r.result.createObjectStore('f'); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; });
+  return FD.db.then(function (db) { return new Promise(function (res, rej) { var tx = db.transaction('f', mode), q = fn(tx.objectStore('f')); tx.oncomplete = function () { res(q.result); }; tx.onerror = tx.onabort = function () { rej(tx.error); }; }); });
+};
+FD.save = function () { return FD.store('readwrite', function (st) { return st.put(FD.list, 'list'); }).catch(function () { FD.say('הדפדפן לא איפשר לשמור את רשימת התיקיות.'); }); };
+FD.say = function (t) { $('folderMsg').textContent = t || ''; };
+FD.render = function () {
+  $('folders').hidden = !FD.list.length; var ul = $('folderList'); ul.textContent = '';
+  FD.list.forEach(function (d) {
+    var li = document.createElement('li'), n = document.createElement('bdi'), c = document.createElement('small'), b = document.createElement('button');
+    n.textContent = d.name; c.textContent = d.files.length.toLocaleString('he-IL') + ' קבצים';
+    b.type = 'button'; b.textContent = '×'; b.disabled = FD.busy; b.title = 'הסרה מהרשימה (הקבצים במחשב לא נמחקים)'; b.setAttribute('aria-label', 'הסרת ' + d.name + ' מהרשימה');
+    b.addEventListener('click', function () { FD.list = FD.list.filter(function (x) { return x !== d; }); FD.say(''); FD.render(); FD.save(); if (FD.list.length) loadLibrary(FD.stubs()); else loadDemo(); });
+    li.appendChild(n); li.appendChild(c); li.appendChild(b); ul.appendChild(li);
+  });
+  $('rescan').hidden = !FD.list.some(function (d) { return d.handle; });
+  $('rescan').disabled = $('folderBtn').disabled = FD.busy;
+};
+FD.stubs = function () { var o = []; FD.list.forEach(function (d) { d.files.forEach(function (f) { o.push({ stub: true, path0: f[0], name: f[0].split('/').pop(), size: f[1], lastModified: f[2], type: '' }); }); }); return o; };
+FD.scan = async function (dir, path, out) {
+  var subs = [], fs = [];
+  for await (var h of dir.values()) { if (h.kind === 'directory') subs.push(h); else if (isLib({ name: h.name, type: '' })) fs.push(h); }
+  for (var i = 0; i < fs.length; i += 50) {
+    (await Promise.all(fs.slice(i, i + 50).map(function (h) { return h.getFile().catch(function () { return null; }); }))).forEach(function (f) { if (f) { f.path0 = path + f.name; out.push(f); } });
+    FD.say('קורא את התיקייה: ' + out.length.toLocaleString('he-IL') + ' קבצים');
+  }
+  for (var k = 0; k < subs.length; k++) { try { await FD.scan(subs[k], path + subs[k].name + '/', out); } catch (e) { /* a folder without access is skipped */ } }
+  return out;
+};
+FD.row = function (f) { return [pathOf(f), f.size, f.lastModified]; };
+/* ask: may show Chrome's permission window (only after a click) */
+FD.refresh = async function (ask) {
+  if (FD.busy) return; FD.busy = true; FD.render();
+  var all = [], denied = [], gone = [], before = JSON.stringify(FD.list.map(function (d) { return d.files; })), n0 = FD.list.reduce(function (a, d) { return a + d.files.length; }, 0);
+  try {
+    for (var i = 0; i < FD.list.length; i++) {
+      var d = FD.list[i], ok = false, got = null;
+      if (d.handle) {
+        try { ok = (await d.handle.queryPermission({ mode: 'read' })) === 'granted' || (ask && (await d.handle.requestPermission({ mode: 'read' })) === 'granted'); } catch (e) { ok = false; }
+        if (ok) { try { got = await FD.scan(d.handle, d.name + '/', []); } catch (e) { gone.push(d.name); } } else denied.push(d.name);
+      }
+      if (got) { d.files = got.map(FD.row); all = all.concat(got); }
+      else { var keep = FD.list; FD.list = [d]; all = all.concat(FD.stubs()); FD.list = keep; }
+    }
+    await FD.save();
+  } finally { FD.busy = false; FD.render(); }
+  var changed = before !== JSON.stringify(FD.list.map(function (d) { return d.files; })), n1 = FD.list.reduce(function (a, d) { return a + d.files.length; }, 0);
+  if (gone.length) FD.say('לא נמצאה התיקייה: ' + gone.join(', ') + '. ייתכן שהועברה או שהכונן לא מחובר. החיפוש ממשיך לפי הניתוח השמור.');
+  else if (denied.length) FD.say(ask ? 'לא ניתנה גישה אל: ' + denied.join(', ') + '. החיפוש ממשיך לפי הניתוח השמור.' : 'החיפוש מוכן. כדי לבדוק אם נוספו קבצים לחצו על הכפתור. אם Chrome מציע גישה בכל ביקור, בחרו בה והבדיקה תיעשה לבד.');
+  else FD.say(changed ? (n1 > n0 ? (n1 - n0 === 1 ? 'נוסף קובץ אחד.' : 'נוספו ' + (n1 - n0).toLocaleString('he-IL') + ' קבצים.') : 'התיקיות עודכנו.') : 'אין שינויים בתיקיות.');
+  if (changed || ask) await loadLibrary(all);
+};
+FD.add = async function (handles) {
+  var note = '', added = 0;
+  for (var i = 0; i < handles.length; i++) {
+    var h = handles[i], skip = false;
+    for (var k = 0; k < FD.list.length; k++) {
+      var o = FD.list[k]; if (!o.handle) continue;
+      try { if (await o.handle.isSameEntry(h) || await o.handle.resolve(h)) { skip = true; note = h.name + ' כבר נמצאת ברשימה.'; break; } } catch (e) { /* cannot compare */ }
+    }
+    if (skip) continue;
+    /* a parent folder replaces the folders inside it */
+    var left = []; for (k = 0; k < FD.list.length; k++) { var inside = null; try { inside = FD.list[k].handle && await h.resolve(FD.list[k].handle); } catch (e) { inside = null; } if (!inside) left.push(FD.list[k]); }
+    var nm = h.name, c = 2; while (left.some(function (d) { return d.name === nm && d.handle; })) nm = h.name + ' (' + c++ + ')';
+    left = left.filter(function (d) { return d.handle || d.name !== nm; });
+    FD.list = left.concat({ name: nm, handle: h, files: [] }); added++;
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  if (added) await FD.refresh(true);
+  if (note) FD.say(note);
+};
+/* browsers without direct folder access: the list is remembered, new files need choosing the folder again */
+FD.addPlain = async function (files) {
+  var g = {}; files.forEach(function (f) { var p = pathOf(f).split('/'); if (p.length > 1) (g[p[0]] = g[p[0]] || []).push(f); });
+  var names = Object.keys(g); if (!names.length) return loadLibrary(files);
+  FD.list = FD.list.filter(function (d) { return !g[d.name]; });
+  var rest = FD.stubs(); names.forEach(function (n) { FD.list.push({ name: n, handle: null, files: g[n].map(FD.row) }); });
+  FD.render(); await FD.save(); await loadLibrary(rest.concat(files));
+};
+FD.start = async function () {
+  try { FD.list = await FD.store('readonly', function (st) { return st.get('list'); }) || []; } catch (e) { FD.list = []; }
+  if (!FD.list.length) return loadDemo();
+  FD.render(); $('demoNote').hidden = true; await loadLibrary(FD.stubs());
+  if (FD.list.some(function (d) { return d.handle; })) await FD.refresh(false);
+};
 async function loadLibrary(files, opts) {
   var demo = !!(opts && opts.demo);
   var token = ++state.token;
@@ -1716,8 +1824,8 @@ async function loadLibrary(files, opts) {
     setStatus('לא נמצאו קבצי תמונה, PDF או CAD בבחירה. נסו תיקייה עם קבצי JPG, PNG, PDF, STEP, STL, DXF או קבצי SolidWorks / Solid Edge.', 'warn');
     runSearch(); return;
   }
-  var total = files.length, hits = 0, done = 0, failed = 0, out = [], pdfFiles = 0, pdfPages = 0, cut = 0, cadCount = 0, issues = {}, issueFiles = {};
-  var queue = files.map(function (f) { return { file: f, name: f.webkitRelativePath || f.name, feat: null }; });
+  var waiting = 0, total = files.length, hits = 0, done = 0, failed = 0, out = [], pdfFiles = 0, pdfPages = 0, cut = 0, cadCount = 0, issues = {}, issueFiles = {};
+  var queue = files.map(function (f) { return { file: f, name: pathOf(f), feat: null }; });
   $('libProgress').hidden = false;
   function progress() {
     $('libBar').style.width = Math.round(done / total * 100) + '%';
@@ -1731,7 +1839,10 @@ async function loadLibrary(files, opts) {
       if (token !== state.token) return;
       var it = queue.shift();
       var ck = demo ? null : cacheKey(it.file, it.name), rec = ck ? await cacheGet(ck) : null;
+      if (ck && !rec && AI.state !== 'on') rec = await cacheGet(ck.replace(/^(c\d+)n/, '$1a'));
+      if (rec && rec.k === 'img' && !rec.blob) { if (it.file.stub) rec = null; else { try { rec.blob = await thumbOf(it.file); cachePut(ck, rec); } catch (e) { /* the picture itself is shown */ } } }
       if (rec && rec.k) hits++; else rec = null;
+      if (!rec && it.file.stub) { waiting++; done++; if (done % 6 === 0 || done === total) progress(); continue; }
       if (!rec) {
         try {
           if (isPdf(it.file)) {
@@ -1741,7 +1852,7 @@ async function loadLibrary(files, opts) {
           } else if (isCad(it.file)) {
             var cr = await CAD.loadFile(it.file), vws = cadFeats(cr, ctx);
             rec = { k: 'cad', emb: demo || AI.state !== 'on' ? null : await AI.embed(cadPics(cr)), views: vws, dims: cr.dims, blob: await canvasBlob(cr.views[0]), tag: CAD.extOf(it.file.name).toUpperCase() + ' · ' + cr.label };
-          } else rec = { k: 'img', feat: await extract(it.file, ctx), emb: demo || AI.state !== 'on' ? null : await AI.embed([await picOf(it.file)]) };
+          } else rec = { k: 'img', feat: await extract(it.file, ctx), emb: demo || AI.state !== 'on' ? null : await AI.embed([await picOf(it.file)]), blob: demo ? null : await thumbOf(it.file) };
         } catch (e) {
           var ik0 = isCad(it.file) ? cadIssue(e, CAD.extOf(it.file.name)) : null;
           rec = ik0 ? { k: 'issue', ik: ik0 } : { k: 'fail' };
@@ -1756,7 +1867,7 @@ async function loadLibrary(files, opts) {
       } else if (rec.k === 'cad') {
         it.emb = rec.emb; it.views = rec.views; it.feat = it.views[0]; it.cad = true; it.dims = rec.dims; it.dimsSrc = 'cad'; it.blob = rec.blob; it.tag = rec.tag;
         out.push(it); cadCount++;
-      } else if (rec.k === 'img') { it.feat = rec.feat; it.emb = rec.emb; out.push(it); }
+      } else if (rec.k === 'img') { it.feat = rec.feat; it.emb = rec.emb; if (rec.blob) it.blob = rec.blob; out.push(it); }
       else if (rec.k === 'issue') { issues[rec.ik] = (issues[rec.ik] || 0) + 1; (issueFiles[rec.ik] = issueFiles[rec.ik] || []).push(it.name.split('/').pop()); }
       else failed++;
       done++;
@@ -1778,6 +1889,7 @@ async function loadLibrary(files, opts) {
   if (hits) msg += ' ' + (hits === 1 ? 'קובץ אחד נטען' : hits.toLocaleString('he-IL') + ' קבצים נטענו') + ' מהזיכרון.';
   if (cut) msg += ' בכל PDF ארוך נסרקו ' + PDF_CAP + ' העמודים הראשונים.';
   if (failed) msg += ' ' + (failed === 1 ? 'קובץ אחד לא נקרא' : failed + ' קבצים לא נקראו') + (window.pdfjsLib ? ' (פורמט לא נתמך או קובץ פגום).' : ' (רכיב ה-PDF לא נטען).');
+  if (waiting) msg += ' ' + (waiting === 1 ? 'קובץ אחד עוד לא נותח' : waiting.toLocaleString('he-IL') + ' קבצים עוד לא נותחו') + ': לחצו "בדיקת קבצים חדשים".';
   setStatus(msg, out.length ? '' : 'warn');
   var ul = $('libIssues'); ul.textContent = '';
   Object.keys(issues).forEach(function (k) { var li = document.createElement('li'); li.textContent = issueText(k, issues[k], issueFiles[k]); ul.appendChild(li); });
@@ -1987,7 +2099,7 @@ var _rt = null;
 ['txtQ', 'dimA', 'dimB', 'dimC'].forEach(function (id) { $(id).addEventListener('input', function () { clearTimeout(_rt); _rt = setTimeout(runSearch, 250); }); });
 $('dimStrict').addEventListener('change', runSearch);
 $('clearCache').addEventListener('click', function () {
-  cacheClear().then(function () { $('cacheMsg').textContent = 'הזיכרון נוקה. בבחירה הבאה של תיקייה כל הקבצים יעובדו מחדש.'; });
+  cacheClear().then(function () { $('cacheMsg').textContent = 'הזיכרון נוקה. התיקיות עצמן נשארו ברשימה, ובלחיצה על "בדיקת קבצים חדשים" הן ינותחו מחדש.'; });
 });
 document.querySelectorAll('[data-comp]').forEach(function (cb) {
   cb.addEventListener('change', function () {
@@ -2026,7 +2138,12 @@ async function filesFromEntries(entries) {
   return out;
 }
 
-$('folderBtn').addEventListener('click', function () { $('folderInput').click(); });
+$('folderBtn').addEventListener('click', async function () {
+  if (!FD.can) return $('folderInput').click();
+  var h; try { h = await window.showDirectoryPicker({ id: 'parts', mode: 'read' }); } catch (e) { if (e.name !== 'AbortError') { FD.say('הדפדפן לא איפשר לפתוח את התיקייה הזו. נסו תיקיית משנה.'); $('folders').hidden = false; } return; }
+  await FD.add([h]);
+});
+$('rescan').addEventListener('click', function () { FD.refresh(true); });
 $('filesBtn').addEventListener('click', function () { $('filesInput').click(); });
 $('queryBtn').addEventListener('click', function () { $('queryInput').click(); });
 $('addQBtn').addEventListener('click', function () { $('extraInput').click(); });
@@ -2035,9 +2152,9 @@ $('extraInput').addEventListener('change', async function (e) {
   for (var i = 0; i < fs.length; i++) await addExtra(fs[i]);
 });
 function onPick(e) {
-  var list = Array.prototype.slice.call(e.target.files).filter(isLib);
+  var list = Array.prototype.slice.call(e.target.files).filter(isLib), dir = e.target.id === 'folderInput';
   e.target.value = '';
-  loadLibrary(list);
+  if (dir) FD.addPlain(list); else loadLibrary(list);
 }
 $('folderInput').addEventListener('change', onPick);
 $('filesInput').addEventListener('change', onPick);
@@ -2051,8 +2168,14 @@ bindDrop($('folderDrop'), function (e) {
   var entries = Array.prototype.slice.call(dt.items || []).map(function (it) {
     return it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
   }).filter(Boolean);
-  var job = entries.length ? filesFromEntries(entries) : Promise.resolve(plain);
-  job.then(function (all) { loadLibrary(all.filter(isLib)); }, function () { loadLibrary(plain.filter(isLib)); });
+  /* must be requested before the event ends */
+  var hs = FD.can ? Array.prototype.slice.call(dt.items || []).filter(function (it) { return it.kind === 'file' && it.getAsFileSystemHandle; }).map(function (it) { return it.getAsFileSystemHandle().catch(function () { return null; }); }) : [];
+  Promise.all(hs).then(function (got) {
+    var dirs = got.filter(function (h) { return h && h.kind === 'directory'; });
+    if (dirs.length) return FD.add(dirs);
+    var job = entries.length ? filesFromEntries(entries) : Promise.resolve(plain);
+    return job.then(function (all) { return FD.addPlain(all.filter(isLib)); }, function () { return loadLibrary(plain.filter(isLib)); });
+  });
 });
 bindDrop($('extraDrop'), function (e) {
   var fs = Array.prototype.slice.call(e.dataTransfer.files).filter(isLib);
@@ -2138,10 +2261,10 @@ async function loadDemo() {
 }
 
 showEmpty('העלו תמונת חיפוש כדי לראות את ההתאמות.');
-setStatus('טוען ספריית דוגמה...');
+setStatus('טוען...');
 renderTypes();
-loadDemo();
-window.__dbg = { AI: AI, runSearch: runSearch, loadLibrary: loadLibrary, setQuery: setQuery, state: state, score: score, scoreAll: scoreAll, similarity: similarity, drawFeat: drawFeat, newCtx: newCtx, sheetCrop: sheetCrop };
+FD.start();
+window.__dbg = { FD: FD, AI: AI, runSearch: runSearch, loadLibrary: loadLibrary, setQuery: setQuery, state: state, score: score, scoreAll: scoreAll, similarity: similarity, drawFeat: drawFeat, newCtx: newCtx, sheetCrop: sheetCrop };
 })();
 </script>
 
