@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>מצא מוצר דומה</title>
+<title>מצא מוצר דומה (v2)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Rubik:wght@500;600&display=swap">
@@ -158,7 +158,7 @@ h1 { font-size: clamp(26px, 4.2vw, 34px); letter-spacing: -0.01em; line-height: 
 .brkLeg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;opacity:.85;margin-top:4px}
 .brkLeg span{display:inline-flex;align-items:center;gap:4px}
 .brkLeg b{display:inline-block;width:8px;height:8px;border-radius:2px}
-.c-cs{background:#d6455d}.c-ss{background:#1f9d8a}.c-es{background:#e08a1e}.c-gs{background:#3b82c4}.c-as{background:#7a5cd6}.c-fl{background:#8a9199}
+.c-ai{background:#111827}.c-cs{background:#d6455d}.c-ss{background:#1f9d8a}.c-es{background:#e08a1e}.c-gs{background:#3b82c4}.c-as{background:#7a5cd6}.c-fl{background:#8a9199}
 </style>
 
 </head><body>
@@ -204,6 +204,7 @@ h1 { font-size: clamp(26px, 4.2vw, 34px); letter-spacing: -0.01em; line-height: 
           <span>לחצו כאן והדביקו (Ctrl+V), גררו לכאן קובץ או בחרו קובץ. אפשר להוסיף כל פעם עוד תמונה, עד <span id="maxX"></span>. ההתאמה הכללית מחושבת לפי כל התמונות יחד.</span>
           <button class="btn" id="addQBtn" type="button" disabled>בחירת קובץ נוסף</button>
         </div>
+        <p class="note" id="aiNote" role="status">מנוע הבינה המלאכותית ייטען כשתיבחר תיקייה (הורדה חד-פעמית של כ-30MB).</p>
         <p class="note" id="queryNote" hidden>תמונת חיפוש לדוגמה: בקבוק כחול.</p>
         <p class="msg" id="queryMsg" role="alert"></p>
       </section>
@@ -222,6 +223,7 @@ h1 { font-size: clamp(26px, 4.2vw, 34px); letter-spacing: -0.01em; line-height: 
       </div>
       <div class="sizebox comps" role="group" aria-label="מרכיבי הדמיון">
         <span class="sz">מרכיבי הדמיון:</span>
+        <label class="toggle"><input type="checkbox" data-comp="ai" checked><i class="c-ai dot"></i>בינה מלאכותית</label>
         <label class="toggle"><input type="checkbox" data-comp="cs" checked><i class="c-cs dot"></i>צבע</label>
         <label class="toggle"><input type="checkbox" data-comp="gs" checked><i class="c-gs dot"></i>פריסת צבעים</label>
         <label class="toggle"><input type="checkbox" data-comp="ss" checked><i class="c-ss dot"></i>צורה</label>
@@ -246,9 +248,9 @@ h1 { font-size: clamp(26px, 4.2vw, 34px); letter-spacing: -0.01em; line-height: 
 
   <details class="how">
     <summary>איך הדמיון מחושב</summary>
-    <p>כל תמונה מקטנת, והרקע מזוהה לפי הקצוות שלה. אחר כך נמדדים שלושה דברים: התפלגות הצבעים של המוצר עצמו, הצורה שלו מול הרקע וכיווני קווי המתאר. השיטה עובדת הכי טוב על תמונות מוצר על רקע אחיד. היא משווה צבע וצורה, ולא מזהה מה המוצר, ולכן שני מוצרים שונים באותו צבע וגודל עלולים להיראות דומים.</p>
+    <p>רוב הציון (85%) נקבע על ידי DINOv3, מודל ראייה של Meta שמזהה צורה ומבנה ולא רק צבע. הוא רץ בדפדפן שלכם, והקבצים לא נשלחים לשום מקום. 15% הנותרים הם השוואת צבע, צורה וקווי מתאר. הרקע מוסר אוטומטית כשהוא אחיד. ברקע עמוס כדאי לחתוך את התמונה סביב החלק, או לצלם על משטח חלק. חלקים כמעט זהים שנבדלים רק בגודל קשה להבדיל לפי תמונה, ולכן כדאי להזין גם מידות.</p>
     <p>בקבצי PDF כל עמוד נחשב לתמונה נפרדת (עד 3 עמודים בכל קובץ), והתוצאה מציגה את העמוד המתאים. עמוד עם מוצר אחד בולט מתאים יותר מעמוד שיש בו הרבה מוצרים יחד.</p>
-    <p>קבצי CAD: מודלים (STL, OBJ, 3MF) מוצגים בארבע זוויות, וקבצי STEP, IGES ו-DXF מצוירים כשרטוט קווים. בקבצים מקוריים של SolidWorks, Solid Edge ו-DWG נשלפת התמונה המקדימה ששמורה בתוך הקובץ, אם יש כזו. כשקובץ CAD מעורב בהשוואה, הדמיון נקבע לפי צורה בלבד, בלי צבע. מקובצי Parasolid (X_T ו-X_B) נקראות רק נקודות הקודקוד, ולכן התוצאה משוערת. בקובצי Solid Edge (PAR, PSM) שיש בהם מודל Parasolid מוטמע, האפליקציה משתמשת בו ולא בתמונה המקדימה.</p>
+    <p>קבצי CAD: מודלים (STL, OBJ, 3MF, STEP, IGES) נבדקים מ-14 כיוונים. קובצי STEP ו-IGES הופכים לגוף מלא במנוע OpenCascade, ואם זה לא מצליח הם מצוירים כשלד קווים. DXF מצויר כשרטוט. בקבצים מקוריים של SolidWorks, Solid Edge ו-DWG נשלפת התמונה המקדימה ששמורה בתוך הקובץ, אם יש כזו. כשקובץ CAD מעורב בהשוואה, הדמיון נקבע לפי צורה בלבד, בלי צבע. מקובצי Parasolid (X_T ו-X_B) נקראות רק נקודות הקודקוד, ולכן התוצאה משוערת. בקובצי Solid Edge (PAR, PSM) שיש בהם מודל Parasolid מוטמע, האפליקציה משתמשת בו ולא בתמונה המקדימה.</p>
   </details>
 </div>
 
@@ -634,6 +636,30 @@ var VIEWS = {
   xy: function (p) { return [p[0], p[1], 0]; }
 };
 
+/* 14 directions (6 faces + 8 corners) of a solid model, for the AI comparison */
+var DIRS = [[0,0,1],[0,0,-1],[0,-1,0],[0,1,0],[1,0,0],[-1,0,0],[1,-1,1],[1,1,1],[-1,1,1],[-1,-1,1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,-1]];
+function dirView(d) {
+  d = V.norm(d); var u = Math.abs(d[2]) > 0.99 ? [0, 1, 0] : [0, 0, 1], r = V.norm(V.cross(u, d)), up = V.cross(d, r);
+  return function (p) { return [p[0] * r[0] + p[1] * r[1] + p[2] * r[2], p[0] * up[0] + p[1] * up[1] + p[2] * up[2], -(p[0] * d[0] + p[1] * d[1] + p[2] * d[2])]; };
+}
+function turnaround(g) {
+  return DIRS.map(function (d, i) { VIEWS['d' + i] = dirView(d); var im = g.tris ? renderMesh(g.tris, 'd' + i) : renderLines(g.seg, g.pts, 'd' + i); var c = document.createElement('canvas'); c.width = im.w; c.height = im.h; c.getContext('2d').putImageData(new ImageData(im.data, im.w, im.h), 0, 0); return c; });
+}
+/* OpenCascade in a worker: one file at a time; on failure the simple wireframe reader is used */
+var occW = null, occQ = Promise.resolve(), occN = 0;
+function occRead(kind, buf) {
+  var job = occQ.then(function () {
+    return new Promise(function (res) {
+      var id = ++occN, tm, done = function (t, kill) { clearTimeout(tm); if (kill && occW) { occW.terminate(); occW = null; } res(t); };
+      try { if (!occW) occW = new Worker('ai/occt-worker.js'); } catch (e) { return res(null); }
+      tm = setTimeout(function () { done(null, true); }, 90000);
+      occW.onerror = function () { done(null, true); };
+      occW.onmessage = function (e) { if (e.data.id === id) done(e.data.tris || null, false); };
+      occW.postMessage({ id: id, kind: kind, buf: buf });
+    });
+  });
+  occQ = job; return job;
+}
 function renderMesh(tris, view) {
   var img = newImage(), data = img.data, nt = Math.floor(tris.length / 9), stride = nt > 500000 ? Math.ceil(nt / 500000) : 1;
   var f = VIEWS[view], i, k, minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
@@ -1004,8 +1030,11 @@ async function loadFile(file) {
     return { views: [c], kind: 'preview', label: 'תצוגה מוטמעת' };
   }
   if (fam === 'mesh') g = ext === 'stl' ? parseSTL(buf) : ext === 'obj' ? parseOBJ(buf) : await parse3MF(buf);
-  else if (fam === 'step') g = parseSTEP(buf);
-  else if (fam === 'iges') g = parseIGES(buf);
+  else if (fam === 'step' || fam === 'iges') {
+    var solid = await occRead(fam, buf);
+    if (solid) { g = { tris: solid }; scaleOverride = 1; }
+    else g = fam === 'step' ? parseSTEP(buf) : parseIGES(buf);
+  }
   else if (fam === 'xt') { if (!g) g = ext === 'x_b' ? parseXB(buf) : parseXT(buf); }
   else g = parseDXF(buf);
   res = renderGeometry(g);
@@ -1015,7 +1044,7 @@ async function loadFile(file) {
     cv.getContext('2d').putImageData(new ImageData(im.data, im.w, im.h), 0, 0); return cv;
   });
   var dims = null; try { dims = dimsOf(g, scaleOverride || unitScale(fam, ext, buf)); } catch (e) { dims = null; }
-  return { views: views, kind: res.kind, label: label, dims: dims };
+  return { views: views, kind: res.kind, label: label, dims: dims, geo: g };
 }
 /* bounding-box extents (mm), largest first */
 function dimsOf(g, scale) {
@@ -1038,7 +1067,7 @@ function unitScale(fam, ext, buf) {
   }
   return 1;
 }
-API.loadFile = loadFile;
+API.loadFile = loadFile; API.turnaround = turnaround;
 
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CAD = API;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1222,6 +1251,101 @@ function similarity(a, b, so) {
 }
 //</pure>
 
+/* ---------- AI engine: DINOv3 vectors, computed in a pool of workers inside this browser ---------- */
+var AIN = 224, W_AI = 0.85;
+var AI = { state: 'off', pool: [], wait: [], n: 0, start: null };
+AI.load = function () {
+  if (AI.start) return AI.start;
+  AI.state = 'loading';
+  AI.start = (async function () {
+    var g0 = await fetch('ai/dinov3-small-q4.onnx'), r = await fetch('ai/model_q4.onnx_data'); if (!r.ok || !g0.ok) throw new Error('model ' + r.status);
+    var graph = new Uint8Array(await g0.arrayBuffer()), total = 14684160, got = 0, parts = [], rd = r.body.getReader(), x;
+    while (!(x = await rd.read()).done) { parts.push(x.value); got += x.value.length; aiNote('טוען את מנוע הבינה המלאכותית: ' + Math.min(100, Math.round(got / total * 100)) + '%'); }
+    var data = new Uint8Array(await new Blob(parts).arrayBuffer());
+    var size = Math.max(1, Math.min(4, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
+    var made = await Promise.all(Array.from({ length: size }, function () {
+      return new Promise(function (res) {
+        var w = new Worker('ai/embed-worker.js'), slot = { w: w, job: null };
+        w.onerror = function () { if (slot.job) { slot.job.rej(new Error('worker')); slot.job = null; } res(null); };
+        w.onmessage = function (e) {
+          if (e.data.ready) return res(slot);
+          if (!slot.job) return res(null);
+          var j = slot.job; slot.job = null;
+          if (e.data.err) j.rej(new Error(e.data.err)); else j.res(e.data.out);
+          AI.pump();
+        };
+        w.postMessage({ model: graph, data: data });
+      });
+    }));
+    AI.pool = made.filter(Boolean);
+    if (!AI.pool.length) throw new Error('no worker');
+    AI.state = 'on'; aiNote('מנוע הבינה המלאכותית פעיל.');
+  })().catch(function (e) { AI.state = 'failed'; AI.why = e; aiNote('מנוע הבינה המלאכותית לא נטען, ולכן ההשוואה היא לפי צבע וצורה בלבד ופחות מדויקת. רעננו את הדף כדי לנסות שוב.'); });
+  return AI.start;
+};
+AI.pump = function () { AI.pool.forEach(function (s) { if (!s.job && AI.wait.length) { s.job = AI.wait.shift(); s.w.postMessage({ id: ++AI.n, px: s.job.px }); } }); };
+AI.embed = async function (cvs) {
+  if (AI.state !== 'on' || !cvs.length) return null;
+  var out = [];
+  for (var i = 0; i < cvs.length; i += 7) {
+    var px = cvs.slice(i, i + 7).map(function (c) { return c.getContext('2d').getImageData(0, 0, AIN, AIN).data; });
+    try { out = out.concat(await new Promise(function (res, rej) { AI.wait.push({ px: px, res: res, rej: rej }); AI.pump(); })); } catch (e) { return null; }
+  }
+  return out;
+};
+function aiNote(t) { var n = $('aiNote'); if (n) n.textContent = t; }
+/* The picture the model sees: background removed when it is plain, object cropped, true proportions, white square. */
+var AH = 384, ahCv = null, ahCtx = null;
+function aiPic(src, raw) {
+  var w = src.width || src.naturalWidth, h = src.height || src.naturalHeight, from = src, bx = 0, by = 0, bw = w, bh = h;
+  if (!raw) {
+    if (!ahCv) { ahCv = document.createElement('canvas'); ahCv.width = ahCv.height = AH; ahCtx = ahCv.getContext('2d', { willReadFrequently: true }); }
+    ahCtx.fillStyle = '#fff'; ahCtx.fillRect(0, 0, AH, AH); ahCtx.imageSmoothingQuality = 'high'; ahCtx.drawImage(src, 0, 0, AH, AH);
+    var im = ahCtx.getImageData(0, 0, AH, AH), d = im.data, T = AH * AH, bg = bgModel(d, AH), m = new Uint8Array(T), n = 0, k, x, y, x0 = AH, y0 = AH, x1 = -1, y1 = -1;
+    for (k = 0; k < T; k++) {
+      x = k % AH; y = (k / AH) | 0;
+      var a = d[k * 4] - bg(x, y, 0), b = d[k * 4 + 1] - bg(x, y, 1), c = d[k * 4 + 2] - bg(x, y, 2);
+      if (a * a + b * b + c * c > 1600) { m[k] = 1; n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (n > T * 0.0015 && n < T * 0.7) {
+      var seen = new Uint8Array(T), st = [], q;
+      for (k = 0; k < AH; k++) st.push(k, T - AH + k, k * AH, k * AH + AH - 1);
+      while (st.length) { q = st.pop(); if (seen[q] || m[q]) continue; seen[q] = 1; d[q * 4] = d[q * 4 + 1] = d[q * 4 + 2] = 255; x = q % AH; if (x) st.push(q - 1); if (x < AH - 1) st.push(q + 1); if (q >= AH) st.push(q - AH); if (q < T - AH) st.push(q + AH); }
+      ahCtx.putImageData(im, 0, 0);
+      from = ahCv; bx = x0; by = y0; bw = x1 - x0 + 1; bh = y1 - y0 + 1;
+    }
+  }
+  var rw = from === src ? bw : bw * w / AH, rh = from === src ? bh : bh * h / AH, s = AIN * (from === src ? 1 : 0.88) / Math.max(rw, rh);
+  var o = document.createElement('canvas'); o.width = o.height = AIN; var g = o.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#fff'; g.fillRect(0, 0, AIN, AIN); g.imageSmoothingQuality = 'high';
+  g.drawImage(from, bx, by, bw, bh, (AIN - rw * s) / 2, (AIN - rh * s) / 2, rw * s, rh * s);
+  return o;
+}
+function turn(c, q) { var o = document.createElement('canvas'); o.width = o.height = AIN; var g = o.getContext('2d', { willReadFrequently: true }); g.translate(AIN / 2, AIN / 2); g.rotate(q * Math.PI / 2); g.drawImage(c, -AIN / 2, -AIN / 2); return o; }
+/* pictures (already 224 x 224) that represent a CAD file: 14 directions for a real model, otherwise what the file shows */
+function cadPics(cr) {
+  if (cr.geo && (cr.kind === '3d' || cr.kind === 'wire')) return CAD.turnaround(cr.geo).map(function (c) { return aiPic(c, true); });
+  return cr.views.map(function (c) { var sh = null; try { sh = cr.kind === 'preview' ? sheetCrop(c) : null; } catch (e) { sh = null; } return aiPic(sh || c); });
+}
+function sheetPic(c) { var sh = null; try { sh = sheetCrop(c); } catch (e) { sh = null; } return aiPic(sh || c); }
+async function picOf(file) {
+  try { var bm = await createImageBitmap(file); try { return aiPic(bm); } finally { bm.close(); } }
+  catch (e) { var u = URL.createObjectURL(file), im = new Image(); im.src = u; try { await im.decode(); return aiPic(im); } finally { URL.revokeObjectURL(u); } }
+}
+/* a search picture may be held at any angle, so it is also compared in quarter turns; a solid model already covers its sides */
+async function embedQuery(q) {
+  if (q.emb || !q.pics || AI.state === 'off') return;
+  await AI.load();
+  q.emb = await AI.embed(q.pics.length > 1 ? q.pics : [0, 1, 2, 3].map(function (k) { return k ? turn(q.pics[0], k) : q.pics[0]; }));
+}
+function dotp(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+function aiSim(q, it) {
+  if (!q.emb || !it.emb || !it.emb.length || ENABLED.ai === false) return null;
+  var best = q.emb.map(function (a) { var m = -1; it.emb.forEach(function (b) { var v = dotp(a, b); if (v > m) m = v; }); return m; });
+  var v = q.pics.length > 1 && it.emb.length > 1 ? best.reduce(function (x, y) { return x + y; }, 0) / best.length : Math.max.apply(null, best);
+  return Math.max(0, Math.min(1, v));
+}
+
 /* An item may carry several rendered views (CAD); the best matching pair of views counts.
    When either side comes from CAD, color is meaningless, so only shape is compared. */
 var GROUPS = [
@@ -1273,7 +1397,8 @@ var PERMS = [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]];
 function sim2(a, b) {
   return similarity(a, b, !!(a.cad || b.cad || !$('useColor').checked));
 }
-function score(q, it) {
+function score(q, it) { var a = aiSim(q, it); return a === null ? scoreOld(q, it) : W_AI * a + (1 - W_AI) * scoreOld(q, it); }
+function scoreOld(q, it) {
   var qa = q.views || [q.feat], ia = it.views || [it.feat], best = 0, i, j;
   if (qa.length === 4 && ia.length === 4) {
     /* two 3D models: the three orthographic views are matched under any axis permutation (models differ in which axis is "up"),
@@ -1291,11 +1416,15 @@ function score(q, it) {
   return best;
 }
 /* How much each component added to the similarity (same logic as score(), but keeps the parts of the winning comparison) */
-var PKEYS = ['cs', 'ss', 'es', 'gs', 'as', 'fl'];
+var PKEYS = ['ai', 'cs', 'ss', 'es', 'gs', 'as', 'fl'];
 function pAdd(a, b, k) { var o = {}; PKEYS.forEach(function (x) { var v = (a[x] || 0) + (b[x] || 0) * k; if (v) o[x] = v; }); return o; }
 function pScale(a, k) { return pAdd({}, a, k); }
 function simParts(a, b) { var v = sim2(a, b), p = {}; PKEYS.forEach(function (x) { if (similarity.last[x] != null) p[x] = similarity.last[x]; }); return { v: v, p: p }; }
 function scoreParts(q, it) {
+  var a = aiSim(q, it), p = scorePartsOld(q, it); if (a === null) return p;
+  p = pScale(p, 1 - W_AI); p.ai = W_AI * a; return p;
+}
+function scorePartsOld(q, it) {
   var qa = q.views || [q.feat], ia = it.views || [it.feat], best = { v: -1, p: {} }, i, j;
   if (qa.length === 4 && ia.length === 4) {
     var m = [];
@@ -1319,7 +1448,7 @@ function scoreAllParts(it, total) {
   var sum = 0; PKEYS.forEach(function (k) { sum += acc[k] || 0; });
   return sum > 0 ? pScale(acc, total / sum) : acc;
 }
-var PLAB = { cs: 'צבע', ss: 'צורה', es: 'קווי מתאר', gs: 'פריסת צבעים', as: 'יחס צלעות', fl: 'הצללה' };
+var PLAB = { ai: 'בינה מלאכותית', cs: 'צבע', ss: 'צורה', es: 'קווי מתאר', gs: 'פריסת צבעים', as: 'יחס צלעות', fl: 'הצללה' };
 function canvasBlob(c) { return new Promise(function (res) { c.toBlob(res, 'image/png'); }); }
 function cadIssue(e, ext) {
   var c = e && e.code;
@@ -1507,7 +1636,7 @@ async function readPdf(file, ctx, cap) {
         var feat = drawFeatSheet(c, ctx, true);
         var blob = await new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.82); });
         if (p === 1 && !pdfText) { try { pdfText = await pageText(page); } catch (e) { pdfText = ''; } }
-        if (blob) pages.push({ page: p, feat: feat, blob: blob });
+        if (blob) pages.push({ page: p, feat: feat, blob: blob, pic: sheetPic(c) });
         page.cleanup();
       } catch (e) { /* skip a page that fails to render */ }
     }
@@ -1545,7 +1674,7 @@ function renderThumbs() {
   }
 }
 /* ---------- persistent cache (IndexedDB, in this browser only): analysed files are skipped on the next load ---------- */
-var CACHE_VER = 'c1', cacheP = null;
+var CACHE_VER = 'c2', cacheP = null;
 function cacheDB() {
   if (!cacheP) cacheP = new Promise(function (res) {
     try {
@@ -1569,7 +1698,7 @@ function cacheReq(mode, fn) {
 function cacheGet(k) { return cacheReq('readonly', function (st) { return st.get(k); }); }
 function cachePut(k, v) { return cacheReq('readwrite', function (st) { return st.put(v, k); }); }
 function cacheClear() { return cacheReq('readwrite', function (st) { return st.clear(); }); }
-function cacheKey(f, name) { return CACHE_VER + '|' + PDF_CAP + '|' + name + '|' + f.size + '|' + f.lastModified; }
+function cacheKey(f, name) { return CACHE_VER + (AI.state === 'on' ? 'a' : 'n') + '|' + PDF_CAP + '|' + name + '|' + f.size + '|' + f.lastModified; }
 
 async function loadLibrary(files, opts) {
   var demo = !!(opts && opts.demo);
@@ -1591,6 +1720,7 @@ async function loadLibrary(files, opts) {
     $('libBar').style.width = Math.round(done / total * 100) + '%';
     setStatus('מעבד ' + done.toLocaleString('he-IL') + ' מתוך ' + total.toLocaleString('he-IL') + ' קבצים');
   }
+  if (!demo) { setStatus('מכין את המנוע...'); await AI.load(); if (token !== state.token) return; }
   progress();
   async function worker() {
     var ctx = newCtx();
@@ -1603,11 +1733,12 @@ async function loadLibrary(files, opts) {
         try {
           if (isPdf(it.file)) {
             var r = await readPdf(it.file, ctx, PDF_CAP);
+            for (var pi = 0; pi < r.pages.length; pi++) { r.pages[pi].emb = demo ? null : await AI.embed([r.pages[pi].pic]); delete r.pages[pi].pic; }
             rec = { k: 'pdf', pages: r.pages, total: r.total, text: r.text, dims: r.dims };
           } else if (isCad(it.file)) {
             var cr = await CAD.loadFile(it.file), vws = cadFeats(cr, ctx);
-            rec = { k: 'cad', views: vws, dims: cr.dims, blob: await canvasBlob(cr.views[0]), tag: CAD.extOf(it.file.name).toUpperCase() + ' · ' + cr.label };
-          } else rec = { k: 'img', feat: await extract(it.file, ctx) };
+            rec = { k: 'cad', emb: demo || AI.state !== 'on' ? null : await AI.embed(cadPics(cr)), views: vws, dims: cr.dims, blob: await canvasBlob(cr.views[0]), tag: CAD.extOf(it.file.name).toUpperCase() + ' · ' + cr.label };
+          } else rec = { k: 'img', feat: await extract(it.file, ctx), emb: demo || AI.state !== 'on' ? null : await AI.embed([await picOf(it.file)]) };
         } catch (e) {
           var ik0 = isCad(it.file) ? cadIssue(e, CAD.extOf(it.file.name)) : null;
           rec = ik0 ? { k: 'issue', ik: ik0 } : { k: 'fail' };
@@ -1616,13 +1747,13 @@ async function loadLibrary(files, opts) {
       }
       if (rec.k === 'pdf') {
         rec.pages.forEach(function (pg) {
-          out.push({ file: it.file, blob: pg.blob, page: pg.page, name: it.name + ' · עמוד ' + pg.page, feat: pg.feat, text: rec.text, dims: rec.dims, dimsSrc: 'pdf' });
+          out.push({ file: it.file, blob: pg.blob, page: pg.page, name: it.name + ' · עמוד ' + pg.page, feat: pg.feat, emb: pg.emb, text: rec.text, dims: rec.dims, dimsSrc: 'pdf' });
         });
         pdfFiles++; pdfPages += rec.pages.length; if (rec.total > PDF_CAP) cut++;
       } else if (rec.k === 'cad') {
-        it.views = rec.views; it.feat = it.views[0]; it.cad = true; it.dims = rec.dims; it.dimsSrc = 'cad'; it.blob = rec.blob; it.tag = rec.tag;
+        it.emb = rec.emb; it.views = rec.views; it.feat = it.views[0]; it.cad = true; it.dims = rec.dims; it.dimsSrc = 'cad'; it.blob = rec.blob; it.tag = rec.tag;
         out.push(it); cadCount++;
-      } else if (rec.k === 'img') { it.feat = rec.feat; out.push(it); }
+      } else if (rec.k === 'img') { it.feat = rec.feat; it.emb = rec.emb; out.push(it); }
       else if (rec.k === 'issue') { issues[rec.ik] = (issues[rec.ik] || 0) + 1; (issueFiles[rec.ik] = issueFiles[rec.ik] || []).push(it.name.split('/').pop()); }
       else failed++;
       done++;
@@ -1649,6 +1780,7 @@ async function loadLibrary(files, opts) {
   Object.keys(issues).forEach(function (k) { var li = document.createElement('li'); li.textContent = issueText(k, issues[k], issueFiles[k]); ul.appendChild(li); });
   ul.hidden = !ul.firstChild;
   renderThumbs();
+  if (!demo && AI.state === 'on') { var qs0 = (state.query ? [state.query] : []).concat(state.extras); for (var qi = 0; qi < qs0.length; qi++) await embedQuery(qs0[qi]); if (token !== state.token) return; }
   runSearch();
 }
 
@@ -1685,10 +1817,11 @@ async function addExtra(file) {
   try {
     if (cad) {
       var cr = await CAD.loadFile(file);
-      x.views = cadFeats(cr, mainCtx); x.feat = x.views[0]; x.blob = await canvasBlob(cr.views[0]);
+      x.views = cadFeats(cr, mainCtx); x.pics = cadPics(cr); x.feat = x.views[0]; x.blob = await canvasBlob(cr.views[0]);
     } else if (pdf) {
-      var r = await readPdf(file, mainCtx, 1); x.feat = r.pages[0].feat; x.blob = r.pages[0].blob;
-    } else { x.blob = file; x.feat = await extract(file, mainCtx); }
+      var r = await readPdf(file, mainCtx, 1); x.pics = [r.pages[0].pic]; x.feat = r.pages[0].feat; x.blob = r.pages[0].blob;
+    } else { x.blob = file; x.pics = [await picOf(file)]; x.feat = await extract(file, mainCtx); }
+    await embedQuery(x);
   } catch (e) { $('queryMsg').textContent = 'לא הצלחתי לקרוא את התמונה הנוספת: ' + file.name; return; }
   if (state.query !== main || state.extras.length >= MAX_EXTRA) return;
   x.url = URL.createObjectURL(x.blob); state.extras.push(x); renderExtras(); runSearch();
@@ -1710,19 +1843,20 @@ async function setQuery(file, opts) {
     if (cad) {
       var cr = await CAD.loadFile(file);
       if (state.query !== q) return;
-      q.views = cadFeats(cr, mainCtx); q.feat = q.views[0];
+      q.views = cadFeats(cr, mainCtx); q.pics = cadPics(cr); var qf = q.views[0];
       q.blob = await canvasBlob(cr.views[0]); q.url = URL.createObjectURL(q.blob);
       if (state.query !== q) { URL.revokeObjectURL(q.url); return; }
       setQName(file.name, cr.label);
     } else if (pdf) {
       var r = await readPdf(file, mainCtx, 1);
       if (state.query !== q) return;
-      q.feat = r.pages[0].feat; q.blob = r.pages[0].blob; q.url = URL.createObjectURL(q.blob);
+      q.pics = [r.pages[0].pic]; var qf = r.pages[0].feat; q.blob = r.pages[0].blob; q.url = URL.createObjectURL(q.blob);
     } else {
       q.blob = file; q.url = URL.createObjectURL(file);
     }
     setImg($('qImg'), q.blob, q.url); $('qImg').hidden = false; $('qEmpty').hidden = true; renderExtras();
-    if (!pdf && !cad) q.feat = await extract(file, mainCtx);
+    if (!pdf && !cad) { q.pics = [await picOf(file)]; qf = await extract(file, mainCtx); }
+    await embedQuery(q); q.feat = qf;
   } catch (e) {
     if (state.query === q && cad) { var ck = cadIssue(e, CAD.extOf(file.name)); $('queryMsg').textContent = ck ? issueText(ck, 1) : 'לא הצלחתי לקרוא את קובץ ה-CAD הזה.'; return; }
     if (state.query === q) $('queryMsg').textContent = pdf && !window.pdfjsLib
@@ -2004,7 +2138,7 @@ showEmpty('העלו תמונת חיפוש כדי לראות את ההתאמות.
 setStatus('טוען ספריית דוגמה...');
 renderTypes();
 loadDemo();
-window.__dbg = { state: state, score: score, scoreAll: scoreAll, similarity: similarity, drawFeat: drawFeat, newCtx: newCtx, sheetCrop: sheetCrop };
+window.__dbg = { AI: AI, runSearch: runSearch, loadLibrary: loadLibrary, setQuery: setQuery, state: state, score: score, scoreAll: scoreAll, similarity: similarity, drawFeat: drawFeat, newCtx: newCtx, sheetCrop: sheetCrop };
 })();
 </script>
 
