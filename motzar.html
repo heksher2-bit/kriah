@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>מצא מוצר דומה (v4)</title>
+<title>מצא מוצר דומה (v5)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Rubik:wght@500;600&display=swap">
@@ -265,7 +265,7 @@ h1 { font-size: clamp(26px, 4.2vw, 34px); letter-spacing: -0.01em; line-height: 
     <summary>איך הדמיון מחושב</summary>
     <p>רוב הציון (85%) נקבע על ידי DINOv3, מודל ראייה של Meta שמזהה צורה ומבנה ולא רק צבע. הוא רץ בדפדפן שלכם, והקבצים לא נשלחים לשום מקום. התיקיות שהוספתם והניתוח שלהן נשמרים בדפדפן הזה, במחשב הזה בלבד. 15% הנותרים הם השוואת צבע, צורה וקווי מתאר. הרקע מוסר אוטומטית כשהוא אחיד. ברקע עמוס כדאי לחתוך את התמונה סביב החלק, או לצלם על משטח חלק. חלקים כמעט זהים שנבדלים רק בגודל קשה להבדיל לפי תמונה, ולכן כדאי להזין גם מידות.</p>
     <p>בקבצי PDF כל עמוד נחשב לתמונה נפרדת (עד 3 עמודים בכל קובץ), והתוצאה מציגה את העמוד המתאים. עמוד עם מוצר אחד בולט מתאים יותר מעמוד שיש בו הרבה מוצרים יחד.</p>
-    <p>קבצי CAD: מודלים (STL, OBJ, 3MF, STEP, IGES) נבדקים מ-14 כיוונים. קובצי STEP ו-IGES הופכים לגוף מלא במנוע OpenCascade, ואם זה לא מצליח הם מצוירים כשלד קווים. DXF מצויר כשרטוט. בקבצים מקוריים של SolidWorks, Solid Edge ו-DWG נשלפת התמונה המקדימה ששמורה בתוך הקובץ, אם יש כזו. כשקובץ CAD מעורב בהשוואה, הדמיון נקבע לפי צורה בלבד, בלי צבע. מקובצי Parasolid (X_T ו-X_B) נקראות רק נקודות הקודקוד, ולכן התוצאה משוערת. בקובצי Solid Edge (PAR, PSM) שיש בהם מודל Parasolid מוטמע, האפליקציה משתמשת בו ולא בתמונה המקדימה.</p>
+    <p>קבצי CAD: מודלים (STL, OBJ, 3MF, STEP, IGES) נבדקים מ-14 כיוונים. קובצי STEP ו-IGES הופכים לגוף מלא במנוע OpenCascade, ואם זה לא מצליח הם מצוירים כשלד קווים. DXF מצויר כשרטוט. בקבצים מקוריים של SolidWorks, Solid Edge ו-DWG נשלפת התמונה המקדימה ששמורה בתוך הקובץ, אם יש כזו. גיליון שרטוט מתפרק למבטים נפרדים, בלי המסגרת, הטבלה וקווי המידה, ולכן אפשר לחפש לפי תמונה של מבט אחד. כשקובץ CAD מעורב בהשוואה, הדמיון נקבע לפי צורה בלבד, בלי צבע. מקובצי Parasolid (X_T ו-X_B) נקראות רק נקודות הקודקוד, ולכן התוצאה משוערת. בקובצי Solid Edge (PAR, PSM) שיש בהם מודל Parasolid מוטמע, האפליקציה משתמשת בו ולא בתמונה המקדימה.</p>
   </details>
 </div>
 
@@ -803,6 +803,26 @@ function findJpegs(u8, out) {
     p++;
   }
 }
+/* SolidWorks keeps a run-length-compressed 256-colour picture in "Preview"; browsers do not decode it, so it is unpacked here */
+function rleToBmp(dib) {
+  if (dib.length < 1100 || u32(dib, 0) !== 40) return null;
+  var w = u32(dib, 4) | 0, h = u32(dib, 8) | 0, bpp = dib[14] | (dib[15] << 8), used = u32(dib, 32) || 256;
+  if (dib[12] !== 1 || bpp !== 8 || u32(dib, 16) !== 1 || w < 16 || w > 8192 || h < 16 || h > 8192 || used > 256) return null;
+  var p = 40 + used * 4, row = (w + 3) & ~3, hd = 14 + 40 + 1024, out = new Uint8Array(hd + row * h), dv = new DataView(out.buffer), x = 0, y = 0, n, v, i;
+  while (p + 1 < dib.length && y < h) {
+    n = dib[p++]; v = dib[p++];
+    if (n) { for (i = 0; i < n; i++) if (x < w) out[hd + y * row + x++] = v; }
+    else if (v === 0) { x = 0; y++; }
+    else if (v === 1) break;
+    else if (v === 2) { x += dib[p++]; y += dib[p++]; }
+    else { for (i = 0; i < v; i++) { if (x < w) out[hd + y * row + x++] = dib[p + i]; } p += v + (v & 1); }
+  }
+  if (y < h * 0.9) return null;
+  out[0] = 0x42; out[1] = 0x4d; dv.setUint32(2, out.length, true); dv.setUint32(10, hd, true);
+  out.set(dib.subarray(0, 40), 14); dv.setUint32(14 + 16, 0, true); dv.setUint32(14 + 20, row * h, true); dv.setUint32(14 + 32, 256, true);
+  out.set(dib.subarray(40, 40 + used * 4), 54);
+  return out;
+}
 function dibToBmp(dib, fromBmp) {
   // dib: Uint8Array starting at BITMAPINFOHEADER. Returns a Uint8Array BMP file, or null if implausible.
   if (dib.length < 40 || u32(dib, 0) !== 40) return null;
@@ -820,7 +840,9 @@ function findBmps(u8, out) {
   var p = 0;
   while (out.length < 12 && (p = u8.indexOf(0x28, p)) >= 0) {
     if (u8[p + 1] === 0 && u8[p + 2] === 0 && u8[p + 3] === 0) {
-      var b = dibToBmp(u8.subarray(p, Math.min(u8.length, p + 16 * 1024 * 1024)));
+      var seg = u8.subarray(p, Math.min(u8.length, p + 16 * 1024 * 1024)), r = rleToBmp(seg);
+      if (r) { out.push({ bytes: r, mime: 'image/bmp', rle: true }); p += 1064; continue; }
+      var b = dibToBmp(seg);
       if (b) { out.push({ bytes: b, mime: 'image/bmp' }); p += b.length - 14; continue; }
     }
     p++;
@@ -938,7 +960,7 @@ function previewCandidates(u8, ext) {
 function nibbleName(u8, from, len) { var s = ''; for (var i = 0; i < len; i++) { var c = u8[from + i]; s += String.fromCharCode(((c & 15) << 4) | (c >> 4)); } return s; }
 async function swPreviews(u8) {
   var out = [], p = 0, hits = 0;
-  while (out.length < 4 && hits < 20000) {
+  while (out.length < 6 && hits < 20000) {
     p = u8.indexOf(0x14, p); if (p < 0) break;
     if (u8[p + 1] !== 0 || u8[p + 2] !== 6 || u8[p + 3] !== 0 || u8[p + 4] !== 8 || u8[p + 5] !== 0) { p++; continue; }
     hits++;
@@ -1029,20 +1051,25 @@ async function loadFile(file) {
     } catch (e0) { g = null; fam = EXT[ext]; }
   }
   if (fam === 'native') {
-    var u8n = new Uint8Array(buf), cands = previewCandidates(u8n, ext), best = null, bestArea = 0;
-    if (!cands.length && /^sld/.test(ext)) { try { cands = await swPreviews(u8n); } catch (e) { cands = []; } }
+    var u8n = new Uint8Array(buf), cands = previewCandidates(u8n, ext), pics = [];
+    if (/^sld/.test(ext) && !cands.length) { try { cands = await swPreviews(u8n); } catch (e) { cands = []; } }
     for (var i = 0; i < cands.length; i++) {
       try {
         var bm = await createImageBitmap(new Blob([cands[i].bytes], { type: cands[i].mime }));
-        var area = bm.width * bm.height;
-        if (bm.width >= 24 && bm.height >= 24 && area > bestArea) { if (best) best.close(); best = bm; bestArea = area; } else bm.close();
+        if (bm.width >= 24 && bm.height >= 24) pics.push({ bm: bm, area: bm.width * bm.height, rle: !!cands[i].rle }); else bm.close();
       } catch (e) { /* not a decodable image */ }
     }
-    if (!best) throw err('nopreview');
-    var c = document.createElement('canvas'), sc = Math.min(1, 320 / Math.max(best.width, best.height));
-    c.width = Math.max(1, Math.round(best.width * sc)); c.height = Math.max(1, Math.round(best.height * sc));
-    var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(best, 0, 0, c.width, c.height); best.close();
-    return { views: [c], kind: 'preview', label: 'תצוגה מוטמעת' };
+    if (!pics.length) throw err('nopreview');
+    var toCv = function (q, max) {
+      var c = document.createElement('canvas'), sc = Math.min(1, max / Math.max(q.bm.width, q.bm.height));
+      c.width = Math.max(1, Math.round(q.bm.width * sc)); c.height = Math.max(1, Math.round(q.bm.height * sc));
+      var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.imageSmoothingQuality = 'high'; cx.drawImage(q.bm, 0, 0, c.width, c.height); return c;
+    };
+    pics.sort(function (x, y) { return y.area - x.area; });
+    var shown = pics.filter(function (q) { return !q.rle; })[0] || pics[0], sharp = pics.filter(function (q) { return q.rle; })[0] || null, isDraw = /^(slddrw|dwg|dft)$/.test(ext);
+    var ret = { views: [toCv(shown, isDraw ? 640 : 480)], kind: 'preview', label: 'תצוגה מוטמעת', drawing: isDraw, sharp: sharp && sharp !== shown ? toCv(sharp, 1600) : null };
+    pics.forEach(function (q) { q.bm.close(); });
+    return ret;
   }
   if (fam === 'mesh') g = ext === 'stl' ? parseSTL(buf) : ext === 'obj' ? parseOBJ(buf) : await parse3MF(buf);
   else if (fam === 'step' || fam === 'iges') {
@@ -1336,13 +1363,112 @@ function aiPic(src, raw) {
   g.drawImage(from, bx, by, bw, bh, (AIN - rw * s) / 2, (AIN - rh * s) / 2, rw * s, rh * s);
   return o;
 }
+/* A drawing sheet holds several views of the part. The frame, title block and thin grey dimension lines are dropped,
+   and what is left is split into separate views, so that a picture of one view finds the sheet it came from. */
+function sheetViews(src) {
+  var w0 = src.width || src.naturalWidth, h0 = src.height || src.naturalHeight, k = Math.min(1, 1600 / Math.max(w0, h0)), W = Math.round(w0 * k), H = Math.round(h0 * k);
+  if (W < 200 || H < 120) return { frame: false, views: [] };
+  var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(src, 0, 0, W, H);
+  var d = g.getImageData(0, 0, W, H).data, T = W * H, lum = new Uint8Array(T), hist = new Uint32Array(256), i, x, y;
+  for (i = 0; i < T; i++) { lum[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8; hist[lum[i]]++; }
+  var bg = 255, bn = 0; for (i = 120; i < 256; i++) if (hist[i] > bn) { bn = hist[i]; bg = i; }
+  if (bn < T * 0.4) return { frame: false, views: [] };
+  function label(mask) {
+    var lab = new Int32Array(T), comps = [null], st = new Int32Array(T);
+    for (var s0 = 0; s0 < T; s0++) {
+      if (!mask[s0] || lab[s0]) continue;
+      var id = comps.length, sp = 0, q = { n: 0, x0: W, y0: H, x1: -1, y1: -1 }; comps.push(q); st[sp++] = s0; lab[s0] = id;
+      while (sp) {
+        var p = st[--sp], px = p % W, py = (p / W) | 0; q.n++;
+        if (px < q.x0) q.x0 = px; if (px > q.x1) q.x1 = px; if (py < q.y0) q.y0 = py; if (py > q.y1) q.y1 = py;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var nx = px + dx, ny = py + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          var o = ny * W + nx; if (mask[o] && !lab[o]) { lab[o] = id; st[sp++] = o; }
+        }
+      }
+    }
+    return { lab: lab, comps: comps };
+  }
+  var ink = new Uint8Array(T); for (i = 0; i < T; i++) ink[i] = lum[i] < bg - 45 ? 1 : 0;
+  var L = label(ink), frame = 0, zones = [];
+  for (i = 1; i < L.comps.length; i++) { var q = L.comps[i]; if (q.x1 - q.x0 > W * 0.75 && q.y1 - q.y0 > H * 0.7 && q.n < T * 0.12) { frame = i; break; } }
+  if (frame) {
+    /* tables that hang on the frame (title block, parts list) */
+    var F = L.comps[frame], mx = Math.max(4, W * 0.012), inner = new Uint8Array(T);
+    for (i = 0; i < T; i++) if (L.lab[i] === frame) { x = i % W; y = (i / W) | 0; if (x > F.x0 + mx && x < F.x1 - mx && y > F.y0 + mx && y < F.y1 - mx) inner[i] = 1; }
+    label(inner).comps.forEach(function (z) { if (z && z.x1 - z.x0 > W * 0.06 && z.y1 - z.y0 > H * 0.02) zones.push([z.x0 - 3, z.y0 - 3, z.x1 + mx + 3, z.y1 + mx + 3]); });
+  }
+  /* geometry lines are darker than dimension lines */
+  var dark = new Uint8Array(T), dn = 0, all = 0, lim = Math.min(110, bg - 90);
+  for (i = 0; i < T; i++) {
+    if (!ink[i] || L.lab[i] === frame && frame) continue;
+    x = i % W; y = (i / W) | 0;
+    if (frame && (x < F.x0 || x > F.x1 || y < F.y0 || y > F.y1)) continue;
+    if (zones.some(function (z) { return x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3]; })) continue;
+    all++; if (lum[i] < lim) { dark[i] = 1; dn++; } else ink[i] = 2;
+  }
+  if (dn < all * 0.12) for (i = 0; i < T; i++) if (ink[i] === 2) dark[i] = 1;
+  var r = Math.max(2, Math.round(W / 160)), fat = new Uint8Array(T), tmp = new Uint8Array(T), run;
+  for (y = 0; y < H; y++) { run = 0; for (x = 0; x < W; x++) { if (dark[y * W + x]) run = r + 1; if (run > 0) { tmp[y * W + x] = 1; run--; } } run = 0; for (x = W - 1; x >= 0; x--) { if (dark[y * W + x]) run = r + 1; if (run > 0) { tmp[y * W + x] = 1; run--; } } }
+  for (x = 0; x < W; x++) { run = 0; for (y = 0; y < H; y++) { if (tmp[y * W + x]) run = r + 1; if (run > 0) { fat[y * W + x] = 1; run--; } } run = 0; for (y = H - 1; y >= 0; y--) { if (tmp[y * W + x]) run = r + 1; if (run > 0) { fat[y * W + x] = 1; run--; } } }
+  var C = label(fat), cl = [];
+  for (i = 1; i < C.comps.length; i++) { var b = C.comps[i], bw = b.x1 - b.x0 - 2 * r, bh = b.y1 - b.y0 - 2 * r; if (Math.max(bw, bh) >= W * 0.045 && Math.min(bw, bh) >= W * 0.014) cl.push({ id: i, b: b, a: bw * bh }); }
+  /* captions such as "SECTION A-A" are made only of small separate letters; a real view has one long connected line */
+  var big = {}; label(dark).comps.forEach(function (z) { if (!z) return; var o = -1; for (var xx = z.x0; xx <= z.x1 && o < 0; xx++) if (dark[z.y0 * W + xx]) o = z.y0 * W + xx; var id = C.lab[o], m = Math.max(z.x1 - z.x0, z.y1 - z.y0); if (!(big[id] >= m)) big[id] = m; });
+  cl = cl.filter(function (v) { return big[v.id] >= 0.4 * Math.max(v.b.x1 - v.b.x0 - 2 * r, v.b.y1 - v.b.y0 - 2 * r); });
+  cl.sort(function (a, b) { return b.a - a.a; });
+  var views = cl.slice(0, 8).map(function (v) {
+    var q = v.b, w = q.x1 - q.x0 + 1, h = q.y1 - q.y0 + 1, m = document.createElement('canvas'); m.width = w; m.height = h;
+    var mg = m.getContext('2d'), im = mg.createImageData(w, h);
+    for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) { var o = (yy + q.y0) * W + xx + q.x0, t = (yy * w + xx) * 4, e = 255; if (C.lab[o] === v.id && !(frame && L.lab[o] === frame)) { var dk = false; for (var ay = -1; ay <= 1 && !dk; ay++) for (var ax = -1; ax <= 1; ax++) if (dark[o + ay * W + ax]) { dk = true; break; } if (dk) e = Math.min(255, Math.round(lum[o] * 255 / bg)); } im.data[t] = im.data[t + 1] = im.data[t + 2] = e; im.data[t + 3] = 255; }
+    mg.putImageData(im, 0, 0);
+    var s0 = AIN * 0.88 / Math.max(w, h), out = document.createElement('canvas'); out.width = out.height = AIN; var og = out.getContext('2d', { willReadFrequently: true });
+    og.fillStyle = '#fff'; og.fillRect(0, 0, AIN, AIN); og.imageSmoothingQuality = 'high'; og.drawImage(m, (AIN - w * s0) / 2, (AIN - h * s0) / 2, w * s0, h * s0); return out;
+  });
+  return { frame: !!frame, views: views };
+}
+/* A shaded picture as black lines on white, so that it can be compared with a line drawing */
+function linePic(c) {
+  var d = c.getContext('2d').getImageData(0, 0, AIN, AIN).data, n = AIN, L = new Float32Array(n * n), i, x, y;
+  for (i = 0; i < n * n; i++) L[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+  var o = document.createElement('canvas'); o.width = o.height = n; var g = o.getContext('2d', { willReadFrequently: true }), im = g.createImageData(n, n);
+  for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+    i = y * n + x; var v = 255;
+    if (x && y && x < n - 1 && y < n - 1) {
+      var gx = L[i - n + 1] + 2 * L[i + 1] + L[i + n + 1] - L[i - n - 1] - 2 * L[i - 1] - L[i + n - 1], gy = L[i + n - 1] + 2 * L[i + n] + L[i + n + 1] - L[i - n - 1] - 2 * L[i - n] - L[i - n + 1];
+      v = 255 - Math.min(255, Math.max(0, Math.sqrt(gx * gx + gy * gy) - 40) * 2.2);
+    }
+    im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); return o;
+}
+/* black lines on a plain background? */
+function isLineArt(c) {
+  var d = c.getContext('2d').getImageData(0, 0, AIN, AIN).data, w = 0, sat = 0, n = AIN * AIN;
+  for (var i = 0; i < n; i++) { var a = d[i * 4], b = d[i * 4 + 1], e = d[i * 4 + 2]; if (Math.min(a, b, e) > 215) w++; if (Math.max(a, b, e) - Math.min(a, b, e) > 40) sat++; }
+  return w > n * 0.72 && sat < n * 0.01;
+}
 function turn(c, q) { var o = document.createElement('canvas'); o.width = o.height = AIN; var g = o.getContext('2d', { willReadFrequently: true }); g.translate(AIN / 2, AIN / 2); g.rotate(q * Math.PI / 2); g.drawImage(c, -AIN / 2, -AIN / 2); return o; }
 /* pictures (already 224 x 224) that represent a CAD file: 14 directions for a real model, otherwise what the file shows */
 function cadPics(cr) {
-  if (cr.geo && (cr.kind === '3d' || cr.kind === 'wire')) return CAD.turnaround(cr.geo).map(function (c) { return aiPic(c, true); });
-  return cr.views.map(function (c) { var sh = null; try { sh = cr.kind === 'preview' ? sheetCrop(c) : null; } catch (e) { sh = null; } return aiPic(sh || c); });
+  if (cr.geo && (cr.kind === '3d' || cr.kind === 'wire')) {
+    var t = CAD.turnaround(cr.geo).map(function (c) { return aiPic(c, true); });
+    return cr.kind === '3d' ? t.concat(t.slice(6, 10).map(linePic)) : t;
+  }
+  if (cr.kind === 'preview' && !cr.drawing) { var p = aiPic(cr.views[0]), o = [p, linePic(p)]; return o; }
+  if (cr.kind === '2d' || cr.drawing) return sheetPics(cr.sharp || cr.views[0]);
+  return cr.views.map(function (c) { return aiPic(c); });
 }
-function sheetPic(c) { var sh = null; try { sh = sheetCrop(c); } catch (e) { sh = null; } return aiPic(sh || c); }
+function sheetPics(c) {
+  var v = { frame: false, views: [] }; try { v = sheetViews(c); } catch (e) { /* the whole page is used */ }
+  return v.views.length ? v.views : [aiPic(c)];
+}
+/* a search picture: a whole sheet is split into its views, a single object stays as one picture */
+async function queryPics(file) {
+  try { var bm = await createImageBitmap(file); try { if (bm.width >= 500) { var v = sheetViews(bm); if (v.frame && v.views.length) return v.views; } } finally { bm.close(); } } catch (e) { /* handled below */ }
+  return [await picOf(file)];
+}
 async function picOf(file) {
   try { var bm = await createImageBitmap(file); try { return aiPic(bm); } finally { bm.close(); } }
   catch (e) { var u = URL.createObjectURL(file), im = new Image(); im.src = u; try { await im.decode(); return aiPic(im); } finally { URL.revokeObjectURL(u); } }
@@ -1351,13 +1477,14 @@ async function picOf(file) {
 async function embedQuery(q) {
   if (q.emb || !q.pics || AI.state === 'off') return;
   await AI.load();
-  q.emb = await AI.embed(q.pics.length > 1 ? q.pics : [0, 1, 2, 3].map(function (k) { return k ? turn(q.pics[0], k) : q.pics[0]; }));
+  q.multi = q.pics.length > 1 && !q.one;
+  q.emb = await AI.embed(q.multi ? q.pics : [0, 1, 2, 3].map(function (k) { return k ? turn(q.pics[0], k) : q.pics[0]; }).concat(q.pics.slice(1)));
 }
 function dotp(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
 function aiSim(q, it) {
   if (!q.emb || !it.emb || !it.emb.length || ENABLED.ai === false) return null;
   var best = q.emb.map(function (a) { var m = -1; it.emb.forEach(function (b) { var v = dotp(a, b); if (v > m) m = v; }); return m; });
-  var v = q.pics.length > 1 && it.emb.length > 1 ? best.reduce(function (x, y) { return x + y; }, 0) / best.length : Math.max.apply(null, best);
+  var v = q.multi && it.emb.length > 1 ? best.reduce(function (x, y) { return x + y; }, 0) / best.length : Math.max.apply(null, best);
   return Math.max(0, Math.min(1, v));
 }
 
@@ -1412,7 +1539,7 @@ var PERMS = [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]];
 function sim2(a, b) {
   return similarity(a, b, !!(a.cad || b.cad || !$('useColor').checked));
 }
-function score(q, it) { var a = aiSim(q, it); return a === null ? scoreOld(q, it) : W_AI * a + (1 - W_AI) * scoreOld(q, it); }
+function score(q, it) { var a = aiSim(q, it); return a === null ? scoreOld(q, it) : it.sheet ? a : W_AI * a + (1 - W_AI) * scoreOld(q, it); }
 function scoreOld(q, it) {
   var qa = q.views || [q.feat], ia = it.views || [it.feat], best = 0, i, j;
   if (qa.length === 4 && ia.length === 4) {
@@ -1437,6 +1564,7 @@ function pScale(a, k) { return pAdd({}, a, k); }
 function simParts(a, b) { var v = sim2(a, b), p = {}; PKEYS.forEach(function (x) { if (similarity.last[x] != null) p[x] = similarity.last[x]; }); return { v: v, p: p }; }
 function scoreParts(q, it) {
   var a = aiSim(q, it), p = scorePartsOld(q, it); if (a === null) return p;
+  if (it.sheet) return { ai: a };
   p = pScale(p, 1 - W_AI); p.ai = W_AI * a; return p;
 }
 function scorePartsOld(q, it) {
@@ -1642,16 +1770,18 @@ async function readPdf(file, ctx, cap) {
       try {
         var page = await doc.getPage(p);
         var v0 = page.getViewport({ scale: 1 });
-        var vp = page.getViewport({ scale: 320 / Math.max(v0.width, v0.height) });
+        var vp = page.getViewport({ scale: 1400 / Math.max(v0.width, v0.height) });
         var c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(vp.width)); c.height = Math.max(1, Math.round(vp.height));
         var cx = c.getContext('2d');
         cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
         await page.render({ canvas: c, canvasContext: cx, viewport: vp }).promise;
+        var big = c; c = document.createElement('canvas'); c.width = Math.round(big.width * 640 / 1400); c.height = Math.round(big.height * 640 / 1400);
+        cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(big, 0, 0, c.width, c.height);
         var feat = drawFeatSheet(c, ctx, true);
         var blob = await new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.82); });
         if (p === 1 && !pdfText) { try { pdfText = await pageText(page); } catch (e) { pdfText = ''; } }
-        if (blob) pages.push({ page: p, feat: feat, blob: blob, pic: sheetPic(c) });
+        if (blob) pages.push({ page: p, feat: feat, blob: blob, pics: sheetPics(big) });
         page.cleanup();
       } catch (e) { /* skip a page that fails to render */ }
     }
@@ -1689,7 +1819,7 @@ function renderThumbs() {
   }
 }
 /* ---------- persistent cache (IndexedDB, in this browser only): analysed files are skipped on the next load ---------- */
-var CACHE_VER = 'c2', cacheP = null;
+var CACHE_VER = 'c3', cacheP = null;
 function cacheDB() {
   if (!cacheP) cacheP = new Promise(function (res) {
     try {
@@ -1776,7 +1906,7 @@ FD.refresh = async function (ask) {
   if (gone.length) FD.say('לא נמצאה התיקייה: ' + gone.join(', ') + '. ייתכן שהועברה או שהכונן לא מחובר. החיפוש ממשיך לפי הניתוח השמור.');
   else if (denied.length) FD.say(ask ? 'לא ניתנה גישה אל: ' + denied.join(', ') + '. החיפוש ממשיך לפי הניתוח השמור.' : 'החיפוש מוכן. כדי לבדוק אם נוספו קבצים לחצו על הכפתור. אם Chrome מציע גישה בכל ביקור, בחרו בה והבדיקה תיעשה לבד.');
   else FD.say(changed ? (n1 > n0 ? (n1 - n0 === 1 ? 'נוסף קובץ אחד.' : 'נוספו ' + (n1 - n0).toLocaleString('he-IL') + ' קבצים.') : 'התיקיות עודכנו.') : 'אין שינויים בתיקיות.');
-  if (changed || ask) await loadLibrary(all);
+  if (changed || ask || (FD.waiting && !denied.length)) await loadLibrary(all);
 };
 FD.add = async function (handles) {
   var note = '', added = 0;
@@ -1840,6 +1970,8 @@ async function loadLibrary(files, opts) {
       var it = queue.shift();
       var ck = demo ? null : cacheKey(it.file, it.name), rec = ck ? await cacheGet(ck) : null;
       if (ck && !rec && AI.state !== 'on') rec = await cacheGet(ck.replace(/^(c\d+)n/, '$1a'));
+      /* analysed by an earlier version: usable until the file itself can be read again */
+      if (ck && !rec && it.file.stub) { rec = await cacheGet(ck.replace(/^c3/, 'c2')); if (rec) waiting++; if (rec && rec.k === 'issue') rec = null; }
       if (rec && rec.k === 'img' && !rec.blob) { if (it.file.stub) rec = null; else { try { rec.blob = await thumbOf(it.file); cachePut(ck, rec); } catch (e) { /* the picture itself is shown */ } } }
       if (rec && rec.k) hits++; else rec = null;
       if (!rec && it.file.stub) { waiting++; done++; if (done % 6 === 0 || done === total) progress(); continue; }
@@ -1847,12 +1979,12 @@ async function loadLibrary(files, opts) {
         try {
           if (isPdf(it.file)) {
             var r = await readPdf(it.file, ctx, PDF_CAP);
-            for (var pi = 0; pi < r.pages.length; pi++) { r.pages[pi].emb = demo ? null : await AI.embed([r.pages[pi].pic]); delete r.pages[pi].pic; }
+            for (var pi = 0; pi < r.pages.length; pi++) { r.pages[pi].emb = demo ? null : await AI.embed(r.pages[pi].pics); delete r.pages[pi].pics; }
             rec = { k: 'pdf', pages: r.pages, total: r.total, text: r.text, dims: r.dims };
           } else if (isCad(it.file)) {
             var cr = await CAD.loadFile(it.file), vws = cadFeats(cr, ctx);
-            rec = { k: 'cad', emb: demo || AI.state !== 'on' ? null : await AI.embed(cadPics(cr)), views: vws, dims: cr.dims, blob: await canvasBlob(cr.views[0]), tag: CAD.extOf(it.file.name).toUpperCase() + ' · ' + cr.label };
-          } else rec = { k: 'img', feat: await extract(it.file, ctx), emb: demo || AI.state !== 'on' ? null : await AI.embed([await picOf(it.file)]), blob: demo ? null : await thumbOf(it.file) };
+            rec = { k: 'cad', sheet: !!cr.drawing || cr.kind === '2d', emb: demo || AI.state !== 'on' ? null : await AI.embed(cadPics(cr)), views: vws, dims: cr.dims, blob: await canvasBlob(cr.views[0]), tag: CAD.extOf(it.file.name).toUpperCase() + ' · ' + cr.label };
+          } else rec = { k: 'img', feat: await extract(it.file, ctx), emb: demo || AI.state !== 'on' ? null : await AI.embed(await queryPics(it.file)), blob: demo ? null : await thumbOf(it.file) };
         } catch (e) {
           var ik0 = isCad(it.file) ? cadIssue(e, CAD.extOf(it.file.name)) : null;
           rec = ik0 ? { k: 'issue', ik: ik0 } : { k: 'fail' };
@@ -1861,11 +1993,11 @@ async function loadLibrary(files, opts) {
       }
       if (rec.k === 'pdf') {
         rec.pages.forEach(function (pg) {
-          out.push({ file: it.file, blob: pg.blob, page: pg.page, name: it.name + ' · עמוד ' + pg.page, feat: pg.feat, emb: pg.emb, text: rec.text, dims: rec.dims, dimsSrc: 'pdf' });
+          out.push({ file: it.file, blob: pg.blob, page: pg.page, name: it.name + ' · עמוד ' + pg.page, feat: pg.feat, emb: pg.emb, sheet: true, text: rec.text, dims: rec.dims, dimsSrc: 'pdf' });
         });
         pdfFiles++; pdfPages += rec.pages.length; if (rec.total > PDF_CAP) cut++;
       } else if (rec.k === 'cad') {
-        it.emb = rec.emb; it.views = rec.views; it.feat = it.views[0]; it.cad = true; it.dims = rec.dims; it.dimsSrc = 'cad'; it.blob = rec.blob; it.tag = rec.tag;
+        it.emb = rec.emb; it.sheet = rec.sheet; it.views = rec.views; it.feat = it.views[0]; it.cad = true; it.dims = rec.dims; it.dimsSrc = 'cad'; it.blob = rec.blob; it.tag = rec.tag;
         out.push(it); cadCount++;
       } else if (rec.k === 'img') { it.feat = rec.feat; it.emb = rec.emb; if (rec.blob) it.blob = rec.blob; out.push(it); }
       else if (rec.k === 'issue') { issues[rec.ik] = (issues[rec.ik] || 0) + 1; (issueFiles[rec.ik] = issueFiles[rec.ik] || []).push(it.name.split('/').pop()); }
@@ -1889,7 +2021,8 @@ async function loadLibrary(files, opts) {
   if (hits) msg += ' ' + (hits === 1 ? 'קובץ אחד נטען' : hits.toLocaleString('he-IL') + ' קבצים נטענו') + ' מהזיכרון.';
   if (cut) msg += ' בכל PDF ארוך נסרקו ' + PDF_CAP + ' העמודים הראשונים.';
   if (failed) msg += ' ' + (failed === 1 ? 'קובץ אחד לא נקרא' : failed + ' קבצים לא נקראו') + (window.pdfjsLib ? ' (פורמט לא נתמך או קובץ פגום).' : ' (רכיב ה-PDF לא נטען).');
-  if (waiting) msg += ' ' + (waiting === 1 ? 'קובץ אחד עוד לא נותח' : waiting.toLocaleString('he-IL') + ' קבצים עוד לא נותחו') + ': לחצו "בדיקת קבצים חדשים".';
+  FD.waiting = waiting;
+  if (waiting) msg += ' ' + (waiting === 1 ? 'קובץ אחד מחכה לניתוח' : waiting.toLocaleString('he-IL') + ' קבצים מחכים לניתוח') + ': לחצו "בדיקת קבצים חדשים".';
   setStatus(msg, out.length ? '' : 'warn');
   var ul = $('libIssues'); ul.textContent = '';
   Object.keys(issues).forEach(function (k) { var li = document.createElement('li'); li.textContent = issueText(k, issues[k], issueFiles[k]); ul.appendChild(li); });
@@ -1932,10 +2065,10 @@ async function addExtra(file) {
   try {
     if (cad) {
       var cr = await CAD.loadFile(file);
-      x.views = cadFeats(cr, mainCtx); x.pics = cadPics(cr); x.feat = x.views[0]; x.blob = await canvasBlob(cr.views[0]);
+      x.views = cadFeats(cr, mainCtx); x.pics = cadPics(cr); x.one = cr.kind === 'preview' && !cr.drawing; x.feat = x.views[0]; x.blob = await canvasBlob(cr.views[0]);
     } else if (pdf) {
-      var r = await readPdf(file, mainCtx, 1); x.pics = [r.pages[0].pic]; x.feat = r.pages[0].feat; x.blob = r.pages[0].blob;
-    } else { x.blob = file; x.pics = [await picOf(file)]; x.feat = await extract(file, mainCtx); }
+      var r = await readPdf(file, mainCtx, 1); x.pics = r.pages[0].pics; x.feat = r.pages[0].feat; x.blob = r.pages[0].blob;
+    } else { x.blob = file; x.pics = await queryPics(file); x.feat = await extract(file, mainCtx); }
     await embedQuery(x);
   } catch (e) { $('queryMsg').textContent = 'לא הצלחתי לקרוא את התמונה הנוספת: ' + file.name; return; }
   if (state.query !== main || state.extras.length >= MAX_EXTRA) return;
@@ -1958,19 +2091,19 @@ async function setQuery(file, opts) {
     if (cad) {
       var cr = await CAD.loadFile(file);
       if (state.query !== q) return;
-      q.views = cadFeats(cr, mainCtx); q.pics = cadPics(cr); var qf = q.views[0];
+      q.views = cadFeats(cr, mainCtx); q.pics = cadPics(cr); q.one = cr.kind === 'preview' && !cr.drawing; var qf = q.views[0];
       q.blob = await canvasBlob(cr.views[0]); q.url = URL.createObjectURL(q.blob);
       if (state.query !== q) { URL.revokeObjectURL(q.url); return; }
       setQName(file.name, cr.label);
     } else if (pdf) {
       var r = await readPdf(file, mainCtx, 1);
       if (state.query !== q) return;
-      q.pics = [r.pages[0].pic]; var qf = r.pages[0].feat; q.blob = r.pages[0].blob; q.url = URL.createObjectURL(q.blob);
+      q.pics = r.pages[0].pics; var qf = r.pages[0].feat; q.blob = r.pages[0].blob; q.url = URL.createObjectURL(q.blob);
     } else {
       q.blob = file; q.url = URL.createObjectURL(file);
     }
     setImg($('qImg'), q.blob, q.url); $('qImg').hidden = false; $('qEmpty').hidden = true; renderExtras();
-    if (!pdf && !cad) { q.pics = [await picOf(file)]; qf = await extract(file, mainCtx); }
+    if (!pdf && !cad) { q.pics = await queryPics(file); qf = await extract(file, mainCtx); }
     await embedQuery(q); q.feat = qf;
   } catch (e) {
     if (state.query === q && cad) { var ck = cadIssue(e, CAD.extOf(file.name)); $('queryMsg').textContent = ck ? issueText(ck, 1) : 'לא הצלחתי לקרוא את קובץ ה-CAD הזה.'; return; }
