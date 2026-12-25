@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>מחשבון מכניקת כבלים מתקדם – V9</title>
+<title>מחשבון מכניקת כבלים מתקדם – V10</title>
 <style>
     :root {
         --primary: #2563eb;
@@ -136,7 +136,7 @@
             </div>
 
             <div class="input-group">
-                <label for="sag_num">שקיעה אנכית מתחת לעגינה השמאלית (d) <span class="hint">[מטר]</span></label>
+                <label for="sag_num">גובה המשקולת מתחת לעגינה השמאלית (d) <span class="hint">[מטר, שלילי = מעל העגינה]</span></label>
                 <div class="input-control">
                     <input type="range" id="sag_slider" min="0.1" max="10" step="0.05" value="3">
                     <input type="number" id="sag_num" min="0.1" max="10" step="0.05" value="3">
@@ -242,6 +242,16 @@
         n.value = str;
     }
     const getVal = p => parseFloat(el[p].s.value);
+
+    // The weight can rise up to the straight line between the anchors, also above the lower anchor.
+    const GAP = 0.05;   // smallest distance below that line [m]
+    function setSagLimits() {
+        const line = -getVal('hDiff') * getVal('pos') / getVal('span');   // d of the straight line at the weight
+        const min = Math.ceil((line + GAP) / 0.05 - 1e-6) * 0.05, max = Math.max(10, Math.ceil(min) + 5);
+        const cur = parseFloat(el.sag.s.value);
+        [el.sag.s, el.sag.n].forEach(i => { i.min = min.toFixed(2); i.max = max.toFixed(2); });
+        if (cur < min - 1e-9 || cur > max) setVal('sag', cur); else el.sag.s.value = cur;
+    }
 
     let lastL = getVal('span');
 
@@ -366,6 +376,7 @@
     let state = null;
 
     function update() {
+        setSagLimits();
         const r = compute(getVal('weight'), getVal('span'), getVal('hDiff'), getVal('sag'), getVal('pos'));
         state = r;
         const f = (x, k = 1) => r.valid ? x.toFixed(k) : '—';
@@ -413,6 +424,9 @@
         if (!r.valid) {
             alerts.push(['err', 'המשקולת נמצאת על הקו הישר בין נקודות העגינה או מעליו – במצב כזה הכבל אינו יכול לשאת אותה. הגדילו את השקיעה d או הזיזו את המשקולת.']);
         } else {
+            if (r.v1 < 0) {
+                alerts.push(['warn', 'המשקולת גבוהה מהעגינה השמאלית: הכבל השמאלי עולה מהעגינה אל המשקולת, והעגינה השמאלית נמשכת כלפי מעלה (V1 שלילי).']);
+            }
             if (r.v2 < 0) {
                 alerts.push(['warn', 'המשקולת גבוהה מהעגינה הימנית: הכבל הימני עולה מהעגינה אל המשקולת, והעגינה הימנית נמשכת כלפי מעלה (V2 שלילי).']);
             }
@@ -429,7 +443,7 @@
 משקל המשקולת (W): ${r.W.toFixed(1)} ק"ג
 מרחק אופקי בין העמודים (L): ${r.L.toFixed(1)} מטר
 הפרש גבהים (h, ימין מעל שמאל): ${r.h.toFixed(1)} מטר
-שקיעה מתחת לעגינה השמאלית (d): ${r.d.toFixed(2)} מטר
+גובה מתחת לעגינה השמאלית (d, שלילי = מעל): ${r.d.toFixed(2)} מטר
 מיקום המשקולת מהעמוד השמאלי (a): ${r.a.toFixed(1)} מטר (${(r.a / r.L * 100).toFixed(0)}% מהמפתח)
 
 [תוצאות חישוב]:
@@ -704,6 +718,7 @@
         const px = Math.min(cw - 5, Math.max(5, p.x));
         const py = Math.min(ch - 50, Math.max(5, p.y));
         setVal('pos', dragView.invX(px));
+        setSagLimits();
         setVal('sag', -dragView.invY(py));
         update();
     });
