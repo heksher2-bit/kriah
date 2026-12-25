@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בחירת בורג – מחשבון הנדסי</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1b1f24;--mute:#6a737d;--line:#dde1e6;--acc:#1f5fbf;--ok:#1a7f4b;--bad:#c62828;--warn:#b26a00;--okbg:#e7f5ee;--badbg:#fdecec;--warnbg:#fff4e0}
+@media (prefers-color-scheme:dark){:root{--bg:#14171b;--card:#1d2127;--ink:#e8eaed;--mute:#9aa3ad;--line:#323840;--acc:#6ea8ff;--ok:#4cc38a;--bad:#ff6b6b;--warn:#ffb648;--okbg:#17302a;--badbg:#3a1f22;--warnbg:#3a2e17}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Heebo,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+header{padding:18px 16px 6px;max-width:1100px;margin:auto}
+h1{font-size:22px;margin:0}
+header p{margin:4px 0 0;color:var(--mute);font-size:13px}
+main{max-width:1100px;margin:auto;padding:10px 12px 40px;display:grid;gap:14px;grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+select{min-width:0;max-width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
+.sec+.sec{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+select,input{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+input[type=checkbox]{width:auto;margin-left:6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;align-items:center;font-size:13px;color:var(--ink);margin-top:10px}
+.hide{display:none!important}
+.hint{font-size:12px;color:var(--mute);margin-top:3px}
+.mono{font-family:"JetBrains Mono",monospace;direction:ltr;unicode-bidi:embed}
+.result{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.big{font-size:clamp(22px,6vw,30px);font-weight:700;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:500}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-bad{background:var(--badbg);color:var(--bad)}.b-warn{background:var(--warnbg);color:var(--warn)}
+.spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.spec div{background:var(--bg);border-radius:8px;padding:7px 9px}
+.spec b{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.chk-item{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.chk-item:last-child{border-bottom:0}
+.chk-item .t{font-weight:500}
+.chk-item .f{font-size:12px;color:var(--mute);grid-column:1/-1}
+.bar{grid-column:1/-1;height:7px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%}
+.pct{text-align:left;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{color:var(--mute);font-weight:500}
+tr.sel td{background:var(--okbg);font-weight:700}
+tr.na td{opacity:.45}
+.tw{overflow-x:auto}
+.notes{font-size:12.5px;color:var(--mute);padding-right:18px;margin:6px 0 0}
+.warns div{padding:7px 10px;border-radius:8px;margin-top:6px;font-size:13px;background:var(--warnbg);color:var(--warn)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:80px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.ctype{display:grid;gap:6px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tcard{border:1.5px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;background:var(--bg);text-align:center}
+.tcard.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 20%,transparent)}
+.tcard b{display:block;font-size:13px}.tcard span{font-size:11px;color:var(--mute)}
+svg.ticon{width:100%;max-width:130px;height:auto;display:block;margin:auto}
+.copt{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;cursor:pointer;background:var(--bg)}
+.copt.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 20%,transparent)}
+.copt b{display:block;font-size:14px}.copt span{font-size:12px;color:var(--mute)}
+svg.mini{width:96px;height:72px;flex:none}
+.draw{display:grid;grid-template-columns:1fr;gap:18px}
+.draw>div{max-width:620px}
+.draw svg{width:100%;height:auto;display:block}
+.draw h3{font-size:13px;margin:0 0 4px;color:var(--mute);font-weight:500}
+svg text{font-family:Heebo,sans-serif}
+.ink{stroke:var(--ink);stroke-width:1.1;fill:none}
+.bolt{fill:#b9c0c8;stroke:var(--ink);stroke-width:1.1}
+.nut{fill:#9aa3ad;stroke:var(--ink);stroke-width:1.1}
+.wsh{fill:#d5dae0;stroke:var(--ink);stroke-width:1}
+.pl1{fill:url(#h1);stroke:var(--ink);stroke-width:1.1}
+.pl2{fill:url(#h2);stroke:var(--ink);stroke-width:1.1}
+.pl3{fill:url(#h3);stroke:var(--ink);stroke-width:1.1}
+.hole{fill:var(--card);stroke:var(--ink);stroke-width:1}
+.cl{stroke:var(--mute);stroke-width:.8;stroke-dasharray:10 3 2 3;fill:none}
+.thr{stroke:var(--ink);stroke-width:.6;fill:none}
+.dl{stroke:var(--acc);stroke-width:.9;fill:none}
+.dh{fill:var(--acc)}
+.dt{fill:var(--acc);font-size:11.5px;font-weight:500}
+.ld{fill:var(--ink);font-size:11px;direction:rtl}
+.fa{stroke:var(--bad);stroke-width:2;fill:none}.fh{fill:var(--bad)}.ft{fill:var(--bad);font-size:12px;font-weight:700}
+.copt .bolt,.copt .nut{stroke-width:.8}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<pattern id="h1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#c9d6ea"/><line x1="0" y1="0" x2="0" y2="7" stroke="#5a6f8f" stroke-width="1"/></pattern>
+<pattern id="h2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="#e3d6c4"/><line x1="0" y1="0" x2="0" y2="7" stroke="#8a6d47" stroke-width="1"/></pattern>
+<pattern id="h3" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="9" height="9" fill="#d9ddd3"/><line x1="0" y1="0" x2="0" y2="9" stroke="#66705c" stroke-width="1"/><line x1="4.5" y1="0" x2="4.5" y2="9" stroke="#66705c" stroke-width=".5"/></pattern>
+</defs></svg>
+<header>
+<h1>🔩 בחירת בורג – מחשבון הנדסי</h1>
+<p style="font-weight:500">גרסה 4 · 13.11.2026</p>
+<p>חישוב לפי EN 1993-1-8 (Eurocode 3) · תכונות ברגים לפי ISO 898-1 / DIN / SAE J429 · כל הנתונים במ״מ, ניוטון ו-kN</p>
+</header>
+<main>
+<section class="card" id="inputs">
+  <div class="sec">
+    <h2>1. בורג</h2>
+    <label>תקן</label>
+    <div class="seg" id="stdSeg">
+      <button data-v="ISO" class="on">ISO</button>
+      <button data-v="DIN">DIN</button>
+      <button data-v="SAE">SAE / UNC</button>
+    </div>
+    <label for="type">סוג הבורג</label>
+    <select id="type" class="hide"></select>
+    <div class="tgrid" id="tgrid"></div>
+    <label for="grade">חומר / דרגת חוזק</label>
+    <select id="grade"></select>
+    <div class="hint" id="gradeHint"></div>
+  </div>
+
+  <div class="sec">
+    <h2>2. החיבור</h2>
+    <label>סוג החיבור</label>
+    <select id="conn" class="hide">
+      <option value="through">בורג + אום</option>
+      <option value="tapped">הברגה בחלק</option>
+      <option value="slip">חיבור חיכוך</option>
+    </select>
+    <div class="ctype" id="ctype">
+      <div class="copt on" data-v="through"><svg class="mini" id="mini-through"></svg><div><b>בורג + אום</b><span>הבורג עובר בקדח חלק דרך כל הפחים, ואום סוגר אותו מהצד השני.</span></div></div>
+      <div class="copt" data-v="tapped"><svg class="mini" id="mini-tapped"></svg><div><b>הברגה בחלק (בלי אום)</b><span>הבורג עובר דרך הפח העליון ומוברג לתוך הברגה שנחרטה בחלק התחתון עצמו (חור עיוור).</span></div></div>
+      <div class="copt" data-v="slip"><svg class="mini" id="mini-slip"></svg><div><b>חיבור חיכוך</b><span>בורג + אום שמהודקים במומנט גבוה. כוח הגזירה עובר בחיכוך בין הפחים ולא דרך גוף הבורג.</span></div></div>
+    </div>
+    <label for="mat">חומר החיבור</label>
+    <select id="mat"></select>
+    <div class="row">
+      <div><label for="tmin" id="tminLbl">עובי הפח הדק t [מ״מ]</label><input id="tmin" type="number" value="10" min="0.5" step="0.5"></div>
+      <div id="gripBox"><label for="grip">עובי כל הפחים Σt [מ״מ]</label><input id="grip" type="number" value="20" min="0.5" step="0.5"></div>
+    </div>
+    <div id="leBox">
+      <label for="le">עומק הברגה בחלק Le [מ״מ]</label>
+      <input id="le" type="number" value="15" min="1" step="0.5">
+    </div>
+    <div class="row">
+      <div><label for="e1">מרחק לקצה e1 [מ״מ]</label><input id="e1" type="number" placeholder="אוטו׳ = 2·d0" min="0" step="1"></div>
+      <div><label for="m">מישורי גזירה</label><select id="m"><option>1</option><option>2</option></select></div>
+    </div>
+    <div class="hint">e1 = מרחק ממרכז החור לקצה הפח בכיוון כוח הגזירה (קובע קריעת קצה)</div>
+    <div id="muBox">
+      <label for="mu">מקדם חיכוך μ (מצב פני השטח)</label>
+      <select id="mu">
+        <option value="0.5">0.5 – A: התזה / גריט, ללא צבע</option>
+        <option value="0.4">0.4 – B: התזה + צבע אבץ</option>
+        <option value="0.3" selected>0.3 – C: ניקוי במברשת / להבה</option>
+        <option value="0.2">0.2 – D: לא מטופל</option>
+      </select>
+    </div>
+    <label class="chk"><input type="checkbox" id="thr" checked>מישור הגזירה עובר בהברגה</label>
+  </div>
+
+  <div class="sec">
+    <h2>3. עומסים (סה״כ על קבוצת הברגים)</h2>
+    <div class="row">
+      <div><label for="ft">עומס מתיחה [kN]</label><input id="ft" type="number" value="20" min="0" step="0.5"></div>
+      <div><label for="fv">עומס גזירה [kN]</label><input id="fv" type="number" value="15" min="0" step="0.5"></div>
+    </div>
+    <div class="row">
+      <div><label for="n">מספר ברגים</label><input id="n" type="number" value="4" min="1" step="1"></div>
+      <div><label for="gf">מקדם עומס γF</label><input id="gf" type="number" value="1.5" min="1" step="0.05"></div>
+    </div>
+    <div class="hint">עומס קריעה (קריעת קצה הפח ושליפת הברגה) נבדק אוטומטית מתוך עומסי הגזירה והמתיחה.</div>
+  </div>
+
+  <div class="sec">
+    <h2>4. הידוק ובחירה</h2>
+    <label for="k">מצב סיכה (מקדם מומנט K)</label>
+    <select id="k">
+      <option value="0.20">יבש / שחור – K=0.20</option>
+      <option value="0.18">מגולוון – K=0.18</option>
+      <option value="0.15" selected>משומן קל – K=0.15</option>
+      <option value="0.12">MoS₂ / משחת הברגה – K=0.12</option>
+    </select>
+    <label for="size">קוטר</label>
+    <select id="size"></select>
+  </div>
+</section>
+
+<section style="display:grid;gap:14px;align-content:start;grid-template-columns:minmax(0,1fr)">
+  <div class="card" id="res"></div>
+  <div class="card"><h2>שרטוטים</h2>
+    <div class="draw">
+      <div><h3>חתך החיבור</h3><div id="drawConn"></div></div>
+      <div><h3>הבורג</h3><div id="drawBolt"></div></div>
+    </div>
+    <div class="hint">מידות הראש, האום והדסקית מקורבות (≈). שרטוט סכמטי – בקנה מידה בקירוב.</div>
+  </div>
+  <div class="card"><h2>בדיקות חוזק</h2><div id="checks"></div><div class="warns" id="warns"></div></div>
+  <div class="card"><h2>השוואת כל הקטרים</h2><div class="tw"><table id="tbl"></table></div>
+    <div class="hint">ניצול = עומס תכנוני / חוזק תכנוני. ירוק = הקוטר הנבחר.</div></div>
+  <div class="card"><h2>הנחות וגבולות</h2>
+    <ul class="notes">
+      <li>חוזקים לפי EN 1993-1-8 טבלה 3.4 עם γM2 = 1.25, γM3 = 1.25. העומסים המוזנים מוכפלים ב-γF ומחולקים שווה בין הברגים.</li>
+      <li>מתיחה: Ft,Rd = k2·fub·As/γM2 (k2=0.9, ובורג שקוע 0.63). גזירה: Fv,Rd = αv·fub·A/γM2 לכל מישור.</li>
+      <li>לחיצת דופן וקריעת קצה: Fb,Rd = k1·αb·fu·d·t/γM2 עם αd = e1/(3·d0), k1 = 2.5 (בהנחה ש-e2 ≥ 1.5·d0).</li>
+      <li>בורג שקוע: k2 = 0.63 במתיחה (ראש בעל כושר נשיאה מופחת), עובי הפח בלחיצת דופן מופחת בחצי עומק השקיעה, ונבדקת חדירה רק בצד האום.</li>
+      <li>חדירת ראש/אום: Bp,Rd = 0.6·π·dm·tp·fu/γM2. אינטראקציה: Fv/Fv,Rd + Ft/(1.4·Ft,Rd) ≤ 1.</li>
+      <li>שליפת הברגה פנימית: שטח גזירה ≈ 0.7·π·d·Le, τ = 0.6·Rm (ברזל יציקה אפור 0.9·Rm). מומלץ שהבורג ייכשל לפני ההברגה.</li>
+      <li>חיבור חיכוך: Fp,C = 0.7·fub·As, Fs,Rd = n·μ·(Fp,C − 0.8·Ft)/γM3, רק לדרגות 8.8 / 10.9 / SAE 5 / SAE 8.</li>
+      <li>מומנט הידוק: T = K·F·d, כשהכוח הוא 70% מגבול הכניעה (או Fp,C בחיבור חיכוך). לאמת מול נתוני היצרן.</li>
+      <li>לא נבדקים: עייפות, עומס דינמי, טמפרטורה, קורוזיה, ופער בין ברגים בקבוצה אקסצנטרית. לשימוש כחישוב מקדים בלבד – באחריות המהנדס.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<script>
+const GM2=1.25, GM3=1.25;
+// metric: name,d,P,As,d0, hexISO s, hexDIN s, socket dk
+const MET=[
+["M3",3,0.5,5.03,3.4,5.5,5.5,5.5],["M4",4,0.7,8.78,4.5,7,7,7],["M5",5,0.8,14.2,5.5,8,8,8.5],
+["M6",6,1,20.1,6.6,10,10,10],["M8",8,1.25,36.6,9,13,13,13],["M10",10,1.5,58,11,16,17,16],
+["M12",12,1.75,84.3,13.5,18,19,18],["M14",14,2,115,15.5,21,22,21],["M16",16,2,157,17.5,24,24,24],
+["M20",20,2.5,245,22,30,30,30],["M22",22,2.5,303,24,34,32,33],["M24",24,3,353,26,36,36,36],
+["M27",27,3,459,30,41,41,40],["M30",30,3.5,561,33,46,46,45],["M36",36,4,817,39,55,55,54]];
+// UNC: name, d in, tpi, As in², hex s in, socket dk in
+const UNC=[["1/4-20",.25,20,.0318,7/16,.375],["5/16-18",.3125,18,.0524,.5,.469],["3/8-16",.375,16,.0775,9/16,.5625],
+["7/16-14",.4375,14,.1063,5/8,.656],["1/2-13",.5,13,.1419,.75,.75],["5/8-11",.625,11,.226,15/16,.9375],
+["3/4-10",.75,10,.334,1.125,1.125],["7/8-9",.875,9,.462,1.3125,1.3125],["1-8",1,8,.606,1.5,1.5],["1-1/4-7",1.25,7,.969,1.875,1.875]];
+
+function sizes(std){
+  if(std==="SAE") return UNC.map(r=>{const d=r[1]*25.4,P=25.4/r[2];return{n:r[0]+' UNC',d,P,As:r[3]*645.16,d0:d<25?d+1.6:d+3.2,hex:r[4]*25.4,soc:r[5]*25.4,inch:r[1]}});
+  return MET.map(r=>({n:r[0],d:r[1],P:r[2],As:r[3],d0:r[4],hex:std==="DIN"?r[6]:r[5],soc:r[7]}));
+}
+const TYPES={
+ hex:{he:"בורג משושה",ISO:"ISO 4014 / 4017",DIN:"DIN 931 / 933",SAE:"ASME B18.2.1 Hex Cap Screw"},
+ soc:{he:"בורג אלן (ראש גלילי)",ISO:"ISO 4762",DIN:"DIN 912",SAE:"ASME B18.3 SHCS"},
+ csk:{he:"בורג שקוע (ראש קוני)",ISO:"ISO 10642",DIN:"DIN 7991",SAE:"ASME B18.3 Flat Head"},
+ fl:{he:"בורג משושה עם צווארון (Flange)",ISO:"ISO 4162",DIN:"DIN 6921",SAE:"ASME B18.2.1 Flange"}};
+const RANGE={hex:[0,99],soc:[0,99],csk:{ISO:[3,20],DIN:[3,24],SAE:[0,1]},fl:{ISO:[5,20],DIN:[5,20],SAE:[0,0.75]}};
+const NUT={ISO:"ISO 4032",DIN:"DIN 934",SAE:"ASME B18.2.2"}, WASH={ISO:"ISO 7089",DIN:"DIN 125-A",SAE:"SAE / USS washer"};
+// grade: fub, fyb, av, slipOK
+const GR_M={"4.6":[400,240,.6],"4.8":[400,320,.5],"5.6":[500,300,.6],"5.8":[500,400,.5],"6.8":[600,480,.5],
+ "8.8":[800,640,.6,1],"10.9":[1000,900,.5,1],"12.9":[1200,1080,.5],"A2-70 (נירוסטה)":[700,450,.5],"A4-70 (נירוסטה)":[700,450,.5],"A4-80 (נירוסטה)":[800,600,.5]};
+const GR_S={"SAE Grade 2":[510,393,.6],"SAE Grade 5":[827,634,.6,1],"SAE Grade 8":[1034,896,.5,1],"18-8 נירוסטה (ASTM F593)":[690,450,.5]};
+// material: fu, fy, Le/d recommended, tau factor
+const MAT={
+ "S235 – פלדת מבנים":[360,235,1.0,.6],"S275 – פלדת מבנים":[430,275,1.0,.6],"S355 – פלדת מבנים":[490,355,1.0,.6],
+ "C45 – פלדת מכונות":[630,370,0.9,.6],"נירוסטה 304 (1.4301)":[520,210,1.25,.6],"נירוסטה 316 (1.4401)":[520,220,1.25,.6],
+ "אלומיניום 6061-T6":[290,240,2.0,.6],"אלומיניום 6082-T6":[310,260,2.0,.6],"אלומיניום 5083-H111":[270,125,2.0,.6],
+ "ברזל יציקה אפור EN-GJL-250":[250,165,1.5,.9],"ברזל יציקה נודולרי EN-GJS-400":[400,250,1.25,.6],"פליז CuZn39Pb3":[430,250,1.5,.6]};
+
+const $=id=>document.getElementById(id);
+let STD="ISO";
+function fill(sel,arr,keep){const old=sel.value;sel.innerHTML=arr.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');if(keep&&[...sel.options].some(o=>o.value===old))sel.value=old;}
+function setupStd(){
+  fill($('type'),Object.entries(TYPES).map(([k,v])=>[k,`${v.he} – ${v[STD]}`]),true);
+  if(window.READY) renderTypeCards();
+  const G=STD==="SAE"?GR_S:GR_M;
+  const oldG=$('grade').value;
+  fill($('grade'),Object.keys(G).map(k=>[k,k]));
+  $('grade').value=G[oldG]?oldG:(STD==="SAE"?"SAE Grade 5":"8.8");
+  const S=sizes(STD);
+  fill($('size'),[["auto","אוטומטי – הקטן ביותר שעובר"],...S.map((s,i)=>[i,s.n])],false);
+}
+fill($('mat'),Object.keys(MAT).map(k=>[k,k]));
+$('mat').value="S355 – פלדת מבנים";
+document.querySelectorAll('#stdSeg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#stdSeg button').forEach(x=>x.classList.toggle('on',x===b));STD=b.dataset.v;setupStd();calc();});
+setupStd(); $('grade').value="8.8";
+document.querySelectorAll('.copt').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('.copt').forEach(x=>x.classList.toggle('on',x===c));$('conn').value=c.dataset.v;calc();});
+document.querySelectorAll('#inputs select,#inputs input').forEach(el=>el.addEventListener('input',calc));
+
+const STDLEN=[6,8,10,12,14,16,20,25,30,35,40,45,50,55,60,65,70,75,80,90,100,110,120,130,140,150,160,180,200,220,240,260,280,300];
+const UNCLEN=[.5,.625,.75,1,1.25,1.5,1.75,2,2.25,2.5,2.75,3,3.5,4,4.5,5,5.5,6,7,8,9,10,12];
+const f1=x=>(Math.round(x*10)/10).toLocaleString('he-IL'), f0=x=>Math.round(x).toLocaleString('he-IL');
+
+function inRange(type,s){
+  const r=RANGE[type]; if(Array.isArray(r)) return true;
+  const [a,b]=r[STD]; return STD==="SAE"? (s.inch>=a&&s.inch<=b) : (s.d>=a&&s.d<=b);
+}
+
+function evalSize(s,I){
+  const [fub,fyb,av,slipOK]=I.G;
+  const [fu,fy,leK,tauK]=I.M;
+  const out={s,checks:[],warn:[]};
+  const FtEd=I.ft*I.gf/I.n*1000, FvEd=I.fv*I.gf/I.n*1000; // N
+  out.FtEd=FtEd; out.FvEd=FvEd;
+  const k2=I.type==="csk"?0.63:0.9;
+  const FtRd=k2*fub*s.As/GM2;
+  const A=I.thr?s.As:Math.PI*s.d*s.d/4;
+  const FvRd=av*fub*A/GM2*I.m;
+  const e1=I.e1>0?I.e1:2*s.d0;
+  const ad=e1/(3*s.d0), ab=Math.min(ad,fub/fu,1);
+  const csk=I.type==="csk", cDepth=csk?(2*s.d-s.d0)/2:0;      // 90° countersink depth
+  const tb=csk?Math.max(I.tmin-0.5*cDepth,0.1):I.tmin;
+  if(csk&&cDepth>I.tmin) out.warn.push(`עומק השקיעה ${f1(cDepth)} מ״מ גדול מעובי הפח ${f1(I.tmin)} מ״מ – הראש לא נכנס כולו לפח. הגדל עובי או קטן קוטר.`);
+  if(csk) out.warn.push('בורג שקוע: ראש קוני (ISO 10642 / DIN 7991) מוגדר כ״כושר נשיאה מופחת״ – חוזק המתיחה הופחת ל-k2=0.63, ועובי הפח בלחיצת דופן הופחת בחצי עומק השקיעה.');
+  const FbRd=2.5*ab*fu*s.d*tb/GM2;
+  const add=(key,name,Ed,Rd,form)=>{const u=Rd>0?Ed/Rd:(Ed>0?9:0);out.checks.push({key,name,Ed,Rd,u,form});};
+  add('ft',csk?'מתיחה בבורג (שקוע – מופחת)':'מתיחה בבורג',FtEd,FtRd,`Ft,Rd = ${k2}·${fub}·${f1(s.As)}/1.25`);
+  if(I.conn==="slip"){
+    const FpC=0.7*fub*s.As;
+    const FsRd=slipOK?Math.max(I.m*I.mu*(FpC-0.8*FtEd),0)/GM3:0;
+    add('slip','החלקה (חיבור חיכוך)',FvEd,FsRd,slipOK?`Fs,Rd = ${I.m}·${I.mu}·(${f0(FpC/1000)}kN − 0.8·Ft)/1.25`:'דרגה זו אינה מתאימה לחיבור חיכוך – בחר 8.8 / 10.9');
+    out.Fp=FpC;
+  }
+  add('fv','גזירה בבורג',FvEd,FvRd,`Fv,Rd = ${av}·${fub}·${f1(A)}·${I.m}/1.25 ${I.thr?'(דרך ההברגה)':'(דרך הגוף)'}`);
+  add('fb','לחיצת דופן / קריעת קצה הפח',FvEd,FbRd,`Fb,Rd = 2.5·${ab.toFixed(2)}·${fu}·${f1(s.d)}·${f1(tb)}/1.25${csk?` (t − ½·${f1(cDepth)} שקיעה)`:''} ; e1=${f0(e1)} מ״מ`);
+  if(!csk||I.conn!=="tapped"){
+    const dm=csk?1.077*s.hex:I.type==="soc"?s.soc:I.type==="fl"?1.4*s.hex:1.077*s.hex;
+    const Bp=0.6*Math.PI*dm*I.tmin*fu/GM2;
+    add('bp',csk?'חדירת האום דרך הפח':'חדירת ראש / אום דרך הפח',FtEd,Bp,`Bp,Rd = 0.6·π·${f1(dm)}·${f1(I.tmin)}·${fu}/1.25`);
+  }
+  const comb=(FvRd>0?FvEd/FvRd:0)+(FtRd>0?FtEd/(1.4*FtRd):0);
+  out.checks.push({key:'cb',name:'שילוב גזירה + מתיחה',u:comb,form:'Fv,Ed/Fv,Rd + Ft,Ed/(1.4·Ft,Rd) ≤ 1'});
+  // thread engagement
+  const tau=tauK*fu;
+  const LeDuct=fub*s.As/(0.7*Math.PI*s.d*tau);       // stripping ≥ bolt break
+  out.LeRec=Math.max(leK*s.d,LeDuct);
+  if(I.conn==="tapped"){
+    const Fs=0.7*Math.PI*s.d*I.le*tau/GM2;
+    add('st','שליפת ההברגה מהחלק',FtEd,Fs,`F = 0.7·π·${f1(s.d)}·${f1(I.le)}·${f0(tau)}/1.25`);
+    if(I.le<out.LeRec) out.warn.push(`עומק הברגה ${f1(I.le)} מ״מ קטן מהמומלץ ${f1(out.LeRec)} מ״מ – ההברגה עלולה להישלף לפני שהבורג נשבר.`);
+  }
+  if(e1<1.2*s.d0) out.warn.push(`e1 = ${f0(e1)} מ״מ קטן מהמינימום 1.2·d0 = ${f1(1.2*s.d0)} מ״מ.`);
+  if(I.conn==="slip"&&!slipOK) out.warn.push('חיבור חיכוך דורש ברגים בדרגה 8.8 או 10.9 (SAE 5/8).');
+  if(I.M===MAT["ברזל יציקה אפור EN-GJL-250"]) out.warn.push('ברזל יציקה אפור שביר – Eurocode אינו מכסה לחיצת דופן בו; התייחס כהערכה בלבד.');
+  out.u=Math.max(...out.checks.map(c=>c.u));
+  out.ok=out.u<=1;
+  // preload & torque
+  out.F0=I.conn==="slip"?out.Fp:0.7*fyb*s.As;
+  out.T=I.K*out.F0*s.d/1000; // N·m
+  // length
+  const hw=WT(s.d), hwH=(I.type==="csk"||I.type==="fl")?0:hw;
+  let Lreq, Lstd;
+  if(I.conn==="tapped"){
+    Lreq=I.grip+hwH+I.le;
+    const list=STD==="SAE"?UNCLEN.map(x=>x*25.4):STDLEN;
+    Lstd=[...list].reverse().find(L=>L<=Lreq+0.01)||list[0];
+  }else{
+    Lreq=I.grip+hwH+hw+NUTM(s.d)+2*s.P;
+    const list=STD==="SAE"?UNCLEN.map(x=>x*25.4):STDLEN;
+    Lstd=list.find(L=>L>=Lreq-0.01)||list[list.length-1];
+  }
+  out.Lreq=Lreq;out.L=Lstd;
+  return out;
+}
+
+/* ---------- geometry & drawings ---------- */
+const KHEX={3:2,4:2.8,5:3.5,6:4,8:5.3,10:6.4,12:7.5,14:8.8,16:10,20:12.5,22:14,24:15,27:17,30:18.7,36:22.5};
+const KEY={3:2.5,4:3,5:4,6:5,8:6,10:8,12:10,14:12,16:14,20:17,22:17,24:19,27:19,30:22,36:27};
+function WT(d){return d<=4?0.8:d<=8?1.6:d<=10?2:d<=14?2.5:d<=20?3:d<=30?4:5}
+function NUTM(d){return (STD==="DIN"?0.8:STD==="SAE"?0.875:0.87)*d}
+function threadLen(type,d,L){
+  if(type==="csk") return L;
+  let b=type==="soc"?2*d+12:(L<=125?2*d+6:L<=200?2*d+12:2*d+25);
+  return b>=L-2.5*(d/8+0.5)?L:b;
+}
+function geom(s,type,L){
+  const d=s.d,met=STD!=="SAE",g={d,P:s.P,d0:s.d0,type,L};
+  if(type==="hex"){g.k=met?KHEX[d]:0.64*d;g.hw=s.hex;}
+  if(type==="soc"){g.k=d;g.hw=s.soc;g.key=met?KEY[d]:+(0.62*d).toFixed(1);}
+  if(type==="csk"){g.k=0.62*d;g.hw=2*d;g.key=met?(KEY[d]||0.62*d)*(d>=6?0.8:1):+(0.5*d).toFixed(1);}
+  if(type==="fl"){g.k=0.95*d;g.hw=s.hex;g.dc=2.1*d;g.kf=0.2*d;}
+  g.s=s.hex;g.e=s.hex*1.1547;g.m=NUTM(d);g.wt=WT(d);g.wd=2*d+(d<10?0.5:0);
+  g.wtH=(type==="csk"||type==="fl")?0:g.wt;
+  g.b=threadLen(type,d,L);
+  return g;
+}
+const F=x=>(Math.round(x*10)/10).toString();
+function arrowHead(x,y,dir,cls,sz=6){ // dir: angle in deg (0=right)
+  const a=dir*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w=sz*0.45;
+  return `<polygon class="${cls}" points="${x},${y} ${x-sz*c-w*s},${y-sz*s+w*c} ${x-sz*c+w*s},${y-sz*s-w*c}"/>`;
+}
+function dimV(x,y1,y2,t,side){
+  const m=(y1+y2)/2,small=Math.abs(y2-y1)<16;
+  let o=`<line class="dl" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>`;
+  o+=small?arrowHead(x,y1,90,'dh',5)+arrowHead(x,y2,-90,'dh',5)+`<line class="dl" x1="${x}" y1="${y1-9}" x2="${x}" y2="${y1}"/><line class="dl" x1="${x}" y1="${y2}" x2="${x}" y2="${y2+9}"/>`
+         :arrowHead(x,y1,-90,'dh',5)+arrowHead(x,y2,90,'dh',5);
+  o+=`<text class="dt" x="${side==='l'?x-5:x+5}" y="${m+4}" text-anchor="${side==='l'?'end':'start'}" direction="ltr">${t}</text>`;
+  return o;
+}
+function dimH(y,x1,x2,t,up=true){
+  const m=(x1+x2)/2,small=Math.abs(x2-x1)<16;
+  let o=`<line class="dl" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/>`;
+  o+=small?arrowHead(x1,y,0,'dh',5)+arrowHead(x2,y,180,'dh',5)+`<line class="dl" x1="${x1-9}" y1="${y}" x2="${x2+9}" y2="${y}"/>`
+         :arrowHead(x1,y,180,'dh',5)+arrowHead(x2,y,0,'dh',5);
+  o+=`<text class="dt" x="${m}" y="${up?y-4:y+13}" text-anchor="middle" direction="ltr">${t}</text>`;
+  return o;
+}
+const ext=(x1,y1,x2,y2)=>`<line class="dl" style="stroke-width:.5" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+function force(x1,y1,x2,y2,t,tx,ty){
+  const a=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+  return `<line class="fa" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>${arrowHead(x2,y2,a,'fh',9)}<text class="ft" x="${tx}" y="${ty}" text-anchor="middle">${t}</text>`;
+}
+function threadLines(X,Y,x1,x2,yTop,yBot,P,sc,vertical){
+  // hatch on threaded part (vertical bolt: yTop..yBot along axis, x1..x2 across)
+  let o='',step=Math.max(P*sc,3.2);
+  for(let y=yTop;y<yBot-0.5;y+=step) o+=`<line class="thr" x1="${x1}" y1="${y}" x2="${x2}" y2="${Math.min(y+step*0.6,yBot)}"/>`;
+  return o;
+}
+
+function drawConn(conn,g,o){
+  const faces=(e,y1,y2)=>[-e/4,e/4].map(x=>`<line class="ink" style="stroke-width:.7" x1="${X(x)}" y1="${Y(y1)}" x2="${X(x)}" y2="${Y(y2)}"/>`).join('');
+  const mini=o.mini, t1=o.t1, t2=o.t2, Le=o.Le, e1=o.e1;
+  const {d,d0,k,wt,wd,m,P}=g, csk=g.type==="csk";
+  const Wf=e1+2.2*d0;
+  const yH=csk?0:-g.wtH;               // bearing face of head
+  const headTop=csk?0:yH-k;
+  const yE=(csk?0:yH)+g.L;              // bolt end
+  const yB=t1+(conn==="tapped"?0:t2);
+  const baseD=conn==="tapped"?Math.max(Le+3*P+0.6*d,1.6*d):0;
+  const bot=conn==="tapped"?t1+baseD:Math.max(yE,yB+wt+m)+ (conn==="tapped"?0:0);
+  const W=mini?96:430, ml=mini?6:78, mr=mini?6:96, mt=mini?6:70, mb=mini?6:40;
+  const spanY=bot-headTop, spanX=2*Wf;
+  const sc=Math.min((W-ml-mr)/spanX,(mini?60:420)/spanY);
+  const H=mini?72:spanY*sc+mt+mb;
+  const ox=ml+Wf*sc, oy=mt-headTop*sc+(mini?(60-spanY*sc)/2:0);
+  const X=x=>+(ox+x*sc).toFixed(1), Y=y=>+(oy+y*sc).toFixed(1);
+  const R=(x1,y1,x2,y2,c)=>`<rect class="${c}" x="${X(Math.min(x1,x2))}" y="${Y(Math.min(y1,y2))}" width="${+(Math.abs(x2-x1)*sc).toFixed(1)}" height="${+(Math.abs(y2-y1)*sc).toFixed(1)}"/>`;
+  const PG=(pts,c)=>`<polygon class="${c}" points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  let s='';
+  // plates
+  if(conn==="tapped"){
+    s+=R(-Wf,t1,Wf,t1+baseD,'pl3');
+    // tapped + drilled hole
+    const dd=d-1.08*P, dep=Le+2.5*P;
+    s+=PG([[-d/2,t1],[d/2,t1],[d/2,t1+Le],[dd/2,t1+Le],[dd/2,t1+dep],[0,t1+dep+dd*0.3],[-dd/2,t1+dep],[-dd/2,t1+Le],[-d/2,t1+Le]],'hole');
+    if(!mini) for(let y=t1;y<t1+Le-0.1;y+=Math.max(P,3/sc)){s+=`<line class="thr" x1="${X(-d/2)}" y1="${Y(y)}" x2="${X(-dd/2)}" y2="${Y(y+P/2)}"/><line class="thr" x1="${X(d/2)}" y1="${Y(y)}" x2="${X(dd/2)}" y2="${Y(y+P/2)}"/>`;}
+  }else{
+    s+=R(-e1,t1,Wf,yB,'pl2');
+    s+=R(-d0/2,t1,d0/2,yB,'hole');
+  }
+  s+=R(-Wf,0,e1,t1,'pl1');
+  if(csk){const c=(g.hw-d0)/2;s+=PG([[-g.hw/2,0],[g.hw/2,0],[d0/2,Math.min(c,t1)],[d0/2,t1],[-d0/2,t1],[-d0/2,Math.min(c,t1)]],'hole');}
+  else s+=R(-d0/2,0,d0/2,t1,'hole');
+  // bolt shank & thread
+  const yThr=yE-g.b;
+  s+=R(-d/2,csk?k:yH,d/2,yE-0.6*P,'bolt');
+  s+=PG([[-d/2,yE-0.6*P],[d/2,yE-0.6*P],[d/2-0.6*P,yE],[-d/2+0.6*P,yE]],'bolt');
+  if(!mini) s+=threadLines(X,Y,X(-d/2),X(d/2),Y(Math.max(yThr,csk?k:yH)),Y(yE),P,sc);
+  // head
+  if(g.type==="hex"){const E=g.e;s+=PG([[-E/2,yH-k*0.8],[-E/2+k*0.2,yH-k],[E/2-k*0.2,yH-k],[E/2,yH-k*0.8],[E/2,yH],[-E/2,yH]],'bolt');s+=faces(E,yH-k*0.97,yH);}
+  if(g.type==="soc"){const r=0.08*d;s+=PG([[-g.hw/2,yH],[-g.hw/2,yH-k+r],[-g.hw/2+r,yH-k],[g.hw/2-r,yH-k],[g.hw/2,yH-k+r],[g.hw/2,yH]],'bolt');if(!mini)s+=`<rect x="${X(-g.key/2)}" y="${Y(yH-k)}" width="${g.key*sc}" height="${k*0.55*sc}" class="ink" style="stroke-dasharray:3 2"/>`;}
+  if(g.type==="fl"){const E=g.e;s+=PG([[-g.dc/2,yH],[-g.dc/2,yH-g.kf*0.5],[-E/2,yH-g.kf*1.6],[E/2,yH-g.kf*1.6],[g.dc/2,yH-g.kf*0.5],[g.dc/2,yH]],'bolt');s+=PG([[-E/2,yH-g.kf*1.6],[-E/2,yH-k*0.85],[-E/2+k*0.15,yH-k],[E/2-k*0.15,yH-k],[E/2,yH-k*0.85],[E/2,yH-g.kf*1.6]],'bolt');s+=faces(E,yH-k*0.97,yH-g.kf*1.6);}
+  if(csk){s+=PG([[-g.hw/2,0],[g.hw/2,0],[d/2,k],[-d/2,k]],'bolt');}
+  if(g.wtH) s+=R(-wd/2,-wt,wd/2,0,'wsh');
+  // nut
+  if(conn!=="tapped"){
+    s+=R(-wd/2,yB,wd/2,yB+wt,'wsh');
+    const E=g.e;s+=PG([[-E/2,yB+wt],[E/2,yB+wt],[E/2,yB+wt+m*0.8],[E/2-m*0.2,yB+wt+m],[-E/2+m*0.2,yB+wt+m],[-E/2,yB+wt+m*0.8]],'nut');if(!mini)s+=faces(E,yB+wt,yB+wt+m*0.97);
+    // redraw bolt through nut region
+    const yn1=yB+wt, yn2=Math.min(yB+wt+m,yE-0.6*P);
+    if(!mini){s+=`<line class="thr" x1="${X(-d/2)}" y1="${Y(yn1)}" x2="${X(-d/2)}" y2="${Y(yn2)}"/><line class="thr" x1="${X(d/2)}" y1="${Y(yn1)}" x2="${X(d/2)}" y2="${Y(yn2)}"/>`;}
+  }
+  // centre line
+  s+=`<line class="cl" x1="${X(0)}" y1="${Y(headTop)-(mini?3:14)}" x2="${X(0)}" y2="${Y(Math.max(yE,bot))+(mini?3:8)}"/>`;
+  if(mini){
+    if(conn==="slip") s+=`<text x="${X(Wf*0.62)}" y="${Y(t1)+4}" style="font-size:11px;font-weight:700;fill:var(--bad)">μ</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="mini">${s}</svg>`;
+  }
+  // ---- dimensions ----
+  const xr1=X(Wf)+16, xr2=X(Wf)+52, xl=X(-Wf)-18;
+  // t (top plate)
+  s+=ext(X(e1),Y(0),xr1+4,Y(0))+ext(X(e1),Y(t1),xr1+4,Y(t1));
+  s+=dimV(xr1,Y(0),Y(t1),`t=${F(t1)}`,'r').replace(`x="${xr1+5}"`,`x="${xr1+5}"`);
+  // L
+  const yL1=csk?0:yH;
+  s+=ext(X(g.hw/2),Y(yL1),xr2+4,Y(yL1))+ext(X(d/2),Y(yE),xr2+4,Y(yE));
+  s+=dimV(xr2,Y(yL1),Y(yE),`L=${F(g.L)}`,'r');
+  if(conn==="tapped"){
+    s+=ext(X(-d/2),Y(t1+Le),xl-4,Y(t1+Le))+ext(X(-Wf),Y(t1),xl-4,Y(t1));
+    s+=dimV(xl,Y(t1),Y(t1+Le),`Le=${F(Le)}`,'l');
+  }else{
+    s+=ext(X(-e1),Y(yB),xl-4,Y(yB))+ext(X(-Wf),Y(0),xl-4,Y(0));
+    s+=dimV(xl,Y(0),Y(yB),`Σt=${F(t1+t2)}`,'l');
+  }
+  // e1
+  const ye=Y(headTop)-40;
+  s+=ext(X(e1),Y(0),X(e1),ye-4);
+  s+=dimH(ye,X(0),X(e1),`e1=${F(e1)}`);
+  // d0 leader
+  const lx=X(-d0/2), ly=Y(t1*0.5);
+  s+=`<line class="dl" x1="${lx}" y1="${ly}" x2="${X(-Wf*0.3)}" y2="${Y(headTop)-14}"/><text class="dt" x="${X(-Wf*0.3)}" y="${Y(headTop)-18}" text-anchor="middle" direction="ltr">Ø d0=${F(d0)}</text>`;
+  // labels
+  s+=`<text class="ld" x="${X(-Wf*0.62)}" y="${Y(t1/2)+4}" text-anchor="middle">פח 1</text>`;
+  if(conn==="tapped") s+=`<text class="ld" x="${X(Wf*0.6)}" y="${Y(t1+baseD*0.6)+4}" text-anchor="middle">חלק מוברג</text>`;
+  else s+=`<text class="ld" x="${X(Wf*0.62)}" y="${Y(t1+t2/2)+4}" text-anchor="middle">פח 2</text>`;
+  if(conn!=="tapped"){
+    const yn=Y(yB+wt+m/2);
+    s+=`<line class="ink" style="stroke-width:.6" x1="${X(-g.s/2)}" y1="${yn}" x2="${X(-g.s/2)-30}" y2="${yn+18}"/><text class="ld" x="${X(-g.s/2)-32}" y="${yn+28}" text-anchor="start">אום ${NUT[STD]}</text>`;
+  }
+  // forces
+  s+=force(X(g.hw/2)+10,Y(headTop)+2,X(g.hw/2)+10,Y(headTop)-22,'Ft',X(g.hw/2)+22,Y(headTop)-12);
+  s+=force(X(-Wf*0.62),Y(0)-6,X(-Wf*0.62)-38,Y(0)-6,'Fv',X(-Wf*0.62)-19,Y(0)-11);
+  if(conn!=="tapped"){
+    const xa=X(Math.max(g.s/2+d*0.6,Wf*0.35));
+    s+=force(xa,Y(yB)+8,xa+38,Y(yB)+8,'Fv',xa+19,Y(yB)+22);
+  }
+  if(conn==="slip") s+=`<text class="ft" x="${X(Wf*0.93)}" y="${Y(t1)-3}" text-anchor="middle">μ</text>`;
+  return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="חתך החיבור">${s}</svg>`;
+}
+
+function drawBolt(g,name){
+  const {d,k,P,L}=g, csk=g.type==="csk";
+  const shankStart=csk?0:k;                       // L measured from here
+  const comp=L>8*d;                                // compress long bolts
+  const Ld=comp?8*d:L, f=Ld/L;
+  const full=g.b>=L;
+  const bD=full?Ld-(csk?k:0):Math.min(g.b*(comp?Math.min(1,(Ld*0.45)/g.b):1),Ld);
+  const headR=(g.type==="fl"?g.dc:g.type==="hex"?g.e:g.hw)/2;
+  const gap=1.2*d+6;
+  const spanX=2*headR+gap+shankStart+Ld, W=430, ml=56, mr=56;
+  const sc=Math.min((W-ml-mr)/spanX, 150/(2*headR));
+  const H=2*headR*sc+112;
+  const cy=H/2-2, xv=ml+headR*sc;                      // end view centre
+  const x0=xv+(headR+gap)*sc;                          // head top (side view)
+  const X=x=>+(x0+x*sc).toFixed(1), Yv=y=>+(cy+y*sc).toFixed(1);
+  const PG=(pts,c)=>`<polygon class="${c}" points="${pts.map(p=>X(p[0])+','+Yv(p[1])).join(' ')}"/>`;
+  let s='';
+  const xs=shankStart, xe=shankStart+Ld, xt=xe-bD;
+  // side view
+  if(g.type==="hex"||g.type==="fl"){
+    const hh=g.type==="hex"?g.e/2:g.e/2;
+    s+=PG([[0,-hh+k*0.15],[k*0.15,-hh],[k,-hh],[k,hh],[k*0.15,hh],[0,hh-k*0.15]],'bolt');
+    s+=`<line class="ink" style="stroke-width:.7" x1="${X(0.1*k)}" y1="${Yv(-g.s/2)}" x2="${X(k)}" y2="${Yv(-g.s/2)}"/><line class="ink" style="stroke-width:.7" x1="${X(0.1*k)}" y1="${Yv(g.s/2)}" x2="${X(k)}" y2="${Yv(g.s/2)}"/>`;
+    if(g.type==="fl") s+=PG([[k-g.kf,-g.dc/2],[k,-g.dc/2],[k,g.dc/2],[k-g.kf,g.dc/2]],'bolt');
+  }
+  if(g.type==="soc"){s+=PG([[0,-g.hw/2+0.08*d],[0.08*d,-g.hw/2],[k,-g.hw/2],[k,g.hw/2],[0.08*d,g.hw/2],[0,g.hw/2-0.08*d]],'bolt');
+    s+=`<rect class="ink" style="stroke-dasharray:3 2" x="${X(0)}" y="${Yv(-g.key/2)}" width="${0.55*k*sc}" height="${g.key*sc}"/>`;}
+  if(csk) s+=PG([[0,-g.hw/2],[0.08*d,-g.hw/2],[k,-d/2],[k,d/2],[0.08*d,g.hw/2],[0,g.hw/2]],'bolt');
+  // shank
+  s+=PG([[csk?k:xs,-d/2],[xe-0.6*P,-d/2],[xe,-d/2+0.6*P],[xe,d/2-0.6*P],[xe-0.6*P,d/2],[csk?k:xs,d/2]],'bolt');
+  const xt0=Math.max(xt,csk?k:xs);
+  s+=`<line class="ink" style="stroke-width:.8" x1="${X(xt0)}" y1="${Yv(-d/2)}" x2="${X(xt0)}" y2="${Yv(d/2)}"/>`;
+  const dm=d-1.227*P;
+  s+=`<line class="thr" style="stroke-dasharray:4 2" x1="${X(xt0)}" y1="${Yv(-dm/2)}" x2="${X(xe)}" y2="${Yv(-dm/2)}"/><line class="thr" style="stroke-dasharray:4 2" x1="${X(xt0)}" y1="${Yv(dm/2)}" x2="${X(xe)}" y2="${Yv(dm/2)}"/>`;
+  const step=Math.max(P*sc,3.5);
+  for(let x=X(xt0)+1;x<X(xe)-2;x+=step) s+=`<line class="thr" x1="${x}" y1="${Yv(-d/2)}" x2="${x+step*0.5}" y2="${Yv(-dm/2)}"/><line class="thr" x1="${x}" y1="${Yv(d/2)}" x2="${x+step*0.5}" y2="${Yv(dm/2)}"/>`;
+  if(comp){const xb=full?X(((csk?k:xs)+xe)/2):X(((csk?k:xs)+xt0)/2);s+=`<path class="ink" style="stroke-width:1.4;stroke:var(--card)" d="M${xb-3},${Yv(-d/2)-3} L${xb+3},${Yv(d/2)+3}"/><path class="ink" d="M${xb-6},${Yv(-d/2)-3} L${xb},${Yv(d/2)+3} M${xb},${Yv(-d/2)-3} L${xb+6},${Yv(d/2)+3}"/>`;}
+  s+=`<line class="cl" x1="${X(-0.15*d)}" y1="${cy}" x2="${X(xe)+8}" y2="${cy}"/>`;
+  // end view
+  const Xv=x=>+(xv+x*sc).toFixed(1);
+  if(g.type==="hex"||g.type==="fl"){
+    if(g.type==="fl") s+=`<circle class="bolt" cx="${xv}" cy="${cy}" r="${g.dc/2*sc}"/>`;
+    const pts=[0,60,120,180,240,300].map(a=>[Xv(g.e/2*Math.cos(a*Math.PI/180)),+(cy+g.e/2*Math.sin(a*Math.PI/180)*sc).toFixed(1)]);
+    s+=`<polygon class="bolt" points="${pts.map(p=>p.join(',')).join(' ')}"/><circle class="ink" style="stroke-width:.6" cx="${xv}" cy="${cy}" r="${g.s/2*0.92*sc}"/>`;
+  }else{
+    s+=`<circle class="bolt" cx="${xv}" cy="${cy}" r="${g.hw/2*sc}"/>`;
+    const r=g.key/2/0.866;
+    const pts=[0,60,120,180,240,300].map(a=>[Xv(r*Math.cos(a*Math.PI/180)),+(cy+r*Math.sin(a*Math.PI/180)*sc).toFixed(1)]);
+    s+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" style="fill:var(--card);stroke:var(--ink);stroke-width:1"/>`;
+  }
+  s+=`<line class="cl" x1="${xv-headR*sc-6}" y1="${cy}" x2="${xv+headR*sc+6}" y2="${cy}"/><line class="cl" x1="${xv}" y1="${cy-headR*sc-6}" x2="${xv}" y2="${cy+headR*sc+6}"/>`;
+  // dims – side view
+  const top=cy-headR*sc, botm=cy+headR*sc;
+  const yL=top-30, yb=Math.min(Yv(-d/2)-14,top-8);
+  const xL1=X(csk?0:xs);
+  s+=ext(xL1,Yv(csk?-g.hw/2:-d/2)-2,xL1,yL-4)+ext(X(xe),Yv(-d/2),X(xe),yL-4);
+  s+=dimH(yL,xL1,X(xe),`L=${F(L)}${comp?' (מקוצר בשרטוט)':''}`);
+  if(!full&&xt0>(csk?k:xs)+0.5){s+=ext(X(xt0),Yv(-d/2),X(xt0),yb-4);s+=dimH(yb,X(xt0),X(xe),`b≈${F(g.b)}`);}
+  else s+=`<text class="dt" x="${X((xs+xe)/2)}" y="${yb-4}" text-anchor="middle">הברגה מלאה</text>`;
+  s+=ext(X(0),botm-4,X(0),botm+16)+ext(X(k),Yv(csk?d/2:headR)-2,X(k),botm+16);
+  s+=dimH(botm+12,X(0),X(k),`k≈${F(k)}`,false);
+  const xd=X(xe)+16;
+  s+=ext(X(xe),Yv(-d/2),xd+4,Yv(-d/2))+ext(X(xe),Yv(d/2),xd+4,Yv(d/2));
+  s+=dimV(xd,Yv(-d/2),Yv(d/2),`d=${F(d)}`,'r');
+  // pitch leader
+  const xp=X(xt0+(xe-xt0)*0.55);
+  s+=`<line class="dl" x1="${xp}" y1="${Yv(d/2)}" x2="${xp+14}" y2="${botm+16}"/><text class="dt" x="${xp+16}" y="${botm+28}" direction="ltr">P=${+P.toFixed(3)}</text>`;
+  // dims – end view
+  if(g.type==="hex"||g.type==="fl"){
+    const xsd=xv-headR*sc-12;
+    s+=ext(xv,cy-g.s/2*sc,xsd-4,cy-g.s/2*sc)+ext(xv,cy+g.s/2*sc,xsd-4,cy+g.s/2*sc);
+    s+=dimV(xsd,cy-g.s/2*sc,cy+g.s/2*sc,`s=${F(g.s)}`,'l');
+    s+=dimH(botm+12,Xv(-g.e/2),Xv(g.e/2),`e≈${F(g.e)}`,false);
+    if(g.type==="fl") s+=`<text class="dt" x="${xv}" y="${top-8}" text-anchor="middle" direction="ltr">Øc≈${F(g.dc)}</text>`;
+  }else{
+    s+=dimH(botm+12,Xv(-g.hw/2),Xv(g.hw/2),`dk≈${F(g.hw)}`,false);
+    s+=`<text class="dt" x="${xv}" y="${top-8}" text-anchor="middle" direction="ltr">${STD==="SAE"?'key':'מפתח אלן'} ≈${F(g.key)}</text>`;
+  }
+  s+=`<text class="ld" x="${xv}" y="${H-17}" text-anchor="middle">מבט מהראש</text><text class="ld" style="direction:ltr;font-weight:500" x="${W/2}" y="${H-2}" text-anchor="middle">${name}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="שרטוט הבורג">${s}</svg>`;
+}
+function boltIcon(type){
+  const g=geom(sizes("ISO")[5],type,32), d=10, k=g.k, P=1.5;
+  const W=120,H=60,sc=1.75, cy=30, xv=20, x0=46;
+  const X=x=>+(x0+x*sc).toFixed(1), Yv=y=>+(cy+y*sc).toFixed(1);
+  const PG=(p,c)=>`<polygon class="${c}" points="${p.map(q=>X(q[0])+','+Yv(q[1])).join(' ')}"/>`;
+  const csk=type==="csk", xs=csk?k:k, xe=(csk?0:k)+32, xt=xe-Math.min(g.b,32-(csk?k:0));
+  let s='';
+  if(type==="hex"||type==="fl"){s+=PG([[0,-g.e/2+1.2],[1.2,-g.e/2],[k,-g.e/2],[k,g.e/2],[1.2,g.e/2],[0,g.e/2-1.2]],'bolt');
+    if(type==="fl")s+=PG([[k-g.kf,-g.dc/2],[k,-g.dc/2],[k,g.dc/2],[k-g.kf,g.dc/2]],'bolt');}
+  if(type==="soc")s+=PG([[0,-g.hw/2+.8],[.8,-g.hw/2],[k,-g.hw/2],[k,g.hw/2],[.8,g.hw/2],[0,g.hw/2-.8]],'bolt');
+  if(csk)s+=PG([[0,-g.hw/2],[0,g.hw/2],[k,d/2],[k,-d/2]],'bolt');
+  s+=PG([[xs,-d/2],[xe-1,-d/2],[xe,-d/2+1],[xe,d/2-1],[xe-1,d/2],[xs,d/2]],'bolt');
+  for(let x=X(xt)+1;x<X(xe)-2;x+=3.2)s+=`<line class="thr" x1="${x}" y1="${Yv(-d/2)}" x2="${x+1.6}" y2="${Yv(-d/2+1.3)}"/><line class="thr" x1="${x}" y1="${Yv(d/2)}" x2="${x+1.6}" y2="${Yv(d/2-1.3)}"/>`;
+  const Xv=x=>+(xv+x*sc).toFixed(1), hex=(r)=>[0,60,120,180,240,300].map(a=>Xv(r*Math.cos(a*Math.PI/180))+','+(cy+r*Math.sin(a*Math.PI/180)*sc).toFixed(1)).join(' ');
+  if(type==="hex")s+=`<polygon class="bolt" points="${hex(g.e/2)}"/>`;
+  else if(type==="fl")s+=`<circle class="bolt" cx="${xv}" cy="${cy}" r="${g.dc/2*sc*0.9}"/><polygon class="bolt" points="${hex(g.e/2*0.9)}"/>`;
+  else s+=`<circle class="bolt" cx="${xv}" cy="${cy}" r="${g.hw/2*sc*(csk?0.85:1)}"/><polygon style="fill:var(--card);stroke:var(--ink);stroke-width:.8" points="${hex(g.key/2/0.866)}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="ticon">${s}</svg>`;
+}
+function renderTypeCards(){
+  const cur=$('type').value;
+  $('tgrid').innerHTML=Object.entries(TYPES).map(([k,v])=>`<div class="tcard${k===cur?' on':''}" data-v="${k}">${boltIcon(k)}<b>${v.he.replace(/ \(.*\)/,'')}</b><span class="mono">${v[STD]}</span></div>`).join('');
+  document.querySelectorAll('.tcard').forEach(c=>c.onclick=()=>{$('type').value=c.dataset.v;renderTypeCards();calc();});
+}
+function drawMinis(type){
+  const s=sizes(STD==="SAE"?"ISO":STD)[5], g=geom(s,type||"hex",45); // M10 generic
+  ["through","slip"].forEach(c=>$('mini-'+c).outerHTML=drawConn(c,{...g,L:40},{mini:true,t1:10,t2:10,e1:22}).replace('class="mini"',`class="mini" id="mini-${c}"`));
+  $('mini-tapped').outerHTML=drawConn("tapped",{...g,L:28},{mini:true,t1:10,t2:0,Le:15,e1:22}).replace('class="mini"','class="mini" id="mini-tapped"');
+}
+
+function color(u){return u<=0.8?'var(--ok)':u<=1?'var(--warn)':'var(--bad)'}
+function calc(){
+  const I={type:$('type').value,G:(STD==="SAE"?GR_S:GR_M)[$('grade').value],grade:$('grade').value,conn:$('conn').value,
+    M:MAT[$('mat').value],tmin:+$('tmin').value||0,grip:+$('grip').value||0,le:+$('le').value||0,e1:+$('e1').value||0,
+    m:+$('m').value,mu:+$('mu').value,thr:$('thr').checked,ft:+$('ft').value||0,fv:+$('fv').value||0,
+    n:Math.max(1,+$('n').value||1),gf:+$('gf').value||1,K:+$('k').value};
+  if(I.conn==="tapped") I.grip=I.tmin;
+  $('gripBox').classList.toggle('hide',I.conn==="tapped");
+  $('tminLbl').textContent=I.conn==="tapped"?'עובי הפח המהודק t [מ״מ]':'עובי הפח הדק t [מ״מ]';
+  $('leBox').classList.toggle('hide',I.conn!=="tapped");
+  drawMinis(I.type);
+  $('muBox').classList.toggle('hide',I.conn!=="slip");
+  $('grade').nextElementSibling.textContent=`fub = ${I.G[0]} MPa · fyb = ${I.G[1]} MPa`;
+  const S=sizes(STD);
+  const R=S.map(s=>inRange(I.type,s)?evalSize(s,I):null);
+  let pick=$('size').value==="auto"?R.findIndex(r=>r&&r.ok):+$('size').value;
+  const auto=$('size').value==="auto";
+  let none=false;
+  if(pick<0){none=true;pick=R.map((r,i)=>r?i:-1).filter(i=>i>=0).pop();}
+  const r=R[pick];
+  if(!r){$('res').innerHTML='<h2>תוצאה</h2>הסוג שנבחר אינו קיים בקטרים אלה.';return;}
+  const T=TYPES[I.type];
+  const Ltxt=STD==="SAE"?`${(r.L/25.4).toFixed(r.L/25.4%1?2:0)}″ (${f0(r.L)} mm)`:`${r.L} מ״מ`;
+  const st=none?'<span class="badge b-bad">אף קוטר אינו עומד בעומס – הגדל מספר ברגים / דרגה / עובי</span>':
+     r.ok?`<span class="badge b-ok">✓ עומד – ניצול ${f0(r.u*100)}%</span>`:`<span class="badge b-bad">✗ לא עומד – ניצול ${f0(r.u*100)}%</span>`;
+  const desig=STD==="SAE"?`${r.s.n} × ${Ltxt}`:`${r.s.n} × ${r.L}`;
+  const G=geom(r.s,I.type,r.L);
+  let stdName=T[STD];
+  if(I.type==="hex"&&STD!=="SAE") stdName=G.b>=r.L?(STD==="ISO"?"ISO 4017":"DIN 933"):(STD==="ISO"?"ISO 4014":"DIN 931");
+  const t2=I.conn==="tapped"?0:(I.grip-I.tmin>0?I.grip-I.tmin:I.tmin);
+  const e1d=I.e1>0?I.e1:2*r.s.d0;
+  $('drawConn').innerHTML=drawConn(I.conn,G,{t1:I.tmin,t2,Le:I.le,e1:e1d});
+  $('drawBolt').innerHTML=drawBolt(G,`${stdName} – ${desig} – ${I.grade.split(' ')[0]}`);
+  T._full=`${stdName} – ${desig} – ${I.grade.split(' ')[0]}`;
+  $('res').innerHTML=`<h2>${auto&&!none?'הבורג המומלץ':'הבורג הנבדק'}</h2>
+   <div class="result"><div class="big mono">${desig}</div><div>${st}</div></div>
+   <div style="margin-top:6px">${T.he} · דרגה <b>${I.grade}</b> · ${I.n} ברגים</div>
+   <div style="margin-top:4px;font-size:13px;color:var(--mute)">סימון להזמנה: <span class="mono" style="color:var(--ink)">${T._full}</span></div>
+   <div class="spec">
+     <div><b>קוטר / פסיעה</b><span class="mono">d=${f1(r.s.d)} · P=${+r.s.P.toFixed(3)}</span></div>
+     <div><b>שטח מאמץ As</b><span class="mono">${f1(r.s.As)} mm²</span></div>
+     <div><b>קדח מעבר d0</b><span class="mono">${f1(r.s.d0)} mm</span></div>
+     <div><b>אורך נדרש / סטנדרטי</b><span class="mono">${f1(r.Lreq)} → ${f0(r.L)} mm</span></div>
+     <div><b>כוח הידוק מראש</b><span class="mono">${f1(r.F0/1000)} kN</span></div>
+     <div><b>מומנט הידוק</b><span class="mono">${f0(r.T)} N·m</span>${STD==="SAE"?` <span class="mono">(${f0(r.T*0.7376)} lbf·ft)</span>`:''}</div>
+     <div><b>עומק הברגה מומלץ</b><span class="mono">${f1(r.LeRec)} mm</span></div>
+     <div><b>${I.conn==="tapped"?'דסקית':'אום + דסקית'}</b><span class="mono">${I.conn==="tapped"?'':NUT[STD]+' + '}${WASH[STD]}</span></div>
+     <div><b>עומס תכנוני לבורג</b><span class="mono">Ft=${f1(r.FtEd/1000)} · Fv=${f1(r.FvEd/1000)} kN</span></div>
+   </div>`;
+  $('checks').innerHTML=r.checks.map(c=>`<div class="chk-item"><div class="t">${c.name}</div><div class="pct" style="color:${color(c.u)}">${f0(c.u*100)}%</div>
+    <div class="bar"><i style="width:${Math.min(c.u*100,100)}%;background:${color(c.u)}"></i></div>
+    <div class="f">${c.Ed!==undefined?`<span class="mono">${f1(c.Ed/1000)} kN ≤ ${f1(c.Rd/1000)} kN</span> · `:''}<span class="mono">${c.form}</span></div></div>`).join('');
+  $('warns').innerHTML=r.warn.map(w=>`<div>⚠ ${w}</div>`).join('');
+  const keys=[['ft','מתיחה'],['fv','גזירה'],['fb','לחיצה/קריעה'],['bp','חדירה'],['st','שליפה'],['slip','החלקה'],['cb','שילוב']]
+    .filter(([k])=>r.checks.some(c=>c.key===k));
+  $('tbl').innerHTML=`<tr><th>קוטר</th>${keys.map(k=>`<th>${k[1]}</th>`).join('')}<th>מומנט N·m</th><th></th></tr>`+
+    R.map((x,i)=>{if(!x)return `<tr class="na"><td class="mono">${S[i].n}</td><td colspan="${keys.length+2}">לא מיוצר בסוג זה</td></tr>`;
+      return `<tr class="${i===pick?'sel':''}"><td class="mono">${x.s.n}</td>${keys.map(([k])=>{const c=x.checks.find(c=>c.key===k);return `<td style="color:${color(c.u)}">${f0(c.u*100)}%</td>`}).join('')}
+      <td>${f0(x.T)}</td><td>${x.ok?'✓':'✗'}</td></tr>`}).join('');
+}
+window.READY=true;renderTypeCards();
+calc();
+</script>
+</body>
+</html>

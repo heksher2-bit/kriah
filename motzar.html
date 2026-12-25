@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>מצא מוצר דומה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Rubik:wght@500;600&display=swap">
+<style>
+:root {
+  /* Layout: a narrow rail on the start side holds the two inputs (folder, query image);
+     the wide column shows a 2x2 grid of matches. On phones everything stacks. */
+  --bg: #eef2f3;
+  --surface: #ffffff;
+  --surface-2: #f5f8f9;
+  --ink: #12202a;
+  --muted: #566874;
+  --line: #d6dfe3;
+  --accent: #0b6e6a;
+  --accent-ink: #ffffff;
+  --accent-soft: #d8eeec;
+  --tile: #ffffff;
+  --warn: #7a4e00;
+  --warn-bg: #fbefd2;
+  --err: #b3261e;
+  --font-display: 'Rubik', 'Heebo', system-ui, 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Heebo', system-ui, 'Segoe UI', Arial, sans-serif;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1519; --surface: #151f25; --surface-2: #1b272e; --ink: #e7eff2; --muted: #94a7b1;
+    --line: #283943; --accent: #52c7bf; --accent-ink: #04201e; --accent-soft: #143231;
+    --warn: #f0c46a; --warn-bg: #33290f; --err: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1519; --surface: #151f25; --surface-2: #1b272e; --ink: #e7eff2; --muted: #94a7b1;
+  --line: #283943; --accent: #52c7bf; --accent-ink: #04201e; --accent-soft: #143231;
+  --warn: #f0c46a; --warn-bg: #33290f; --err: #ff8a80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 1080px; margin: 0 auto; }
+h1, h2 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4.2vw, 34px); letter-spacing: -0.01em; line-height: 1.2; margin-bottom: 8px; }
+.lead { color: var(--muted); max-width: 64ch; margin: 0 0 24px; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.rail { display: grid; gap: 16px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
+
+.step-h { display: flex; align-items: center; gap: 10px; font-size: 16px; margin-bottom: 12px; }
+.num { width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center; font-size: 13px; font-family: var(--font-body); font-weight: 600; flex: none; }
+
+.drop { border: 1.5px dashed var(--line); border-radius: 8px; background: var(--surface-2); padding: 16px 12px;
+  text-align: center; display: grid; gap: 8px; justify-items: center; transition: border-color .15s, background .15s; }
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.hint { margin: 0; color: var(--muted); font-size: 13px; }
+.btn { font: 500 14px var(--font-body); padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer; transition: background .15s, border-color .15s; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.linkbtn { font: 400 13px var(--font-body); background: none; border: 0; padding: 2px 4px; color: var(--accent);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+:is(.btn, .linkbtn, .toggle input, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.status { margin: 12px 0 0; font-size: 14px; min-height: 1.5em; }
+.status.warn { color: var(--warn); }
+.issues { margin: 8px 0 0; padding: 8px 10px 8px 10px; list-style: none; border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-size: 13px; display: grid; gap: 4px; }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+.progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.thumbs .t { width: 44px; height: 44px; background: var(--tile); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.thumbs img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.thumbs .more { align-self: center; font-size: 13px; color: var(--muted); padding-inline: 4px; }
+.note { margin: 12px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-size: 13px; }
+
+.qtile { aspect-ratio: 4 / 3; max-width: 100%; background: var(--tile); border: 1px solid var(--line); border-radius: 8px;
+  display: grid; place-items: center; overflow: hidden; position: relative; transition: border-color .15s; }
+.qtile.over { border-color: var(--accent); }
+.qtile img { max-width: 100%; max-height: 100%; display: block; }
+.qempty { color: #5b6b76; text-align: center; font-size: 13px; padding: 12px; display: grid; gap: 6px; justify-items: center; }
+.qrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.xdrop { display: grid; gap: 6px; justify-items: start; margin-top: 12px; padding: 10px 12px; border: 1.5px dashed var(--line); border-radius: 8px; background: var(--surface-2); font-size: 13px; color: var(--muted); cursor: text; outline: none; }
+.xdrop strong { color: var(--ink); font-weight: 600; }
+.xdrop:focus, .xdrop.over { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.xdrop:focus::after { content: 'מוכן להדבקה: לחצו Ctrl+V'; color: var(--accent); font-weight: 600; }
+.xdrop.off { opacity: .55; }
+.qextras { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.qx { position: relative; width: 64px; height: 64px; border: 1px solid var(--line); border-radius: 8px; background: var(--tile); overflow: hidden; }
+.qx img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.qx button { position: absolute; top: 2px; inset-inline-end: 2px; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 13px; line-height: 20px; cursor: pointer; }
+.qname { font-size: 13px; color: var(--muted); direction: ltr; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 120px; text-align: left; }
+.msg { margin: 8px 0 0; color: var(--err); font-size: 13px; min-height: 0; }
+
+.results-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.results-head h2 { font-size: 19px; }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.toggle input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 480px) { .grid { gap: 10px; } }
+.card { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface-2); min-width: 0; }
+.tile { position: relative; aspect-ratio: 1 / 1; max-width: 100%; background: var(--tile); }
+.tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.rank { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; background: rgba(18, 32, 42, .78); color: #fff;
+  font: 500 12px var(--font-body); padding: 3px 9px; border-radius: 999px; }
+.rank.first { background: var(--accent); color: var(--accent-ink); }
+.kind { position: absolute; inset-block-end: 8px; inset-inline-start: 8px; background: rgba(18, 32, 42, .78); color: #fff;
+  font: 500 11px var(--font-body); padding: 2px 8px; border-radius: 999px; }
+.meta { padding: 10px 12px 12px; display: grid; gap: 6px; }
+.pct { display: flex; align-items: baseline; gap: 6px; }
+.pct strong { font: 600 22px var(--font-display); font-variant-numeric: tabular-nums; }
+.pct span { color: var(--muted); font-size: 12px; }
+.bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.name { font-size: 12px; color: var(--muted); direction: ltr; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.types { display: grid; gap: 8px; margin: 0 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); }
+.types .th, .types .tg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.types .th { justify-content: space-between; }
+.types .gl { font-size: 12px; color: var(--muted); min-width: 120px; }
+.types label.zero { opacity: .55; }
+.types .tl { font-size: 13px; color: var(--muted); }
+.types label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; cursor: pointer; background: var(--surface); user-select: none; }
+.types label:has(input:checked) { background: var(--surface-2); border-color: var(--ink); }
+.types input { margin: 0; accent-color: var(--ink); }
+.types small { color: var(--muted); font-size: 12px; }
+.empty { border: 1.5px dashed var(--line); border-radius: var(--r); padding: 56px 16px; text-align: center; color: var(--muted); background: var(--surface-2); }
+
+.how { margin-top: 20px; max-width: 70ch; color: var(--muted); font-size: 14px; }
+.how summary { cursor: pointer; color: var(--ink); font-weight: 500; width: fit-content; }
+.how p { margin: 8px 0 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.sizebox{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:4px 0 12px}
+.sizebox .sz{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+.sizebox input[type=text]{width:150px}.sizebox input[type=number]{width:78px}
+.sizebox input{padding:5px 8px;border:1px solid var(--line,#cfd4dc);border-radius:8px;background:transparent;color:inherit;font:inherit}
+.dimline,.alsoin{font-size:12px;opacity:.8;margin-top:3px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 2px}
+.brk{display:flex;height:9px;border-radius:5px;overflow:hidden;background:rgba(128,128,128,.18);margin-top:6px}
+.brk i{display:block;height:100%}
+.brkLeg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;opacity:.85;margin-top:4px}
+.brkLeg span{display:inline-flex;align-items:center;gap:4px}
+.brkLeg b{display:inline-block;width:8px;height:8px;border-radius:2px}
+.c-cs{background:#d6455d}.c-ss{background:#1f9d8a}.c-es{background:#e08a1e}.c-gs{background:#3b82c4}.c-as{background:#7a5cd6}.c-fl{background:#8a9199}
+</style>
+
+</head><body>
+<div class="app" dir="rtl" lang="he">
+  <header>
+    <h1>מצא מוצר דומה</h1>
+    <p class="lead">בחרו תיקייה של תמונות מוצרים, קבצי PDF או קבצי CAD כמו SolidWorks, Solid Edge, STEP, STL ו-DXF, העלו תמונה או קובץ לחיפוש וקבלו את ארבע ההתאמות הקרובות לה ביותר. כל העיבוד מתבצע בדפדפן שלכם, והקבצים לא נשלחים לשום מקום.</p>
+  </header>
+
+  <div class="layout">
+    <div class="rail">
+      <section class="panel" aria-labelledby="h-folder">
+        <h2 class="step-h" id="h-folder"><span class="num">1</span>תיקיית המוצרים</h2>
+        <div class="drop" id="folderDrop">
+          <button class="btn primary" id="folderBtn" type="button">בחירת תיקייה</button>
+          <p class="hint">או גררו תיקייה לכאן</p>
+          <button class="linkbtn" id="filesBtn" type="button">בחירת קבצים בודדים</button>
+        </div>
+        <p class="status" id="libStatus" aria-live="polite"></p>
+        <ul class="issues" id="libIssues" hidden></ul>
+        <div class="progress" id="libProgress" hidden><i id="libBar"></i></div>
+        <div class="thumbs" id="libThumbs"></div>
+        <p class="note"><button class="linkbtn" id="clearCache" type="button">ניקוי זיכרון מטמון</button> <span id="cacheMsg" aria-live="polite"></span></p>
+        <p class="note" id="demoNote" hidden>זו ספריית דוגמה של 24 מוצרים שנוצרו בדפדפן. בחרו תיקייה משלכם כדי לחפש בה.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-query">
+        <h2 class="step-h" id="h-query"><span class="num">2</span>קובץ חיפוש</h2>
+        <div class="qtile" id="queryDrop">
+          <div class="qempty" id="qEmpty">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>
+            <span>גררו תמונה, PDF או קובץ CAD, הדביקו תמונה (Ctrl+V) או בחרו קובץ</span>
+          </div>
+          <img id="qImg" alt="תמונת החיפוש" hidden>
+        </div>
+        <div class="qrow">
+          <button class="btn" id="queryBtn" type="button">בחירת קובץ</button>
+          <span class="qname" id="qName"></span>
+        </div>
+        <div class="qextras" id="qExtras"></div>
+        <div class="xdrop" id="extraDrop" tabindex="0" role="group" aria-label="הוספת תמונת חיפוש נוספת">
+          <strong>הוספת תמונה נוספת לשיפור ההתאמה</strong>
+          <span>לחצו כאן והדביקו (Ctrl+V), גררו לכאן קובץ או בחרו קובץ. אפשר להוסיף כל פעם עוד תמונה, עד <span id="maxX"></span>. ההתאמה הכללית מחושבת לפי כל התמונות יחד.</span>
+          <button class="btn" id="addQBtn" type="button" disabled>בחירת קובץ נוסף</button>
+        </div>
+        <p class="note" id="queryNote" hidden>תמונת חיפוש לדוגמה: בקבוק כחול.</p>
+        <p class="msg" id="queryMsg" role="alert"></p>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="h-res">
+      <div class="results-head">
+        <div>
+          <h2 id="h-res">ארבע ההתאמות הקרובות ביותר</h2>
+          <p class="sub" id="resSub"></p>
+        </div>
+        <div style="display:grid;gap:6px">
+        <label class="toggle" for="excludeSame"><input type="checkbox" id="excludeSame" checked>לא להציג את הקובץ עצמו</label>
+        <label class="toggle" for="useColor" title="כבוי: הדמיון נקבע לפי צורה וגוון בלבד, בלי להתחשב בצבע"><input type="checkbox" id="useColor" checked>התחשב בצבע</label>
+        </div>
+      </div>
+      <div class="sizebox comps" role="group" aria-label="מרכיבי הדמיון">
+        <span class="sz">מרכיבי הדמיון:</span>
+        <label class="toggle"><input type="checkbox" data-comp="cs" checked><i class="c-cs dot"></i>צבע</label>
+        <label class="toggle"><input type="checkbox" data-comp="gs" checked><i class="c-gs dot"></i>פריסת צבעים</label>
+        <label class="toggle"><input type="checkbox" data-comp="ss" checked><i class="c-ss dot"></i>צורה</label>
+        <label class="toggle"><input type="checkbox" data-comp="es" checked><i class="c-es dot"></i>קווי מתאר</label>
+        <label class="toggle"><input type="checkbox" data-comp="as" checked><i class="c-as dot"></i>יחס צלעות</label>
+        <label class="toggle"><input type="checkbox" data-comp="fl" checked><i class="c-fl dot"></i>הצללה</label>
+      </div>
+      <div class="sizebox">
+        <label class="sz">מק"ט / טקסט <input type="text" id="txtQ" placeholder="לדוגמה BT0002" autocomplete="off"></label>
+        <label class="toggle" for="useSize" title="כבוי: הגודל שהוזן מתעלמים ממנו"><input type="checkbox" id="useSize" checked>התחשב בגודל</label>
+        <span class="sz">גודל החלק במ"מ
+          <input type="number" id="dimA" min="0" step="any" placeholder="אורך" aria-label="אורך במ&quot;מ">
+          <input type="number" id="dimB" min="0" step="any" placeholder="רוחב" aria-label="רוחב במ&quot;מ">
+          <input type="number" id="dimC" min="0" step="any" placeholder="גובה" aria-label="גובה במ&quot;מ">
+        </span>
+        <label class="toggle" for="dimStrict" title="כבוי: הגודל רק משפיע על הדירוג"><input type="checkbox" id="dimStrict">להציג רק חלקים בגודל דומה (±15%)</label>
+      </div>
+      <div class="types" id="typeFilter" role="group" aria-label="סוגי קבצים לחיפוש"></div>
+      <div id="results" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <details class="how">
+    <summary>איך הדמיון מחושב</summary>
+    <p>כל תמונה מקטנת, והרקע מזוהה לפי הקצוות שלה. אחר כך נמדדים שלושה דברים: התפלגות הצבעים של המוצר עצמו, הצורה שלו מול הרקע וכיווני קווי המתאר. השיטה עובדת הכי טוב על תמונות מוצר על רקע אחיד. היא משווה צבע וצורה, ולא מזהה מה המוצר, ולכן שני מוצרים שונים באותו צבע וגודל עלולים להיראות דומים.</p>
+    <p>בקבצי PDF כל עמוד נחשב לתמונה נפרדת (עד 3 עמודים בכל קובץ), והתוצאה מציגה את העמוד המתאים. עמוד עם מוצר אחד בולט מתאים יותר מעמוד שיש בו הרבה מוצרים יחד.</p>
+    <p>קבצי CAD: מודלים (STL, OBJ, 3MF) מוצגים בארבע זוויות, וקבצי STEP, IGES ו-DXF מצוירים כשרטוט קווים. בקבצים מקוריים של SolidWorks, Solid Edge ו-DWG נשלפת התמונה המקדימה ששמורה בתוך הקובץ, אם יש כזו. כשקובץ CAD מעורב בהשוואה, הדמיון נקבע לפי צורה בלבד, בלי צבע. מקובצי Parasolid (X_T ו-X_B) נקראות רק נקודות הקודקוד, ולכן התוצאה משוערת. בקובצי Solid Edge (PAR, PSM) שיש בהם מודל Parasolid מוטמע, האפליקציה משתמשת בו ולא בתמונה המקדימה.</p>
+  </details>
+</div>
+
+<input type="file" id="folderInput" webkitdirectory multiple hidden>
+<input type="file" id="filesInput" accept="image/*,application/pdf,.pdf,.sldprt,.sldasm,.slddrw,.sldlfp,.par,.psm,.asm,.dft,.pwd,.step,.stp,.iges,.igs,.x_t,.x_b,.stl,.3mf,.obj,.dxf,.dwg" multiple hidden>
+<input type="file" id="extraInput" accept="image/*,application/pdf,.pdf,.sldprt,.sldasm,.slddrw,.step,.stp,.iges,.igs,.x_t,.stl,.3mf,.obj,.dxf,.dwg" multiple hidden>
+<input type="file" id="queryInput" accept="image/*,application/pdf,.pdf,.sldprt,.sldasm,.slddrw,.sldlfp,.par,.psm,.asm,.dft,.pwd,.step,.stp,.iges,.igs,.x_t,.x_b,.stl,.3mf,.obj,.dxf,.dwg" hidden>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+/* CAD reading + software rendering. No dependencies. Pure functions work in node (for tests) and in the browser. */
+(function (root) {
+'use strict';
+var S = 256; // render size
+
+function dec(u8) { return new TextDecoder('latin1').decode(u8); }
+function err(code, msg) { var e = new Error(msg || code); e.code = code; return e; }
+
+/* ================= mesh parsers (return {tris: Float32Array(9 per triangle)}) ================= */
+function parseSTL(buf) {
+  var n = buf.byteLength, dv = new DataView(buf), i;
+  if (n >= 84) {
+    var cnt = dv.getUint32(80, true);
+    if (84 + cnt * 50 === n && cnt > 0) {
+      var t = new Float32Array(cnt * 9);
+      for (i = 0; i < cnt; i++) { var o = 84 + i * 50 + 12; for (var k = 0; k < 9; k++) t[i * 9 + k] = dv.getFloat32(o + k * 4, true); }
+      return { tris: t };
+    }
+  }
+  var txt = dec(new Uint8Array(buf)), re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g, m, a = [];
+  while ((m = re.exec(txt))) a.push(+m[1], +m[2], +m[3]);
+  var tc = Math.floor(a.length / 9);
+  if (!tc) throw err('bad', 'stl');
+  return { tris: Float32Array.from(a.slice(0, tc * 9)) };
+}
+
+function parseOBJ(buf) {
+  var lines = dec(new Uint8Array(buf)).split(/\r?\n/), v = [], tri = [], i, j;
+  for (i = 0; i < lines.length; i++) {
+    var L = lines[i];
+    if (L.charCodeAt(0) === 118 && L.charCodeAt(1) === 32) { var p = L.trim().split(/\s+/); v.push(+p[1], +p[2], +p[3]); }
+    else if (L.charCodeAt(0) === 102 && (L.charCodeAt(1) === 32 || L.charCodeAt(1) === 9)) {
+      var f = L.trim().split(/\s+/).slice(1), idx = [], nv = v.length / 3;
+      for (j = 0; j < f.length; j++) { var q = parseInt(f[j], 10); if (isNaN(q)) continue; idx.push(q < 0 ? nv + q : q - 1); }
+      for (j = 1; j + 1 < idx.length; j++) {
+        var tri3 = [idx[0], idx[j], idx[j + 1]];
+        if (tri3.some(function (x) { return x < 0 || x >= nv; })) continue;
+        for (var k = 0; k < 3; k++) tri.push(v[tri3[k] * 3], v[tri3[k] * 3 + 1], v[tri3[k] * 3 + 2]);
+      }
+    }
+  }
+  if (!tri.length) throw err('bad', 'obj');
+  return { tris: Float32Array.from(tri) };
+}
+
+/* ---- zip (for 3MF) ---- */
+function zipEntries(u8) {
+  var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), e = -1, i;
+  for (i = u8.length - 22; i >= Math.max(0, u8.length - 65600); i--) { if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; } }
+  if (e < 0) throw err('bad', 'zip');
+  var n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true), out = [];
+  for (i = 0; i < n; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    var method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    var nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    var name = dec(u8.subarray(p + 46, p + 46 + nl));
+    var lnl = dv.getUint16(lo + 26, true), lel = dv.getUint16(lo + 28, true), ds = lo + 30 + lnl + lel;
+    out.push({ name: name, method: method, data: u8.subarray(ds, ds + csize) });
+    p += 46 + nl + el + cl;
+  }
+  return out;
+}
+async function inflateRaw(bytes) {
+  var ds = new DecompressionStream('deflate-raw');
+  var w = ds.writable.getWriter(); w.write(bytes).catch(function () {}); w.close().catch(function () {});
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+async function parse3MF(buf) {
+  var ents = zipEntries(new Uint8Array(buf)), tris = [];
+  for (var i = 0; i < ents.length; i++) {
+    var en = ents[i];
+    if (!/\.model$/i.test(en.name)) continue;
+    var data = en.method === 0 ? en.data : await inflateRaw(en.data);
+    var txt = dec(data), mre = /<mesh\b[\s\S]*?<\/mesh>/g, mm;
+    while ((mm = mre.exec(txt))) {
+      var mesh = mm[0], vs = [], vre = /<vertex\b[^>]*>/g, vm;
+      while ((vm = vre.exec(mesh))) {
+        var s = vm[0];
+        vs.push(+/\bx\s*=\s*["']([^"']+)/.exec(s)[1], +/\by\s*=\s*["']([^"']+)/.exec(s)[1], +/\bz\s*=\s*["']([^"']+)/.exec(s)[1]);
+      }
+      var tre = /<triangle\b[^>]*>/g, tm;
+      while ((tm = tre.exec(mesh))) {
+        var ts = tm[0], ids = [+/\bv1\s*=\s*["'](\d+)/.exec(ts)[1], +/\bv2\s*=\s*["'](\d+)/.exec(ts)[1], +/\bv3\s*=\s*["'](\d+)/.exec(ts)[1]];
+        if (ids.some(function (x) { return x * 3 + 2 >= vs.length; })) continue;
+        for (var k = 0; k < 3; k++) tris.push(vs[ids[k] * 3], vs[ids[k] * 3 + 1], vs[ids[k] * 3 + 2]);
+      }
+    }
+  }
+  if (!tris.length) throw err('bad', '3mf');
+  return { tris: Float32Array.from(tris) };
+}
+
+/* ================= line parsers (return {seg: number[] (6 per segment), pts: number[]}) ================= */
+function arcPts(cx, cy, cz, r, a0, a1, out, ux, uy, uz, vx, vy, vz) {
+  // points on an arc in the plane spanned by u,v (default XY)
+  if (ux === undefined) { ux = 1; uy = 0; uz = 0; vx = 0; vy = 1; vz = 0; }
+  var sweep = a1 - a0; while (sweep <= 0) sweep += Math.PI * 2;
+  var n = Math.max(6, Math.ceil(sweep / (Math.PI / 18))), pts = [];
+  for (var i = 0; i <= n; i++) {
+    var a = a0 + sweep * i / n, c = Math.cos(a) * r, s = Math.sin(a) * r;
+    pts.push([cx + c * ux + s * vx, cy + c * uy + s * vy, cz + c * uz + s * vz]);
+  }
+  return pts;
+}
+function polyToSeg(pts, closed, seg) {
+  for (var i = 0; i + 1 < pts.length; i++) seg.push(pts[i][0], pts[i][1], pts[i][2], pts[i + 1][0], pts[i + 1][1], pts[i + 1][2]);
+  if (closed && pts.length > 2) { var a = pts[pts.length - 1], b = pts[0]; seg.push(a[0], a[1], a[2], b[0], b[1], b[2]); }
+}
+function bulgeArc(p, q, b) {
+  // points between p and q (2D, z carried) for a bulge value
+  var th = 4 * Math.atan(b), dx = q[0] - p[0], dy = q[1] - p[1], d = Math.sqrt(dx * dx + dy * dy);
+  if (!d || !isFinite(th) || Math.abs(th) < 1e-6) return [];
+  var r = d / (2 * Math.sin(Math.abs(th) / 2)), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+  var h = Math.sqrt(Math.max(0, r * r - d * d / 4)) * (b > 0 ? 1 : -1) * (Math.abs(th) > Math.PI ? -1 : 1);
+  var cx = mx - dy / d * h, cy = my + dx / d * h;
+  var a0 = Math.atan2(p[1] - cy, p[0] - cx), n = Math.max(3, Math.ceil(Math.abs(th) / (Math.PI / 18))), out = [];
+  for (var i = 1; i < n; i++) { var a = a0 + th * i / n; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a), p[2]]); }
+  return out;
+}
+
+function parseDXF(buf) {
+  var lines = dec(new Uint8Array(buf)).split(/\r?\n/), pairs = [], i;
+  for (i = 0; i + 1 < lines.length; i += 2) pairs.push([parseInt(lines[i], 10), lines[i + 1].trim()]);
+  var secs = {}, cur = null, name = null, curBlock = null, blocks = {}, ents = [], ent = null;
+  for (i = 0; i < pairs.length; i++) {
+    var c = pairs[i][0], v = pairs[i][1];
+    if (c === 0 && v === 'SECTION') { cur = pairs[i + 1] && pairs[i + 1][1]; i++; continue; }
+    if (c === 0 && v === 'ENDSEC') { cur = null; ent = null; continue; }
+    if (cur !== 'ENTITIES' && cur !== 'BLOCKS') continue;
+    if (c === 0) {
+      if (cur === 'BLOCKS' && v === 'BLOCK') { curBlock = { name: '', base: [0, 0], ents: [] }; ent = null; continue; }
+      if (cur === 'BLOCKS' && v === 'ENDBLK') { if (curBlock && curBlock.name) blocks[curBlock.name] = curBlock; curBlock = null; ent = null; continue; }
+      ent = { t: v, c: [] };
+      if (cur === 'ENTITIES') ents.push(ent); else if (curBlock) curBlock.ents.push(ent);
+    } else if (ent) ent.c.push([c, v]);
+    else if (curBlock) { if (c === 2) curBlock.name = v; if (c === 10) curBlock.base[0] = +v; if (c === 20) curBlock.base[1] = +v; }
+  }
+  var seg = [], pts = [];
+  function num(e, code, d) { for (var k = 0; k < e.c.length; k++) if (e.c[k][0] === code) return +e.c[k][1]; return d; }
+  function all(e, code) { var r = []; for (var k = 0; k < e.c.length; k++) if (e.c[k][0] === code) r.push(+e.c[k][1]); return r; }
+  function emit(list, T, depth) {
+    var poly = null;
+    list.forEach(function (e) {
+      var out = [], t = e.t, k;
+      if (t === 'LINE') out.push([[num(e, 10, 0), num(e, 20, 0), num(e, 30, 0)], [num(e, 11, 0), num(e, 21, 0), num(e, 31, 0)]]);
+      else if (t === 'LWPOLYLINE') {
+        var pp = [], cur2 = null;
+        e.c.forEach(function (kv) {
+          if (kv[0] === 10) { cur2 = [+kv[1], 0, num(e, 38, 0), 0]; pp.push(cur2); }
+          else if (kv[0] === 20 && cur2) cur2[1] = +kv[1];
+          else if (kv[0] === 42 && cur2) cur2[3] = +kv[1];
+        });
+        var closed = (num(e, 70, 0) & 1) === 1, full = [];
+        for (k = 0; k < pp.length; k++) {
+          full.push(pp[k]);
+          var nx = pp[k + 1] || (closed ? pp[0] : null);
+          if (nx && pp[k][3]) bulgeArc(pp[k], nx, pp[k][3]).forEach(function (q) { full.push(q); });
+        }
+        out.push({ poly: full, closed: closed });
+      } else if (t === 'POLYLINE') { poly = { poly: [], closed: (num(e, 70, 0) & 1) === 1 }; return; }
+      else if (t === 'VERTEX' && poly) { poly.poly.push([num(e, 10, 0), num(e, 20, 0), num(e, 30, 0), num(e, 42, 0)]); return; }
+      else if (t === 'SEQEND' && poly) {
+        var fp = [], pl = poly.poly;
+        for (k = 0; k < pl.length; k++) { fp.push(pl[k]); var nx2 = pl[k + 1] || (poly.closed ? pl[0] : null); if (nx2 && pl[k][3]) bulgeArc(pl[k], nx2, pl[k][3]).forEach(function (q) { fp.push(q); }); }
+        out.push({ poly: fp, closed: poly.closed }); poly = null;
+      } else if (t === 'CIRCLE') out.push({ poly: arcPts(num(e, 10, 0), num(e, 20, 0), num(e, 30, 0), num(e, 40, 0), 0, Math.PI * 2 - 1e-9), closed: false });
+      else if (t === 'ARC') out.push({ poly: arcPts(num(e, 10, 0), num(e, 20, 0), num(e, 30, 0), num(e, 40, 0), num(e, 50, 0) * Math.PI / 180, num(e, 51, 360) * Math.PI / 180), closed: false });
+      else if (t === 'ELLIPSE') {
+        var mx = num(e, 11, 1), my = num(e, 21, 0), ratio = num(e, 40, 1), a = Math.sqrt(mx * mx + my * my) || 1;
+        var ux = mx / a, uy = my / a, vx = -uy * ratio, vy = ux * ratio;
+        out.push({ poly: arcPts(num(e, 10, 0), num(e, 20, 0), num(e, 30, 0), a, num(e, 41, 0), num(e, 42, Math.PI * 2) , out, ux, uy, 0, vx, vy, 0), closed: false });
+      } else if (t === 'SPLINE') {
+        var fx = all(e, 11), fy = all(e, 21), cxs = all(e, 10), cys = all(e, 20), sp = [];
+        var xs = fx.length > 1 ? fx : cxs, ys = fx.length > 1 ? fy : cys;
+        for (k = 0; k < xs.length; k++) sp.push([xs[k], ys[k] || 0, 0]);
+        out.push({ poly: sp, closed: (num(e, 70, 0) & 1) === 1 });
+      } else if (t === '3DFACE' || t === 'SOLID') {
+        var f = [0, 1, 2, 3].map(function (q) { return [num(e, 10 + q, 0), num(e, 20 + q, 0), num(e, 30 + q, 0)]; });
+        if (t === 'SOLID') f = [f[0], f[1], f[3], f[2]];
+        out.push({ poly: f, closed: true });
+      } else if (t === 'POINT') pts.push.apply(pts, T([num(e, 10, 0), num(e, 20, 0), num(e, 30, 0)]));
+      else if (t === 'INSERT' && depth < 3) {
+        var bn = (e.c.filter(function (kv) { return kv[0] === 2; })[0] || [0, ''])[1], bl = blocks[bn];
+        if (bl) {
+          var sx = num(e, 41, 1), sy = num(e, 42, 1), rot = num(e, 50, 0) * Math.PI / 180, ix = num(e, 10, 0), iy = num(e, 20, 0), iz = num(e, 30, 0);
+          var cr = Math.cos(rot), sr = Math.sin(rot);
+          emit(bl.ents, function (p) {
+            var x = (p[0] - bl.base[0]) * sx, y = (p[1] - bl.base[1]) * sy;
+            return T([x * cr - y * sr + ix, x * sr + y * cr + iy, p[2] + iz]);
+          }, depth + 1);
+        }
+      }
+      out.forEach(function (o) {
+        if (o.poly) polyToSeg(o.poly.map(function (p) { return T(p); }), o.closed, seg);
+        else polyToSeg([T(o[0]), T(o[1])], false, seg);
+      });
+    });
+  }
+  emit(ents, function (p) { return [p[0], p[1], p[2]]; }, 0);
+  if (!seg.length && !pts.length) throw err('bad', 'dxf');
+  return { seg: seg, pts: pts };
+}
+
+/* ---- STEP ---- */
+function parseArgs(s) {
+  var i = 0, n = s.length;
+  function ws() { while (i < n && (s.charCodeAt(i) <= 32)) i++; }
+  function val() {
+    ws();
+    var c = s[i];
+    if (c === '(') {
+      i++; var arr = [];
+      while (i < n) { ws(); if (s[i] === ')') { i++; break; } if (s[i] === ',') { i++; continue; } arr.push(val()); }
+      return arr;
+    }
+    if (c === "'") { var j = i + 1; while (j < n) { if (s[j] === "'") { if (s[j + 1] === "'") { j += 2; continue; } break; } j++; } i = j + 1; return { s: 1 }; }
+    if (c === '#') { var re = /#(\d+)/y; re.lastIndex = i; var m = re.exec(s); i += m[0].length; return { r: +m[1] }; }
+    if (c === '.') { var e = s.indexOf('.', i + 1); var tv = s.slice(i + 1, e); i = e + 1; return { e: tv }; }
+    if (c === '$' || c === '*') { i++; return null; }
+    var re2 = /[^,()\s]+/y; re2.lastIndex = i; var m2 = re2.exec(s);
+    if (!m2) { i++; return null; }
+    i += m2[0].length; ws();
+    if (s[i] === '(') { var inner = val(); return inner && inner.length === 1 ? inner[0] : inner; }
+    var x = parseFloat(m2[0]); return isNaN(x) ? { k: m2[0] } : x;
+  }
+  var top = val();
+  return top;
+}
+var V = {
+  sub: function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; },
+  dot: function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; },
+  cross: function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; },
+  norm: function (a) { var l = Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  len: function (a) { return Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); }
+};
+function parseSTEP(buf) {
+  var txt = dec(new Uint8Array(buf)), ent = {}, re = /#(\d+)\s*=\s*([A-Z][A-Z0-9_]*)\s*\(([\s\S]*?)\)\s*;/g, m;
+  var need = { CARTESIAN_POINT: 1, DIRECTION: 1, VERTEX_POINT: 1, LINE: 1, VECTOR: 1, CIRCLE: 1, ELLIPSE: 1, AXIS2_PLACEMENT_3D: 1, EDGE_CURVE: 1, B_SPLINE_CURVE_WITH_KNOTS: 1, B_SPLINE_CURVE: 1, SURFACE_CURVE: 1, SEAM_CURVE: 1, TRIMMED_CURVE: 1 };
+  while ((m = re.exec(txt))) { if (need[m[2]]) ent[m[1]] = { t: m[2], raw: m[3] }; }
+  var cache = {};
+  function get(id) { var e = ent[id]; if (!e) return null; if (!e.a) e.a = parseArgs('(' + e.raw + ')'); return e; }
+  function pt(r) { var e = r && get(r.r); if (!e || e.t !== 'CARTESIAN_POINT') return null; var c = e.a[1]; return c && c.length >= 2 ? [c[0], c[1], c[2] || 0] : null; }
+  function dir(r) { var e = r && get(r.r); if (!e || e.t !== 'DIRECTION') return null; var c = e.a[1]; return c ? V.norm([c[0], c[1], c[2] || 0]) : null; }
+  function axis(r) {
+    var e = r && get(r.r); if (!e || e.t !== 'AXIS2_PLACEMENT_3D') return null;
+    var o = pt(e.a[1]), z = dir(e.a[2]) || [0, 0, 1], x = dir(e.a[3]);
+    if (!x || Math.abs(V.dot(x, z)) > 0.999) x = Math.abs(z[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+    var d = V.dot(x, z); x = V.norm([x[0] - d * z[0], x[1] - d * z[1], x[2] - d * z[2]]);
+    return { o: o || [0, 0, 0], z: z, x: x, y: V.cross(z, x) };
+  }
+  function vtx(r) { var e = r && get(r.r); if (!e || e.t !== 'VERTEX_POINT') return null; return pt(e.a[1]); }
+  var seg = [], cnt = 0, edges = 0, id;
+  function near(a, b, tol) { return V.len(V.sub(a, b)) <= tol; }
+  for (id in ent) {
+    if (ent[id].t !== 'EDGE_CURVE') continue;
+    var e = get(id), a = e.a, p1 = vtx(a[1]), p2 = vtx(a[2]);
+    if (!p1 || !p2) continue;
+    edges++;
+    var curveRef = a[3], ce = curveRef && get(curveRef.r), same = !(a[4] && a[4].e === 'F');
+    var guard = 0;
+    while (ce && (ce.t === 'SURFACE_CURVE' || ce.t === 'SEAM_CURVE' || ce.t === 'TRIMMED_CURVE') && guard++ < 3) ce = ce.a[1] && ce.a[1].r ? get(ce.a[1].r) : null;
+    var pts = null;
+    if (ce && (ce.t === 'CIRCLE' || ce.t === 'ELLIPSE')) {
+      var ax = axis(ce.a[1]);
+      if (ax) {
+        var ra = ce.a[2], rb = ce.t === 'ELLIPSE' ? ce.a[3] : ce.a[2];
+        if (typeof ra === 'number' && typeof rb === 'number' && ra > 0 && rb > 0) {
+          var s1 = same ? p1 : p2, s2 = same ? p2 : p1;
+          var ang = function (p) { var d = V.sub(p, ax.o); return Math.atan2(V.dot(d, ax.y) / rb, V.dot(d, ax.x) / ra); };
+          var a0 = ang(s1), a1 = ang(s2);
+          if (near(p1, p2, 1e-9 * (ra + rb))) a1 = a0 + Math.PI * 2;
+          else { while (a1 <= a0) a1 += Math.PI * 2; }
+          var n = Math.max(8, Math.ceil((a1 - a0) / (Math.PI / 18))); pts = [];
+          for (var q = 0; q <= n; q++) {
+            var t = a0 + (a1 - a0) * q / n, cx = Math.cos(t) * ra, sy = Math.sin(t) * rb;
+            pts.push([ax.o[0] + cx * ax.x[0] + sy * ax.y[0], ax.o[1] + cx * ax.x[1] + sy * ax.y[1], ax.o[2] + cx * ax.x[2] + sy * ax.y[2]]);
+          }
+          if (!same) pts.reverse();
+        }
+      }
+    } else if (ce && (ce.t === 'B_SPLINE_CURVE_WITH_KNOTS' || ce.t === 'B_SPLINE_CURVE') && Array.isArray(ce.a[2])) {
+      var cps = ce.a[2].map(function (r) { return r && r.r ? pt(r) : null; }).filter(Boolean);
+      if (cps.length > 1) {
+        var tol = 1e-4 * (V.len(V.sub(p1, p2)) + 1e-9);
+        var f = cps[0], l = cps[cps.length - 1];
+        if ((near(f, p1, tol) && near(l, p2, tol)) || (near(f, p2, tol) && near(l, p1, tol))) pts = cps;
+      }
+    }
+    if (!pts) pts = [p1, p2];
+    polyToSeg(pts, false, seg); cnt++;
+  }
+  var cloud = [];
+  if (!seg.length) {
+    for (id in ent) if (ent[id].t === 'CARTESIAN_POINT') { var pp = pt({ r: +id }); if (pp) cloud.push(pp[0], pp[1], pp[2]); }
+    if (cloud.length < 9) throw err('bad', 'step');
+    if (cloud.length > 90000) cloud.length = 90000;
+  }
+  return { seg: seg, pts: cloud };
+}
+
+/* ---- IGES ---- */
+function parseIGES(buf) {
+  var all = dec(new Uint8Array(buf)).split(/\r?\n/), G = '', D = [], P = {}, i;
+  for (i = 0; i < all.length; i++) {
+    var L = all[i]; if (L.length < 73) L = L + new Array(81 - L.length).join(' ');
+    var sec = L.charAt(72);
+    if (sec === 'G') G += L.slice(0, 72);
+    else if (sec === 'D') D.push(L);
+    else if (sec === 'P') { var de = parseInt(L.slice(64, 72), 10); P[de] = (P[de] || '') + L.slice(0, 64); }
+  }
+  var psep = ',', rdel = ';';
+  if (G.charAt(0) === '1' && G.charAt(1) === 'H') { psep = G.charAt(2); var rest = G.slice(4); if (/^1H/.test(rest)) rdel = rest.charAt(2); }
+  else if (G.charAt(0) === ',') { /* defaults */ var r2 = G.slice(1); if (/^1H/.test(r2)) rdel = r2.charAt(2); }
+  function fields(de) {
+    var s = P[de]; if (s === undefined) return null;
+    var end = s.indexOf(rdel); if (end >= 0) s = s.slice(0, end);
+    return s.split(psep).map(function (x) { var t = x.trim(); return t; });
+  }
+  function nums(f, from, count) { var o = []; for (var k = 0; k < count; k++) o.push(parseFloat((f[from + k] || '0').replace(/[dD]/, 'e'))); return o; }
+  var mats = {}, seg = [], pts = [];
+  for (i = 0; i + 1 < D.length; i += 2) {
+    var type = parseInt(D[i].slice(0, 8), 10), de = i + 1;
+    if (type === 124) { var f = fields(de); if (f) mats[de] = nums(f, 1, 12); }
+  }
+  function xf(de, p) {
+    var m = de && mats[de]; if (!m) return p;
+    return [m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[3], m[4] * p[0] + m[5] * p[1] + m[6] * p[2] + m[7], m[8] * p[0] + m[9] * p[1] + m[10] * p[2] + m[11]];
+  }
+  for (i = 0; i + 1 < D.length; i += 2) {
+    var ty = parseInt(D[i].slice(0, 8), 10), xm = parseInt(D[i].slice(48, 56), 10) || 0;
+    if ([100, 106, 110, 116, 126, 128].indexOf(ty) < 0) continue;
+    var fl = fields(i + 1); if (!fl) continue;
+    var T = function (p) { return xf(xm, p); };
+    var v, k2;
+    if (ty === 110) { v = nums(fl, 1, 6); polyToSeg([T([v[0], v[1], v[2]]), T([v[3], v[4], v[5]])], false, seg); }
+    else if (ty === 100) {
+      v = nums(fl, 1, 7); var zt = v[0], cx = v[1], cy = v[2], a0 = Math.atan2(v[4] - cy, v[3] - cx), a1 = Math.atan2(v[6] - cy, v[5] - cx), r = Math.hypot(v[3] - cx, v[4] - cy);
+      if (Math.abs(v[3] - v[5]) < 1e-9 && Math.abs(v[4] - v[6]) < 1e-9) a1 = a0 + Math.PI * 2;
+      polyToSeg(arcPts(cx, cy, zt, r, a0, a1).map(T), false, seg);
+    } else if (ty === 116) { var pv = nums(fl, 1, 3); pts.push.apply(pts, T(pv)); }
+    else if (ty === 106) {
+      var ip = parseInt(fl[1], 10), nn = parseInt(fl[2], 10), pl = [];
+      if (ip === 2) { for (k2 = 0; k2 < nn; k2++) { var q = nums(fl, 3 + k2 * 3, 3); pl.push(T(q)); } }
+      else if (ip === 1) { var zz = parseFloat(fl[3]) || 0; for (k2 = 0; k2 < nn; k2++) { var q2 = nums(fl, 4 + k2 * 2, 2); pl.push(T([q2[0], q2[1], zz])); } }
+      else if (ip === 3) { for (k2 = 0; k2 < nn; k2++) { var q3 = nums(fl, 3 + k2 * 6, 3); pl.push(T(q3)); } }
+      polyToSeg(pl, false, seg);
+    } else if (ty === 126) {
+      var K = parseInt(fl[1], 10), M = parseInt(fl[2], 10), st = 7 + (K + M + 2) + (K + 1), pl2 = [];
+      for (k2 = 0; k2 <= K; k2++) { var c3 = nums(fl, st + k2 * 3, 3); pl2.push(T(c3)); }
+      polyToSeg(pl2, false, seg);
+    } else if (ty === 128) {
+      var K1 = parseInt(fl[1], 10), K2 = parseInt(fl[2], 10), M1 = parseInt(fl[3], 10), M2 = parseInt(fl[4], 10);
+      var st2 = 10 + (K1 + M1 + 2) + (K2 + M2 + 2) + (K1 + 1) * (K2 + 1), grid = [], a, b;
+      if (!(K1 > 0 && K2 > 0) || K1 * K2 > 40000) continue;
+      for (b = 0; b <= K2; b++) { var row = []; for (a = 0; a <= K1; a++) row.push(T(nums(fl, st2 + (b * (K1 + 1) + a) * 3, 3))); grid.push(row); }
+      grid.forEach(function (row) { polyToSeg(row, false, seg); });
+      for (a = 0; a <= K1; a++) { var col = []; for (b = 0; b <= K2; b++) col.push(grid[b][a]); polyToSeg(col, false, seg); }
+    }
+  }
+  if (!seg.length && !pts.length) throw err('bad', 'iges');
+  return { seg: seg, pts: pts };
+}
+
+/* ================= software renderers ================= */
+function newImage() { var d = new Uint8ClampedArray(S * S * 4); d.fill(255); return { w: S, h: S, data: d }; }
+
+var VIEWS = {
+  iso: function (p) { var a = 0.7, c = Math.cos(a), s = Math.sin(a), x1 = p[0] * c - p[1] * s, y1 = p[0] * s + p[1] * c, ph = 0.52; return [x1, p[2] * Math.cos(ph) + y1 * Math.sin(ph), y1 * Math.cos(ph) - p[2] * Math.sin(ph)]; },
+  front: function (p) { return [p[0], p[2], p[1]]; },
+  top: function (p) { return [p[0], p[1], -p[2]]; },
+  right: function (p) { return [p[1], p[2], -p[0]]; },
+  xy: function (p) { return [p[0], p[1], 0]; }
+};
+
+function renderMesh(tris, view) {
+  var img = newImage(), data = img.data, nt = Math.floor(tris.length / 9), stride = nt > 500000 ? Math.ceil(nt / 500000) : 1;
+  var f = VIEWS[view], i, k, minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
+  var tr = new Float32Array(nt * 9);
+  for (i = 0; i < nt; i += stride) {
+    for (k = 0; k < 3; k++) {
+      var q = f([tris[i * 9 + k * 3], tris[i * 9 + k * 3 + 1], tris[i * 9 + k * 3 + 2]]);
+      tr[i * 9 + k * 3] = q[0]; tr[i * 9 + k * 3 + 1] = q[1]; tr[i * 9 + k * 3 + 2] = q[2];
+      if (q[0] < minx) minx = q[0]; if (q[0] > maxx) maxx = q[0]; if (q[1] < miny) miny = q[1]; if (q[1] > maxy) maxy = q[1];
+    }
+  }
+  var w = maxx - minx, h = maxy - miny, M = 18, sc = (S - 2 * M) / (Math.max(w, h) || 1);
+  var ox = S / 2 - (minx + maxx) / 2 * sc, oy = S / 2 + (miny + maxy) / 2 * sc;
+  var zb = new Float32Array(S * S).fill(Infinity), L = V.norm([-0.35, 0.45, -0.8]);
+  for (i = 0; i < nt; i += stride) {
+    var b = i * 9, ax = tr[b], ay = tr[b + 1], az = tr[b + 2], bx = tr[b + 3], by = tr[b + 4], bz = tr[b + 5], cx = tr[b + 6], cy = tr[b + 7], cz = tr[b + 8];
+    var n = V.cross([bx - ax, by - ay, bz - az], [cx - ax, cy - ay, cz - az]), nl = V.len(n);
+    if (!nl) continue;
+    var sh = 0.3 + 0.7 * Math.abs((n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / nl);
+    var r = 120 * sh + 20, g = 140 * sh + 22, bl = 170 * sh + 25;
+    var x0 = ax * sc + ox, y0 = oy - ay * sc, x1 = bx * sc + ox, y1 = oy - by * sc, x2 = cx * sc + ox, y2 = oy - cy * sc;
+    var area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+    if (Math.abs(area) < 1e-6) continue;
+    var bx0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), bx1 = Math.min(S - 1, Math.ceil(Math.max(x0, x1, x2)));
+    var by0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), by1 = Math.min(S - 1, Math.ceil(Math.max(y0, y1, y2)));
+    for (var py = by0; py <= by1; py++) for (var px = bx0; px <= bx1; px++) {
+      var X = px + 0.5, Y = py + 0.5;
+      var w0 = ((x1 - X) * (y2 - Y) - (x2 - X) * (y1 - Y)) / area, w1 = ((x2 - X) * (y0 - Y) - (x0 - X) * (y2 - Y)) / area, w2 = 1 - w0 - w1;
+      if (w0 < -0.002 || w1 < -0.002 || w2 < -0.002) continue;
+      var z = w0 * az + w1 * bz + w2 * cz, o = py * S + px;
+      if (z < zb[o]) { zb[o] = z; var d = o * 4; data[d] = r; data[d + 1] = g; data[d + 2] = bl; }
+    }
+  }
+  return img;
+}
+
+function renderLines(seg, pts, view) {
+  var img = newImage(), data = img.data, f = VIEWS[view], ns = Math.floor(seg.length / 6), np = Math.floor(pts.length / 3), i;
+  var stride = ns > 400000 ? Math.ceil(ns / 400000) : 1;
+  var P = new Float32Array(ns * 4 + np * 2), minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
+  for (i = 0; i < ns; i += stride) for (var k = 0; k < 2; k++) {
+    var q = f([seg[i * 6 + k * 3], seg[i * 6 + k * 3 + 1], seg[i * 6 + k * 3 + 2]]);
+    P[i * 4 + k * 2] = q[0]; P[i * 4 + k * 2 + 1] = q[1];
+    if (q[0] < minx) minx = q[0]; if (q[0] > maxx) maxx = q[0]; if (q[1] < miny) miny = q[1]; if (q[1] > maxy) maxy = q[1];
+  }
+  var po = ns * 4;
+  for (i = 0; i < np; i++) {
+    var qq = f([pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2]]);
+    P[po + i * 2] = qq[0]; P[po + i * 2 + 1] = qq[1];
+    if (qq[0] < minx) minx = qq[0]; if (qq[0] > maxx) maxx = qq[0]; if (qq[1] < miny) miny = qq[1]; if (qq[1] > maxy) maxy = qq[1];
+  }
+  var w = maxx - minx, h = maxy - miny, M = 18, sc = (S - 2 * M) / (Math.max(w, h) || 1);
+  var ox = S / 2 - (minx + maxx) / 2 * sc, oy = S / 2 + (miny + maxy) / 2 * sc;
+  function dot(x, y) {
+    x = Math.round(x); y = Math.round(y);
+    for (var dy = 0; dy < 3; dy++) for (var dx = 0; dx < 3; dx++) {
+      var X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= S || Y >= S) continue;
+      var d = (Y * S + X) * 4; data[d] = 35; data[d + 1] = 48; data[d + 2] = 75;
+    }
+  }
+  for (i = 0; i < ns; i += stride) {
+    var x0 = P[i * 4] * sc + ox, y0 = oy - P[i * 4 + 1] * sc, x1 = P[i * 4 + 2] * sc + ox, y1 = oy - P[i * 4 + 3] * sc;
+    var steps = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+    if (steps > 2000) continue;
+    for (var s = 0; s <= steps; s++) dot(x0 + (x1 - x0) * s / steps, y0 + (y1 - y0) * s / steps);
+  }
+  var sp = [];
+  for (i = 0; i < np; i++) sp.push([P[po + i * 2] * sc + ox, oy - P[po + i * 2 + 1] * sc]);
+  if (!ns && np >= 3) { /* only points: also outline their convex hull, as a rough silhouette */
+    sp.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var cr = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }, lo = [], up = [], q;
+    for (i = 0; i < sp.length; i++) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], sp[i]) <= 0) lo.pop(); lo.push(sp[i]); }
+    for (i = sp.length - 1; i >= 0; i--) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], sp[i]) <= 0) up.pop(); up.push(sp[i]); }
+    var hull = lo.slice(0, -1).concat(up.slice(0, -1));
+    for (i = 0; i < hull.length; i++) {
+      var h0 = hull[i], h1 = hull[(i + 1) % hull.length], hs = Math.max(1, Math.ceil(Math.max(Math.abs(h1[0] - h0[0]), Math.abs(h1[1] - h0[1]))));
+      for (q = 0; q <= hs; q++) dot(h0[0] + (h1[0] - h0[0]) * q / hs, h0[1] + (h1[1] - h0[1]) * q / hs);
+    }
+  }
+  sp.forEach(function (pp) { dot(pp[0], pp[1]); });
+  return img;
+}
+
+function isFlat(seg, pts) {
+  var mn = Infinity, mx = -Infinity, i;
+  for (i = 2; i < seg.length; i += 3) { if (seg[i] < mn) mn = seg[i]; if (seg[i] > mx) mx = seg[i]; }
+  for (i = 2; i < pts.length; i += 3) { if (pts[i] < mn) mn = pts[i]; if (pts[i] > mx) mx = pts[i]; }
+  var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (i = 0; i < seg.length; i += 3) { if (seg[i] < x0) x0 = seg[i]; if (seg[i] > x1) x1 = seg[i]; if (seg[i + 1] < y0) y0 = seg[i + 1]; if (seg[i + 1] > y1) y1 = seg[i + 1]; }
+  return (mx - mn) <= 1e-6 * (Math.max(x1 - x0, y1 - y0) || 1);
+}
+/* returns the rendered views of a parsed geometry: first view is the one shown as the thumbnail */
+function renderGeometry(g) {
+  if (g.tris) return { kind: '3d', views: ['iso', 'front', 'top', 'right'].map(function (v) { return renderMesh(g.tris, v); }) };
+  if (isFlat(g.seg, g.pts)) return { kind: '2d', views: [renderLines(g.seg, g.pts, 'xy')] };
+  return { kind: 'wire', views: ['iso', 'front', 'top', 'right'].map(function (v) { return renderLines(g.seg, g.pts, v); }) };
+}
+
+/* ================= embedded previews ================= */
+function u32(u8, o) { return (u8[o] | (u8[o + 1] << 8) | (u8[o + 2] << 16) | (u8[o + 3] << 24)) >>> 0; }
+function findPngs(u8, out) {
+  var p = 0, sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  while (out.length < 12 && (p = u8.indexOf(0x89, p)) >= 0) {
+    var ok = true; for (var k = 1; k < 8; k++) if (u8[p + k] !== sig[k]) { ok = false; break; }
+    if (!ok) { p++; continue; }
+    // walk chunks to IEND
+    var q = p + 8, good = false;
+    while (q + 12 <= u8.length) {
+      var len = ((u8[q] << 24) | (u8[q + 1] << 16) | (u8[q + 2] << 8) | u8[q + 3]) >>> 0;
+      var typ = String.fromCharCode(u8[q + 4], u8[q + 5], u8[q + 6], u8[q + 7]);
+      q += 12 + len;
+      if (typ === 'IEND') { good = true; break; }
+      if (len > u8.length) break;
+    }
+    if (good) { out.push({ bytes: u8.subarray(p, q), mime: 'image/png' }); p = q; } else p++;
+  }
+}
+function findJpegs(u8, out) {
+  var p = 0;
+  while (out.length < 12 && (p = u8.indexOf(0xff, p)) >= 0) {
+    if (u8[p + 1] === 0xd8 && u8[p + 2] === 0xff) {
+      var e = p + 3, found = -1;
+      while ((e = u8.indexOf(0xff, e)) >= 0) { if (u8[e + 1] === 0xd9) { found = e + 2; break; } e++; if (e - p > 30e6) break; }
+      if (found > 0 && found - p > 1500) { out.push({ bytes: u8.subarray(p, found), mime: 'image/jpeg' }); p = found; continue; }
+    }
+    p++;
+  }
+}
+function dibToBmp(dib, fromBmp) {
+  // dib: Uint8Array starting at BITMAPINFOHEADER. Returns a Uint8Array BMP file, or null if implausible.
+  if (dib.length < 40 || u32(dib, 0) !== 40) return null;
+  var w = u32(dib, 4) | 0, h = u32(dib, 8) | 0, planes = dib[12] | (dib[13] << 8), bpp = dib[14] | (dib[15] << 8), comp = u32(dib, 16), used = u32(dib, 32);
+  var ah = Math.abs(h);
+  if (planes !== 1 || w < 16 || w > 8192 || ah < 16 || ah > 8192 || [1, 4, 8, 16, 24, 32].indexOf(bpp) < 0 || (comp !== 0 && comp !== 3)) return null;
+  var pal = bpp <= 8 ? (used || (1 << bpp)) * 4 : 0, masks = comp === 3 ? 12 : 0, rowb = ((w * bpp + 31) >> 5) * 4, total = 40 + masks + pal + rowb * ah;
+  if (dib.length < total) return null;
+  var out = new Uint8Array(14 + total), dv = new DataView(out.buffer);
+  out[0] = 0x42; out[1] = 0x4d; dv.setUint32(2, 14 + total, true); dv.setUint32(10, 14 + 40 + masks + pal, true);
+  out.set(dib.subarray(0, total), 14);
+  return out;
+}
+function findBmps(u8, out) {
+  var p = 0;
+  while (out.length < 12 && (p = u8.indexOf(0x28, p)) >= 0) {
+    if (u8[p + 1] === 0 && u8[p + 2] === 0 && u8[p + 3] === 0) {
+      var b = dibToBmp(u8.subarray(p, Math.min(u8.length, p + 16 * 1024 * 1024)));
+      if (b) { out.push({ bytes: b, mime: 'image/bmp' }); p += b.length - 14; continue; }
+    }
+    p++;
+  }
+}
+
+/* ---- OLE compound file (SolidWorks <=2014, Solid Edge ...) ---- */
+function parseCFB(u8) {
+  var sig = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+  for (var k = 0; k < 8; k++) if (u8[k] !== sig[k]) return null;
+  var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  var ss = 1 << dv.getUint16(30, true), mss = 1 << dv.getUint16(32, true);
+  var nFat = dv.getUint32(44, true), dirStart = dv.getUint32(48, true), cutoff = dv.getUint32(56, true);
+  var miniStart = dv.getUint32(60, true), difStart = dv.getUint32(68, true), nDif = dv.getUint32(72, true);
+  function so(id) { return (id + 1) * ss; }
+  var difat = [], i;
+  for (i = 0; i < 109; i++) { var d = dv.getUint32(76 + i * 4, true); if (d < 0xfffffffa) difat.push(d); }
+  var ds = difStart, g = 0;
+  while (nDif-- > 0 && ds < 0xfffffffa && g++ < 5000 && so(ds) + ss <= u8.length) {
+    for (i = 0; i < ss / 4 - 1; i++) { var dd = dv.getUint32(so(ds) + i * 4, true); if (dd < 0xfffffffa) difat.push(dd); }
+    ds = dv.getUint32(so(ds) + ss - 4, true);
+  }
+  var fat = [];
+  for (i = 0; i < difat.length && i < nFat; i++) { var o = so(difat[i]); if (o + ss > u8.length) continue; for (var j = 0; j < ss / 4; j++) fat.push(dv.getUint32(o + j * 4, true)); }
+  function chain(start, limit) { var c = [], s = start, guard = 0; while (s < 0xfffffffa && guard++ < limit) { c.push(s); s = fat[s]; if (s === undefined) break; } return c; }
+  function readChain(start, size) {
+    var c = chain(start, Math.ceil(size / ss) + 4), out = new Uint8Array(c.length * ss), n = 0;
+    c.forEach(function (s, idx) { var o = so(s); if (o + ss <= u8.length) out.set(u8.subarray(o, o + ss), idx * ss); n++; });
+    return out.subarray(0, Math.min(size, out.length));
+  }
+  var dirBytes = readChain(dirStart, 1e6 * 1), ents = [];
+  var dirChain = chain(dirStart, 100000), dir = new Uint8Array(dirChain.length * ss);
+  dirChain.forEach(function (s, idx) { var o = so(s); if (o + ss <= u8.length) dir.set(u8.subarray(o, o + ss), idx * ss); });
+  var ddv = new DataView(dir.buffer);
+  for (i = 0; i + 128 <= dir.length; i += 128) {
+    var nl = ddv.getUint16(i + 64, true), type = dir[i + 66];
+    if (!type) continue;
+    var nm = ''; for (var c2 = 0; c2 + 2 <= nl - 2; c2 += 2) nm += String.fromCharCode(ddv.getUint16(i + c2, true));
+    ents.push({ name: nm, type: type, start: ddv.getUint32(i + 116, true), size: ddv.getUint32(i + 120, true) });
+  }
+  var root = ents.filter(function (e) { return e.type === 5; })[0];
+  var mini = null, miniFat = null;
+  function ensureMini() {
+    if (mini || !root) return;
+    mini = readChain(root.start, root.size);
+    var mc = chain(miniStart, 100000); miniFat = [];
+    mc.forEach(function (s) { var o = so(s); if (o + ss > u8.length) return; for (var j = 0; j < ss / 4; j++) miniFat.push(dv.getUint32(o + j * 4, true)); });
+  }
+  return ents.filter(function (e) { return e.type === 2; }).map(function (e) {
+    return {
+      name: e.name, size: e.size,
+      read: function () {
+        if (e.size >= cutoff) return readChain(e.start, e.size);
+        ensureMini();
+        var out = new Uint8Array(e.size), s = e.start, pos = 0, guard = 0;
+        while (s < 0xfffffffa && pos < e.size && guard++ < 100000) {
+          var o = s * mss; out.set(mini.subarray(o, o + mss).subarray(0, Math.min(mss, e.size - pos)), pos); pos += mss; s = miniFat[s];
+          if (s === undefined) break;
+        }
+        return out;
+      }
+    };
+  });
+}
+
+/* ---- DWG: preview image referenced from the file header ---- */
+function dwgPreview(u8) {
+  var ver = dec(u8.subarray(0, 6));
+  if (!/^AC10(1[5-9]|2\d|3\d)/.test(ver)) return [];
+  var addr = u32(u8, 0x0d);
+  if (!addr || addr + 21 > u8.length) return [];
+  var cnt = u8[addr + 20], out = [];
+  for (var i = 0; i < cnt && i < 8; i++) {
+    var o = addr + 21 + i * 9; if (o + 9 > u8.length) break;
+    var code = u8[o], start = u32(u8, o + 1), size = u32(u8, o + 5);
+    if (start + size > u8.length || !size) continue;
+    var b = u8.subarray(start, start + size);
+    if (code === 4) out.push({ bytes: b, mime: 'image/png' });
+    else if (code === 2) { var bmp = dibToBmp(b); if (bmp) out.push({ bytes: bmp, mime: 'image/bmp' }); }
+  }
+  return out;
+}
+
+/* candidate images of a native CAD file (SolidWorks / Solid Edge / DWG) */
+function previewCandidates(u8, ext) {
+  var out = [], cfb = null;
+  if (ext === 'dwg') { dwgPreview(u8).forEach(function (c) { out.push(c); }); if (out.length) return out; }
+  try { cfb = parseCFB(u8); } catch (e) { cfb = null; }
+  if (cfb) {
+    cfb.forEach(function (s) {
+      if (s.size < 200 || s.size > 12 * 1024 * 1024) return;
+      var interesting = /preview|thumb|summary|bitmap|image/i.test(s.name);
+      if (!interesting && s.size > 2 * 1024 * 1024) return;
+      var d; try { d = s.read(); } catch (e) { return; }
+      findPngs(d, out); findJpegs(d, out);
+      if (interesting) findBmps(d, out);
+    });
+  }
+  /* Solid Edge and others: the thumbnail may sit in a stream with any name, or the file may not be an OLE container at all */
+  if (!out.length && cfb) {
+    cfb.forEach(function (s) {
+      if (out.length || s.size < 200 || s.size > 12 * 1024 * 1024) return;
+      var d; try { d = s.read(); } catch (e) { return; }
+      findPngs(d, out); findJpegs(d, out); findBmps(d, out);
+    });
+  }
+  if (!out.length) { findPngs(u8, out); findJpegs(u8, out); }
+  if (!out.length) findBmps(u8, out);
+  return out;
+}
+
+/* SolidWorks 2015+ keeps its parts as named, raw-deflate-compressed chunks. Chunk layout (checked on a real SLDPRT):
+   marker 14 00 06 00 08 00 + 4 constant bytes + crc(4) + compressed size(4) + uncompressed size(4) + name length(4)
+   + name (each byte has its two nibbles swapped) + the deflate data. The chunk named "PreviewPNG" inflates to a PNG. */
+function nibbleName(u8, from, len) { var s = ''; for (var i = 0; i < len; i++) { var c = u8[from + i]; s += String.fromCharCode(((c & 15) << 4) | (c >> 4)); } return s; }
+async function swPreviews(u8) {
+  var out = [], p = 0, hits = 0;
+  while (out.length < 4 && hits < 20000) {
+    p = u8.indexOf(0x14, p); if (p < 0) break;
+    if (u8[p + 1] !== 0 || u8[p + 2] !== 6 || u8[p + 3] !== 0 || u8[p + 4] !== 8 || u8[p + 5] !== 0) { p++; continue; }
+    hits++;
+    var o = p; p++;
+    if (o + 26 > u8.length) break;
+    var comp = u32(u8, o + 14), unc = u32(u8, o + 18), nl = u32(u8, o + 22);
+    if (nl < 1 || nl > 200 || o + 26 + nl > u8.length) continue;
+    var name = nibbleName(u8, o + 26, nl);
+    if (!/preview|thumb/i.test(name)) continue;
+    var st = o + 26 + nl;
+    if (comp < 8 || st + comp > u8.length) continue;
+    try {
+      var d = await inflateRaw(u8.subarray(st, st + comp));
+      findPngs(d, out); findJpegs(d, out); findBmps(d, out);
+    } catch (e) { /* a header copy, not a real chunk */ }
+  }
+  return out;
+}
+
+/* ---- Parasolid binary (.x_b, and the STREAM0.X_B stored inside Solid Edge files): point nodes (type 29) hold three big-endian doubles, in metres ---- */
+function parseXB(src) {
+  var u8 = src instanceof Uint8Array ? src : new Uint8Array(src), hd = -1, i, pts = [];
+  var h = dec(u8.subarray(0, Math.min(u8.length, 2000)));
+  hd = h.indexOf('END_OF_HEADER');
+  if (h.indexOf('PARASOLID') < 0 || hd < 0) throw err('bad', 'x_b');
+  var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  for (i = hd; i < u8.length - 40; i++) {
+    if (u8[i] !== 0 || u8[i + 1] !== 0x1d) continue;
+    var o = i + 16, x = dv.getFloat64(o), y = dv.getFloat64(o + 8), z = dv.getFloat64(o + 16);
+    if (isFinite(x + y + z) && Math.abs(x) < 100 && Math.abs(y) < 100 && Math.abs(z) < 100 && (x !== 0 || y !== 0 || z !== 0)) pts.push(x, y, z);
+  }
+  if (pts.length < 9) throw err('bad', 'x_b');
+  return { seg: [], pts: pts, approx: true };
+}
+
+/* ---- Parasolid text (.x_t): only the B-rep vertices can be read without the modeller's schema ---- */
+function parseXT(buf) {
+  var raw = dec(new Uint8Array(buf)), k = raw.indexOf('**END_OF_HEADER');
+  if (raw.indexOf('**PARASOLID') < 0 || k < 0) throw err('bad', 'x_t');
+  var t = raw.slice(raw.indexOf('\n', k) + 1).replace(/\r?\n/g, '');
+  var re = /(?:^| )29 (\d+) (\d+) 0 (\d+) (\d+) (\d+) (-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?) (-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?) (-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?)(?= \d)/g, m, pts = [];
+  while ((m = re.exec(t))) { var x = +m[6], y = +m[7], z = +m[8]; if (isFinite(x + y + z)) pts.push(x, y, z); }
+  var circ = false;
+  if (pts.length < 9) {
+    circ = true;
+    /* simple turned parts (discs, rings, shafts) have no stored vertices: sample the circular edges instead */
+    var F = '(-?(?:\\d+\\.?\\d*|\\.\\d+)(?:e-?\\d+)?)', sp = ' ', cre = new RegExp('(?:^| )31(?: 255)?(?: \\d+){7} [+-]' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function () { return F; }).join(sp) + '(?= |$)', 'g'), c;
+    while ((c = cre.exec(t))) {
+      var v = []; for (var q = 1; q <= 10; q++) v.push(+c[q]);
+      var R = v[9]; if (!(R > 0) || !isFinite(R)) continue;
+      var ax = v.slice(3, 6), rf = v.slice(6, 9);
+      var bx = [ax[1] * rf[2] - ax[2] * rf[1], ax[2] * rf[0] - ax[0] * rf[2], ax[0] * rf[1] - ax[1] * rf[0]];
+      for (var a = 0; a < 24; a++) { var cs = Math.cos(a * Math.PI / 12) * R, sn = Math.sin(a * Math.PI / 12) * R; pts.push(v[0] + cs * rf[0] + sn * bx[0], v[1] + cs * rf[1] + sn * bx[1], v[2] + cs * rf[2] + sn * bx[2]); }
+    }
+  }
+  if (pts.length < 9) throw err('bad', 'x_t');
+  return { seg: [], pts: pts, approx: true, circ: circ };
+}
+
+var API = {
+  parseSTL: parseSTL, parseOBJ: parseOBJ, parse3MF: parse3MF, parseDXF: parseDXF, parseSTEP: parseSTEP, parseIGES: parseIGES,
+  renderMesh: renderMesh, renderLines: renderLines, renderGeometry: renderGeometry, previewCandidates: previewCandidates,
+  parseCFB: parseCFB, swPreviews: swPreviews, parseXT: parseXT, parseXB: parseXB, dwgPreview: dwgPreview, zipEntries: zipEntries, SIZE: S
+};
+
+/* ---- file extension map ---- */
+var EXT = {
+  stl: 'mesh', obj: 'mesh', '3mf': 'mesh', step: 'step', stp: 'step', iges: 'iges', igs: 'iges', dxf: 'dxf',
+  sldprt: 'native', sldasm: 'native', slddrw: 'native', sldlfp: 'native', par: 'native', psm: 'native', asm: 'native', dft: 'native', pwd: 'native', dwg: 'native',
+  x_t: 'xt', x_b: 'xt'
+};
+var MAX_BYTES = { mesh: 200e6, step: 120e6, iges: 120e6, dxf: 120e6, native: 160e6, xt: 120e6 };
+function extOf(name) { var m = /\.([A-Za-z0-9_]+)$/.exec(name || ''); return m ? m[1].toLowerCase() : ''; }
+function isCadName(name) { return !!EXT[extOf(name)] && (name || '').indexOf('._') !== 0; }
+API.extOf = extOf; API.isCadName = isCadName; API.EXT = EXT;
+
+/* ---- browser entry: file -> {views:[canvas], kind, label} ---- */
+async function loadFile(file) {
+  var ext = extOf(file.name), fam = EXT[ext];
+  if (!fam) throw err('unsupported');
+  if (file.size > MAX_BYTES[fam]) throw err('toobig');
+  var buf = await file.arrayBuffer(), g, res, label, scaleOverride = 0;
+  /* Solid Edge parts keep a Parasolid model inside; its geometry is a better source than the embedded picture (often a texture or logo) */
+  if (fam === 'native' && /^(par|psm)$/.test(ext)) {
+    try {
+      var cf0 = parseCFB(new Uint8Array(buf)), xs = cf0 && cf0.filter(function (s0) { return /\.x_b$/i.test(s0.name); })[0];
+      if (xs) { g = parseXB(xs.read()); fam = 'xt'; scaleOverride = 1000; }
+    } catch (e0) { g = null; fam = EXT[ext]; }
+  }
+  if (fam === 'native') {
+    var u8n = new Uint8Array(buf), cands = previewCandidates(u8n, ext), best = null, bestArea = 0;
+    if (!cands.length && /^sld/.test(ext)) { try { cands = await swPreviews(u8n); } catch (e) { cands = []; } }
+    for (var i = 0; i < cands.length; i++) {
+      try {
+        var bm = await createImageBitmap(new Blob([cands[i].bytes], { type: cands[i].mime }));
+        var area = bm.width * bm.height;
+        if (bm.width >= 24 && bm.height >= 24 && area > bestArea) { if (best) best.close(); best = bm; bestArea = area; } else bm.close();
+      } catch (e) { /* not a decodable image */ }
+    }
+    if (!best) throw err('nopreview');
+    var c = document.createElement('canvas'), sc = Math.min(1, 320 / Math.max(best.width, best.height));
+    c.width = Math.max(1, Math.round(best.width * sc)); c.height = Math.max(1, Math.round(best.height * sc));
+    var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(best, 0, 0, c.width, c.height); best.close();
+    return { views: [c], kind: 'preview', label: 'תצוגה מוטמעת' };
+  }
+  if (fam === 'mesh') g = ext === 'stl' ? parseSTL(buf) : ext === 'obj' ? parseOBJ(buf) : await parse3MF(buf);
+  else if (fam === 'step') g = parseSTEP(buf);
+  else if (fam === 'iges') g = parseIGES(buf);
+  else if (fam === 'xt') { if (!g) g = ext === 'x_b' ? parseXB(buf) : parseXT(buf); }
+  else g = parseDXF(buf);
+  res = renderGeometry(g);
+  label = fam === 'xt' ? 'קירוב 3D' : res.kind === '3d' ? 'מודל 3D' : res.kind === 'wire' ? 'שלד 3D' : '2D';
+  var views = res.views.map(function (im) {
+    var cv = document.createElement('canvas'); cv.width = im.w; cv.height = im.h;
+    cv.getContext('2d').putImageData(new ImageData(im.data, im.w, im.h), 0, 0); return cv;
+  });
+  var dims = null; try { dims = dimsOf(g, scaleOverride || unitScale(fam, ext, buf)); } catch (e) { dims = null; }
+  return { views: views, kind: res.kind, label: label, dims: dims };
+}
+/* bounding-box extents (mm), largest first */
+function dimsOf(g, scale) {
+  if (g.circ) return null; /* sampled from circular edges: the stored values are not true coordinates */
+  var mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity], i, k, a;
+  function add(arr) { for (i = 0; i + 2 < arr.length; i += 3) for (k = 0; k < 3; k++) { var v = arr[i + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; } }
+  if (g.tris) add(g.tris); else { add(g.seg || []); add(g.pts || []); }
+  var d = [];
+  for (k = 0; k < 3; k++) { a = (mx[k] - mn[k]) * scale; if (isFinite(a)) d.push(a); }
+  if (d.length < 3) return null;
+  d.sort(function (x, y) { return y - x; });
+  return d[0] > 0 && d[0] < 20000 ? d : null;
+}
+function unitScale(fam, ext, buf) {
+  if (ext === 'x_t' || fam === 'xt') return 1000;
+  if (fam === 'step') {
+    var t = new TextDecoder('latin1').decode(new Uint8Array(buf, 0, Math.min(buf.byteLength, 4000000)));
+    if (/INCH/i.test(t)) return 25.4;
+    if (/SI_UNIT\(\$,\.METRE\.\)/i.test(t) && !/\.MILLI\.,\.METRE\./i.test(t)) return 1000;
+  }
+  return 1;
+}
+API.loadFile = loadFile;
+
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CAD = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+'use strict';
+var N = 64, TOP = 4, PDF_CAP = 3;
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+var IMG_RE = /\.(jpe?g|png|webp|gif|bmp|avif|svg)$/i;
+function $(id) { return document.getElementById(id); }
+var state = { token: 0, lib: [], libUrls: [], loading: false, isDemo: false, typesOff: {}, query: null, extras: [], resultUrls: [] };
+function imgs(n) { return n === 1 ? 'תמונה אחת' : n.toLocaleString('he-IL') + ' תמונות'; }
+function isImage(f) { return f && f.name.indexOf('._') !== 0 && ((f.type || '').indexOf('image/') === 0 || IMG_RE.test(f.name)); }
+function isPdf(f) { return f && f.name.indexOf('._') !== 0 && ((f.type || '') === 'application/pdf' || /\.pdf$/i.test(f.name)); }
+function isCad(f) { return !!(f && window.CAD && CAD.isCadName(f.name)); }
+/* ~$name.ext files are the temporary lock files that SolidWorks / Office leave next to an open document: never real content */
+function isLib(f) { return f.name.indexOf('~$') !== 0 && (isImage(f) || isPdf(f) || isCad(f)); }
+
+//<pure>
+function features(d) {
+  var P = N * N, k, p, x, y, i;
+  var br = [], bg = [], bb = [];
+  function push(px, py) { var j = (py * N + px) * 4; br.push(d[j]); bg.push(d[j + 1]); bb.push(d[j + 2]); }
+  for (k = 0; k < N; k++) { push(k, 0); push(k, N - 1); push(0, k); push(N - 1, k); }
+  function med(a) { a.sort(function (u, v) { return u - v; }); return a[a.length >> 1]; }
+  var R0 = med(br.slice()), G0 = med(bg.slice()), B0 = med(bb.slice());
+  /* Background: normally one color (the median of the border). A smooth gradient background (screenshots, studio shots)
+     is modelled from the four border lines, each median-filtered so a part touching the border does not count as background. */
+  function line(get) {
+    var raw = [], out = [], w = 4, q, c;
+    for (q = 0; q < N; q++) raw.push(get(q));
+    for (q = 0; q < N; q++) {
+      var o = [0, 0, 0];
+      for (c = 0; c < 3; c++) {
+        var win = [];
+        for (var z = Math.max(0, q - w); z <= Math.min(N - 1, q + w); z++) win.push(raw[z][c]);
+        win.sort(function (u, v) { return u - v; }); o[c] = win[win.length >> 1];
+      }
+      out.push(o);
+    }
+    return out;
+  }
+  var TL = line(function (q) { var j = q * 4; return [d[j], d[j + 1], d[j + 2]]; });
+  var BL = line(function (q) { var j = ((N - 1) * N + q) * 4; return [d[j], d[j + 1], d[j + 2]]; });
+  var LL = line(function (q) { var j = q * N * 4; return [d[j], d[j + 1], d[j + 2]]; });
+  var RL = line(function (q) { var j = (q * N + N - 1) * 4; return [d[j], d[j + 1], d[j + 2]]; });
+  var lo = [255, 255, 255], hi = [0, 0, 0];
+  [TL, BL, LL, RL].forEach(function (L) { L.forEach(function (v) { for (var c = 0; c < 3; c++) { if (v[c] < lo[c]) lo[c] = v[c]; if (v[c] > hi[c]) hi[c] = v[c]; } }); });
+  var grad = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) > 24;
+  var fg = new Uint8Array(P), cnt = 0;
+  for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+    p = y * N + x; i = p * 4;
+    var cr = R0, cg = G0, cb = B0;
+    if (grad) {
+      var u = x / (N - 1), v = y / (N - 1), t = TL[x], bt = BL[x], l = LL[y], r = RL[y], cc = [0, 0, 0];
+      for (var ch = 0; ch < 3; ch++) {
+        cc[ch] = (1 - u) * l[ch] + u * r[ch] + (1 - v) * t[ch] + v * bt[ch]
+          - ((1 - u) * (1 - v) * TL[0][ch] + u * (1 - v) * TL[N - 1][ch] + (1 - u) * v * BL[0][ch] + u * v * BL[N - 1][ch]);
+      }
+      cr = cc[0]; cg = cc[1]; cb = cc[2];
+    }
+    var dr = d[i] - cr, dg = d[i + 1] - cg, db = d[i + 2] - cb;
+    if (dr * dr + dg * dg + db * db > 3136) { fg[p] = 1; cnt++; }
+  }
+  var x0 = N, y0 = N, x1 = -1, y1 = -1;
+  if (cnt < P * 0.02 || cnt > P * 0.92) {
+    fg.fill(1); cnt = P; x0 = 0; y0 = 0; x1 = N - 1; y1 = N - 1;
+  } else {
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) if (fg[y * N + x]) {
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+  }
+  var bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+  var gray = new Float32Array(P);
+  for (p = 0; p < P; p++) { i = p * 4; gray[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; }
+  var hist = new Float32Array(54), occN = new Float32Array(256), occT = new Float32Array(256);
+  var gR = new Float32Array(9), gG = new Float32Array(9), gB = new Float32Array(9), gC = new Float32Array(9), gT = new Float32Array(9);
+  var edge = new Float32Array(128);
+  for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) {
+    p = y * N + x; i = p * 4;
+    var oc = Math.min(15, ((y - y0) * 16 / bh) | 0) * 16 + Math.min(15, ((x - x0) * 16 / bw) | 0);
+    var gc = Math.min(2, ((y - y0) * 3 / bh) | 0) * 3 + Math.min(2, ((x - x0) * 3 / bw) | 0);
+    occT[oc]++; gT[gc]++;
+    if (fg[p]) {
+      occN[oc]++; gC[gc]++; gR[gc] += d[i]; gG[gc] += d[i + 1]; gB[gc] += d[i + 2];
+      var r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn, v = mx, s = mx ? df / mx : 0;
+      if (s < 0.18 || v < 0.12) {
+        hist[Math.min(5, (v * 6) | 0)] += 1;
+      } else {
+        var h;
+        if (mx === r) h = ((g - b) / df) % 6; else if (mx === g) h = (b - r) / df + 2; else h = (r - g) / df + 4;
+        h *= 60; if (h < 0) h += 360;
+        var hf = h / 30 - 0.5, h0 = Math.floor(hf), t = hf - h0;
+        var a = ((h0 % 12) + 12) % 12, c = (a + 1) % 12, sv = (s > 0.5 ? 2 : 0) + (v > 0.55 ? 1 : 0);
+        hist[6 + a * 4 + sv] += 1 - t; hist[6 + c * 4 + sv] += t;
+      }
+    }
+    if (x > 0 && x < N - 1 && y > 0 && y < N - 1) {
+      var gx = -gray[p - N - 1] + gray[p - N + 1] - 2 * gray[p - 1] + 2 * gray[p + 1] - gray[p + N - 1] + gray[p + N + 1];
+      var gy = -gray[p - N - 1] - 2 * gray[p - N] - gray[p - N + 1] + gray[p + N - 1] + 2 * gray[p + N] + gray[p + N + 1];
+      var m = Math.sqrt(gx * gx + gy * gy);
+      if (m > 24) {
+        var ang = Math.atan2(gy, gx); if (ang < 0) ang += Math.PI; if (ang >= Math.PI) ang -= Math.PI;
+        var ob = Math.min(7, (ang / Math.PI * 8) | 0);
+        var ec = Math.min(3, ((y - y0) * 4 / bh) | 0) * 4 + Math.min(3, ((x - x0) * 4 / bw) | 0);
+        edge[ec * 8 + ob] += m;
+      }
+    }
+  }
+  var hs = 0; for (k = 0; k < 54; k++) hs += hist[k];
+  if (hs > 0) for (k = 0; k < 54; k++) hist[k] /= hs; else hist[0] = 1;
+  var occ = new Float32Array(256);
+  for (k = 0; k < 256; k++) occ[k] = occT[k] ? occN[k] / occT[k] : 0;
+  var gm = new Float32Array(27), gf = new Float32Array(9);
+  for (k = 0; k < 9; k++) {
+    gf[k] = gT[k] ? gC[k] / gT[k] : 0;
+    if (gC[k]) { gm[k * 3] = gR[k] / gC[k]; gm[k * 3 + 1] = gG[k] / gC[k]; gm[k * 3 + 2] = gB[k] / gC[k]; }
+  }
+  var en = 0;
+  for (k = 0; k < 128; k++) { edge[k] = Math.sqrt(edge[k]); en += edge[k] * edge[k]; }
+  en = Math.sqrt(en);
+  if (en > 0) for (k = 0; k < 128; k++) edge[k] /= en;
+  var asp = Math.min(5, Math.max(0.2, bw / bh));
+  /* flatness: share of the object's pixels that sit in the two most common (adjacent) brightness bands.
+     Flat plates and sheet parts score high, curved shaded bodies such as bottles and cylinders score low. */
+  var th = new Float32Array(16), tn = 0;
+  for (p = 0; p < P; p++) if (fg[p]) { th[Math.min(15, gray[p] / 16 | 0)]++; tn++; }
+  var flat = 0;
+  if (tn) { for (k = 0; k < 15; k++) { var w2 = th[k] + th[k + 1]; if (w2 > flat) flat = w2; } flat /= tn; }
+  return { flat: flat, nf: false, hist: hist, occ: occ, gm: gm, gf: gf, edge: edge, asp: asp };
+}
+
+var ENABLED = {};
+function similarity(a, b, so) {
+  var i, cs = 0, mn = 0, mx = 0, es = 0;
+  for (i = 0; i < 54; i++) cs += Math.sqrt(a.hist[i] * b.hist[i]);
+  /* a part photographed from the other side looks mirrored: silhouette and edges are compared as they are and mirrored, the best of the four counts */
+  var ss = 0, bestSE = -1, fx, fy, r, c, ob, esv, ssv;
+  for (fy = 0; fy < 2; fy++) for (fx = 0; fx < 2; fx++) {
+    mn = 0; mx = 0;
+    for (r = 0; r < 16; r++) for (c = 0; c < 16; c++) {
+      var u = a.occ[r * 16 + c], w = b.occ[(fy ? 15 - r : r) * 16 + (fx ? 15 - c : c)]; mn += u < w ? u : w; mx += u > w ? u : w;
+    }
+    ssv = mx ? mn / mx : 1; esv = 0;
+    for (r = 0; r < 4; r++) for (c = 0; c < 4; c++) for (ob = 0; ob < 8; ob++) {
+      var ob2 = (fx ^ fy) ? 7 - ob : ob;
+      esv += a.edge[(r * 4 + c) * 8 + ob] * b.edge[((fy ? 3 - r : r) * 4 + (fx ? 3 - c : c)) * 8 + ob2];
+    }
+    if (ssv + esv > bestSE) { bestSE = ssv + esv; ss = ssv; es = esv; }
+  }
+  var gsum = 0, gw = 0;
+  for (i = 0; i < 9; i++) {
+    var fa = a.gf[i], fb = b.gf[i];
+    if (fa > 0.15 || fb > 0.15) {
+      var wt = Math.max(fa, fb), sim = 0;
+      if (fa >= 0.05 && fb >= 0.05) {
+        var dr = a.gm[i * 3] - b.gm[i * 3], dg = a.gm[i * 3 + 1] - b.gm[i * 3 + 1], db = a.gm[i * 3 + 2] - b.gm[i * 3 + 2];
+        sim = Math.exp(-Math.sqrt(dr * dr + dg * dg + db * db) / 100);
+      }
+      gsum += wt * sim; gw += wt;
+    }
+  }
+  var gs = gw ? gsum / gw : 1;
+  var as = Math.min(a.asp, b.asp) / Math.max(a.asp, b.asp);
+  /* line renders (wireframes, 2D drawings) have no shading, so brightness flatness says nothing about them */
+  var P, W;
+  if (so && (a.nf || b.nf)) { P = { ss: ss, es: es, as: as }; W = { ss: 0.5, es: 0.35, as: 0.15 }; }
+  else if (so) { P = { ss: ss, es: es, as: as, fl: 1 - Math.abs(a.flat - b.flat) }; W = { ss: 0.42, es: 0.28, as: 0.10, fl: 0.20 }; }
+  else { P = { cs: cs, ss: ss, es: es, gs: gs, as: as }; W = { cs: 0.38, ss: 0.24, es: 0.18, gs: 0.14, as: 0.06 }; }
+  /* components the user switched off are dropped and the remaining weights are scaled back up to 100% */
+  var wsum = 0, wen = 0, k;
+  for (k in W) { wsum += W[k]; if (ENABLED[k] !== false) wen += W[k]; }
+  var all = !wen; if (all) wen = wsum;
+  var tot = 0, out = {};
+  for (k in W) { if (all || ENABLED[k] !== false) { out[k] = P[k] * W[k] * wsum / wen; tot += out[k]; } }
+  similarity.last = out;
+  return tot;
+}
+//</pure>
+
+/* An item may carry several rendered views (CAD); the best matching pair of views counts.
+   When either side comes from CAD, color is meaningless, so only shape is compared. */
+var GROUPS = [
+  ['תמונות ומסמכים', [['img', 'תמונות'], ['pdf', 'PDF']]],
+  ['SolidWorks', [['sldprt', 'SLDPRT'], ['sldasm', 'SLDASM'], ['slddrw', 'SLDDRW'], ['sldlfp', 'SLDLFP']]],
+  ['Solid Edge', [['par', 'PAR'], ['psm', 'PSM'], ['asm', 'ASM'], ['dft', 'DFT'], ['pwd', 'PWD']]],
+  ['תלת-ממד ניטרלי', [['step', 'STEP / STP'], ['iges', 'IGES / IGS'], ['x_t', 'X_T'], ['x_b', 'X_B'], ['stl', 'STL'], ['3mf', '3MF'], ['obj', 'OBJ']]],
+  ['שרטוטים דו-ממדיים', [['dxf', 'DXF'], ['dwg', 'DWG']]]
+];
+function catOf(it) {
+  if (it.page) return 'pdf';
+  if (!it.cad) return 'img';
+  var e = CAD.extOf(it.file.name);
+  return e === 'stp' ? 'step' : e === 'igs' ? 'iges' : e;
+}
+function renderTypes() {
+  var box = $('typeFilter'), cnt = {}, off = state.typesOff;
+  box.textContent = ''; box.hidden = false;
+  state.lib.forEach(function (it) { var c = catOf(it); cnt[c] = (cnt[c] || 0) + 1; });
+  var head = document.createElement('div'); head.className = 'th';
+  var t = document.createElement('span'); t.className = 'tl'; t.textContent = 'סוגי קבצים לחיפוש';
+  head.appendChild(t);
+  [['סמנו הכול', false], ['נקו הכול', true]].forEach(function (a) {
+    var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'linkbtn'; bt.textContent = a[0];
+    bt.addEventListener('click', function () {
+      GROUPS.forEach(function (g) { g[1].forEach(function (c) { if (a[1]) off[c[0]] = 1; else delete off[c[0]]; }); });
+      renderTypes(); runSearch();
+    });
+    head.appendChild(bt);
+  });
+  box.appendChild(head);
+  GROUPS.forEach(function (g) {
+    var row = document.createElement('div'); row.className = 'tg';
+    var gl = document.createElement('span'); gl.className = 'gl'; gl.textContent = g[0]; row.appendChild(gl);
+    g[1].forEach(function (c) {
+      var l = document.createElement('label'), i = document.createElement('input'), n = cnt[c[0]] || 0;
+      if (!n) l.className = 'zero';
+      i.type = 'checkbox'; i.checked = !off[c[0]];
+      i.addEventListener('change', function () { if (i.checked) delete off[c[0]]; else off[c[0]] = 1; runSearch(); });
+      var sm = document.createElement('small'); sm.textContent = n.toLocaleString('he-IL');
+      l.appendChild(i); l.appendChild(document.createTextNode(c[1])); l.appendChild(sm); row.appendChild(l);
+    });
+    box.appendChild(row);
+  });
+}
+var PERMS = [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]];
+/* Anything that comes from a CAD file has no reliable colour (geometry renders, or the stored preview of a model), so only shape counts.
+   Pictures and PDF pages compare shape and appearance. */
+function sim2(a, b) {
+  return similarity(a, b, !!(a.cad || b.cad || !$('useColor').checked));
+}
+function score(q, it) {
+  var qa = q.views || [q.feat], ia = it.views || [it.feat], best = 0, i, j;
+  if (qa.length === 4 && ia.length === 4) {
+    /* two 3D models: the three orthographic views are matched under any axis permutation (models differ in which axis is "up"),
+       plus the isometric view against the isometric view */
+    var m = [];
+    for (i = 1; i < 4; i++) { m[i] = []; for (j = 1; j < 4; j++) m[i][j] = sim2(qa[i], ia[j]); }
+    PERMS.forEach(function (pm) { var v = (m[1][pm[0]] + m[2][pm[1]] + m[3][pm[2]]) / 3; if (v > best) best = v; });
+    return 0.8 * best + 0.2 * sim2(qa[0], ia[0]);
+  }
+  for (i = 0; i < qa.length; i++) for (j = 0; j < ia.length; j++) {
+    /* a picture against a 3D model: the model's isometric render is the natural counterpart of a picture, the flat views are looser matches */
+    var wv = (qa.length === 4 && i > 0) || (ia.length === 4 && j > 0) ? 0.92 : 1;
+    var v2 = wv * sim2(qa[i], ia[j]); if (v2 > best) best = v2;
+  }
+  return best;
+}
+/* How much each component added to the similarity (same logic as score(), but keeps the parts of the winning comparison) */
+var PKEYS = ['cs', 'ss', 'es', 'gs', 'as', 'fl'];
+function pAdd(a, b, k) { var o = {}; PKEYS.forEach(function (x) { var v = (a[x] || 0) + (b[x] || 0) * k; if (v) o[x] = v; }); return o; }
+function pScale(a, k) { return pAdd({}, a, k); }
+function simParts(a, b) { var v = sim2(a, b), p = {}; PKEYS.forEach(function (x) { if (similarity.last[x] != null) p[x] = similarity.last[x]; }); return { v: v, p: p }; }
+function scoreParts(q, it) {
+  var qa = q.views || [q.feat], ia = it.views || [it.feat], best = { v: -1, p: {} }, i, j;
+  if (qa.length === 4 && ia.length === 4) {
+    var m = [];
+    for (i = 1; i < 4; i++) { m[i] = []; for (j = 1; j < 4; j++) m[i][j] = simParts(qa[i], ia[j]); }
+    var bp = null, bv = -1;
+    PERMS.forEach(function (pm) { var v = (m[1][pm[0]].v + m[2][pm[1]].v + m[3][pm[2]].v) / 3; if (v > bv) { bv = v; bp = pm; } });
+    var iso = simParts(qa[0], ia[0]), acc = {};
+    for (i = 0; i < 3; i++) acc = pAdd(acc, m[i + 1][bp[i]].p, 1 / 3);
+    return pAdd(pScale(acc, 0.8), iso.p, 0.2);
+  }
+  for (i = 0; i < qa.length; i++) for (j = 0; j < ia.length; j++) {
+    var wv = (qa.length === 4 && i > 0) || (ia.length === 4 && j > 0) ? 0.92 : 1, r = simParts(qa[i], ia[j]);
+    if (wv * r.v > best.v) best = { v: wv * r.v, p: pScale(r.p, wv) };
+  }
+  return best.p;
+}
+function scoreAllParts(it, total) {
+  var q = state.query, acc = scoreParts(q, it), n = 1;
+  state.extras.forEach(function (x) { if (x.feat) { acc = pAdd(acc, scoreParts(x, it), 1); n++; } });
+  acc = pScale(acc, 1 / n);
+  var sum = 0; PKEYS.forEach(function (k) { sum += acc[k] || 0; });
+  return sum > 0 ? pScale(acc, total / sum) : acc;
+}
+var PLAB = { cs: 'צבע', ss: 'צורה', es: 'קווי מתאר', gs: 'פריסת צבעים', as: 'יחס צלעות', fl: 'הצללה' };
+function canvasBlob(c) { return new Promise(function (res) { c.toBlob(res, 'image/png'); }); }
+function cadIssue(e, ext) {
+  var c = e && e.code;
+  if (c === 'parasolid' || c === 'nopreview' || c === 'toobig' || c === 'bad') return c + '|' + ext;
+  return null;
+}
+function issueText(key, n, names) {
+  var parts = key.split('|'), code = parts[0], ext = parts[1].toUpperCase();
+  var files = n === 1 ? 'קובץ ' + ext + ' אחד' : n + ' קבצי ' + ext;
+  if (code === 'parasolid') return files + ' לא נקרא: Parasolid הוא פורמט סגור. ייצאו ל-STEP או ל-STL.';
+  if (code === 'nopreview') return (names && names.length ? names.slice(0, 4).join(', ') + (names.length > 4 ? ' ועוד' : '') + ': ' : files + ': ') + 'אין בקובץ תמונה מקדימה, ולכן אי אפשר להציג אותו (לרוב חלק מיובא מ-STEP). אם יש בתיקייה את קובץ ה-STEP או ה-STL שלו, הוא כבר נכלל בחיפוש. אחרת פתחו אותו ב-' + (/\.(par|psm|asm|dft|pwd)$/i.test((names && names[0]) || '') ? 'Solid Edge' : 'SolidWorks') + ' ושמרו מחדש, או ייצאו ממנו STEP / STL.';
+  if (code === 'toobig') return files + ' גדול מדי לעיבוד בדפדפן.';
+  return files + ' לא פוענח (קובץ פגום או גרסה שלא נתמכת). נסו לייצא ל-STEP / STL.';
+}
+
+function newCtx() {
+  var c = document.createElement('canvas'); c.width = N; c.height = N;
+  return c.getContext('2d', { willReadFrequently: true });
+}
+var mainCtx = newCtx();
+
+async function extract(file, ctx) {
+  var src, w, h, cleanup = function () {};
+  try {
+    var bm = await createImageBitmap(file);
+    src = bm; w = bm.width; h = bm.height; cleanup = function () { bm.close(); };
+  } catch (e) {
+    var url = URL.createObjectURL(file), im = new Image();
+    im.src = url;
+    try { await im.decode(); } catch (e2) { URL.revokeObjectURL(url); throw e2; }
+    src = im; w = im.naturalWidth; h = im.naturalHeight; cleanup = function () { URL.revokeObjectURL(url); };
+  }
+  if (!w || !h) { cleanup(); throw new Error('empty'); }
+  try { return drawFeat(src, ctx); } finally { cleanup(); }
+}
+var HR = 192, hiCv = null, hiCtx = null;
+/* background colour at (x, y), interpolated from the four border lines (handles the soft gradients of CAD screenshots) */
+function bgModel(d, W) {
+  function line(idx) {
+    var a = [], k, j, c;
+    for (k = 0; k < W; k++) { var i = idx(k) * 4; a.push([d[i], d[i + 1], d[i + 2]]); }
+    return a.map(function (_, k) {
+      var r = [[], [], []];
+      for (j = Math.max(0, k - 4); j <= Math.min(W - 1, k + 4); j++) for (c = 0; c < 3; c++) r[c].push(a[j][c]);
+      return r.map(function (v) { v.sort(function (m, n) { return m - n; }); return v[v.length >> 1]; });
+    });
+  }
+  var T = line(function (k) { return k; }), B = line(function (k) { return (W - 1) * W + k; }), L = line(function (k) { return k * W; }), R = line(function (k) { return k * W + W - 1; });
+  return function (x, y, c) {
+    var u = x / (W - 1), v = y / (W - 1);
+    return (1 - u) * L[y][c] + u * R[y][c] + (1 - v) * T[x][c] + v * B[x][c]
+      - ((1 - u) * (1 - v) * T[0][c] + u * (1 - v) * T[W - 1][c] + (1 - u) * v * B[0][c] + u * v * B[W - 1][c]);
+  };
+}
+/* The picture is first drawn at higher resolution so that the object can be cropped tightly (small objects on big
+   backgrounds would otherwise shrink to a few pixels) and so that line drawings with an empty (white) inside can be
+   filled in: without that, a hidden-line drawing of a part has almost no "object" pixels to compare. */
+/* Drawing sheets (SLDDRW, DWG, PDF drawings) carry a border frame and a title block that look the same in every drawing.
+   When a frame is found, only the area inside it, without the title-block strip, is compared. */
+var shCv = null;
+function sheetCrop(src) {
+  var w0 = src.width || src.naturalWidth, h0 = src.height || src.naturalHeight;
+  if (!w0 || !h0) return null;
+  var sc = 300 / Math.max(w0, h0), w = Math.max(40, Math.round(w0 * sc)), h = Math.max(40, Math.round(h0 * sc));
+  if (!shCv) shCv = document.createElement('canvas');
+  shCv.width = w; shCv.height = h;
+  var c = shCv.getContext('2d', { willReadFrequently: true });
+  c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.drawImage(src, 0, 0, w, h);
+  var d = c.getImageData(0, 0, w, h).data, row = new Float32Array(h), col = new Float32Array(w), x, y;
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    var i = (y * w + x) * 4;
+    if (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 < 195) { row[y]++; col[x]++; }
+  }
+  for (y = 0; y < h; y++) row[y] /= w; for (x = 0; x < w; x++) col[x] /= h;
+  var T = 0.6, bw = Math.round(w * 0.15), bh = Math.round(h * 0.15);
+  function scan(arr, from, to, step) { for (var i = from; i !== to; i += step) if (arr[i] > T) return i; return -1; }
+  var top = scan(row, 0, bh, 1), bot = scan(row, h - 1, h - 1 - bh, -1), lef = scan(col, 0, bw, 1), rig = scan(col, w - 1, w - 1 - bw, -1);
+  if ((top >= 0) + (bot >= 0) + (lef >= 0) + (rig >= 0) < 3) return null;
+  /* move past the line's thickness */
+  var m = 3;
+  var x0 = lef >= 0 ? lef : 0, x1 = rig >= 0 ? rig : w - 1, y0 = top >= 0 ? top : 0, y1 = bot >= 0 ? bot : h - 1;
+  while (x0 < x1 && col[x0] > T) x0++; while (x1 > x0 && col[x1] > T) x1--;
+  while (y0 < y1 && row[y0] > T) y0++; while (y1 > y0 && row[y1] > T) y1--;
+  x0 += m; y0 += m; x1 -= m; y1 -= m;
+  if (bot >= 0) y1 -= Math.round((y1 - y0) * 0.24);
+  if (x1 - x0 < w * 0.3 || y1 - y0 < h * 0.2) return null;
+  var out = document.createElement('canvas'); out.width = x1 - x0; out.height = y1 - y0;
+  var oc = out.getContext('2d'); oc.fillStyle = '#fff'; oc.fillRect(0, 0, out.width, out.height);
+  oc.drawImage(shCv, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
+}
+function drawFeatSheet(src, ctx, noFill) {
+  var cr = null; try { cr = sheetCrop(src); } catch (e) { cr = null; }
+  var f = drawFeat(cr || src, ctx, noFill);
+  if (cr) { f.sheet = true; f.nf = true; }
+  return f;
+}
+function cadFeats(cr, ctx) {
+  var nf = cr.kind === 'wire' || cr.kind === '2d';
+  return cr.views.map(function (cv) { var f = cr.kind === 'preview' ? drawFeatSheet(cv, ctx) : drawFeat(cv, ctx); f.cad = true; if (nf) f.nf = true; return f; });
+}
+function drawFeat(src, ctx, noFill) {
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, N, N);
+  ctx.imageSmoothingQuality = 'high';
+  var sx = 0, sy = 0, sw = HR, sh = HR, drawn = false;
+  try {
+    if (!hiCv) { hiCv = document.createElement('canvas'); hiCv.width = hiCv.height = HR; hiCtx = hiCv.getContext('2d', { willReadFrequently: true }); }
+    hiCtx.fillStyle = '#fff'; hiCtx.fillRect(0, 0, HR, HR); hiCtx.imageSmoothingQuality = 'high';
+    hiCtx.drawImage(src, 0, 0, HR, HR);
+    var im = hiCtx.getImageData(0, 0, HR, HR), d = im.data, P2 = HR * HR, k, x, y;
+    var bgAt = bgModel(d, HR);
+    var m = new Uint8Array(P2), cnt = 0, x0 = HR, y0 = HR, x1 = -1, y1 = -1;
+    for (k = 0; k < P2; k++) {
+      x = k % HR; y = (k / HR) | 0;
+      var dr = d[k * 4] - bgAt(x, y, 0), dg = d[k * 4 + 1] - bgAt(x, y, 1), db = d[k * 4 + 2] - bgAt(x, y, 2);
+      if (dr * dr + dg * dg + db * db > 1600) {
+        m[k] = 1; cnt++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+    if (cnt > P2 * 0.0015 && cnt < P2 * 0.7) {
+      /* enclosed background (not reachable from the border) = the inside of an outline-only drawing */
+      var seen = new Uint8Array(P2), stack = [], enc = 0;
+      for (x = 0; x < HR; x++) { stack.push(x, (HR - 1) * HR + x); }
+      for (y = 0; y < HR; y++) { stack.push(y * HR, y * HR + HR - 1); }
+      while (stack.length) {
+        var q = stack.pop(); if (seen[q] || m[q]) continue; seen[q] = 1;
+        var qx = q % HR; if (qx > 0) stack.push(q - 1); if (qx < HR - 1) stack.push(q + 1); if (q >= HR) stack.push(q - HR); if (q < P2 - HR) stack.push(q + HR);
+      }
+      for (k = 0; k < P2; k++) if (!m[k] && !seen[k]) enc++;
+      var fillIn = !noFill && enc > cnt * 1.5;
+      /* the background (reachable from the border) becomes plain white, so gradients and tinted backgrounds cannot disturb the comparison */
+      for (k = 0; k < P2; k++) {
+        if (seen[k]) { d[k * 4] = 255; d[k * 4 + 1] = 255; d[k * 4 + 2] = 255; }
+        else if (fillIn && !m[k]) { d[k * 4] = 185; d[k * 4 + 1] = 185; d[k * 4 + 2] = 185; }
+      }
+      hiCtx.putImageData(im, 0, 0);
+      var mx = Math.round((x1 - x0 + 1) * 0.04) + 2, my = Math.round((y1 - y0 + 1) * 0.04) + 2;
+      x0 = Math.max(0, x0 - mx); y0 = Math.max(0, y0 - my); x1 = Math.min(HR - 1, x1 + mx); y1 = Math.min(HR - 1, y1 + my);
+      /* a square window around the object, so that its proportions survive the 64 x 64 reduction */
+      var side = Math.max(x1 - x0 + 1, y1 - y0 + 1);
+      sx = Math.round((x0 + x1 + 1) / 2 - side / 2); sy = Math.round((y0 + y1 + 1) / 2 - side / 2); sw = side; sh = side;
+    }
+    var cx0 = Math.max(0, sx), cy0 = Math.max(0, sy), cx1 = Math.min(HR, sx + sw), cy1 = Math.min(HR, sy + sh), kf = N / sw;
+    ctx.drawImage(hiCv, cx0, cy0, cx1 - cx0, cy1 - cy0, (cx0 - sx) * kf, (cy0 - sy) * kf, (cx1 - cx0) * kf, (cy1 - cy0) * kf); drawn = true;
+  } catch (e) { drawn = false; }
+  if (!drawn) ctx.drawImage(src, 0, 0, N, N);
+  return features(ctx.getImageData(0, 0, N, N).data);
+}
+
+/* Each PDF page is rendered to a small canvas, used both for the features and as the thumbnail. */
+async function pageText(page) {
+  var tc = await page.getTextContent(), a = [];
+  tc.items.forEach(function (t) { if (t.str && t.str.trim()) a.push(t.str.trim()); });
+  return a.join(' ').slice(0, 6000);
+}
+/* approximate part size from a drawing: the three largest distinct plain numbers (1..5000) on page 1 */
+function pdfDims(text) {
+  var seen = {}, v = [];
+  (text.match(/(?:^|\s)\d{1,4}(?:[.,]\d{1,3})?(?=\s|$)/g) || []).forEach(function (m) {
+    var n = parseFloat(m.trim().replace(',', '.'));
+    if (n >= 1 && n <= 5000 && !seen[n]) { seen[n] = 1; v.push(n); }
+  });
+  v.sort(function (a, b) { return b - a; });
+  return v.length >= 2 ? v.slice(0, 3) : null;
+}
+async function readPdf(file, ctx, cap) {
+  if (window.pdfjsReady) await window.pdfjsReady;
+  if (!window.pdfjsLib) throw new Error('nopdf');
+  var data = new Uint8Array(await file.arrayBuffer());
+  var task = pdfjsLib.getDocument({ data: data, isEvalSupported: false, verbosity: 0 });
+  var doc = await task.promise;
+  var total = doc.numPages, n = Math.min(total, cap), pages = [], pdfText = '';
+  try {
+    for (var p = 1; p <= n; p++) {
+      try {
+        var page = await doc.getPage(p);
+        var v0 = page.getViewport({ scale: 1 });
+        var vp = page.getViewport({ scale: 320 / Math.max(v0.width, v0.height) });
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(vp.width)); c.height = Math.max(1, Math.round(vp.height));
+        var cx = c.getContext('2d');
+        cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvas: c, canvasContext: cx, viewport: vp }).promise;
+        var feat = drawFeatSheet(c, ctx, true);
+        var blob = await new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.82); });
+        if (p === 1 && !pdfText) { try { pdfText = await pageText(page); } catch (e) { pdfText = ''; } }
+        if (blob) pages.push({ page: p, feat: feat, blob: blob });
+        page.cleanup();
+      } catch (e) { /* skip a page that fails to render */ }
+    }
+  } finally { try { task.destroy(); } catch (e) { /* already closed */ } }
+  if (!pages.length) throw new Error('nopages');
+  return { pages: pages, total: total, text: pdfText, dims: pdfDims(pdfText) };
+}
+
+/* Show a blob in an <img>. Some embedded viewers block blob: images; then the same bytes are loaded as a data: URL. */
+function setImg(im, blob, url) {
+  im.onerror = function () {
+    im.onerror = null;
+    var r = new FileReader(); r.onload = function () { im.src = r.result; }; r.readAsDataURL(blob);
+  };
+  im.src = url;
+}
+/* ---------- library ---------- */
+function setStatus(text, kind) { var s = $('libStatus'); s.textContent = text; s.className = 'status' + (kind ? ' ' + kind : ''); }
+function clearLibrary() {
+  state.libUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+  state.libUrls = []; state.lib = []; state.fam = {}; state.typesOff = {};
+  $('libThumbs').textContent = ''; $('libIssues').hidden = true;
+}
+function renderThumbs() {
+  var box = $('libThumbs'); box.textContent = '';
+  var show = state.lib.slice(0, 10);
+  show.forEach(function (it) {
+    var bl = it.blob || it.file, u = URL.createObjectURL(bl); state.libUrls.push(u);
+    var t = document.createElement('div'); t.className = 't';
+    var im = document.createElement('img'); setImg(im, bl, u); im.alt = ''; t.appendChild(im); box.appendChild(t);
+  });
+  if (state.lib.length > show.length) {
+    var m = document.createElement('span'); m.className = 'more'; m.textContent = 'ועוד ' + (state.lib.length - show.length).toLocaleString('he-IL');
+    box.appendChild(m);
+  }
+}
+/* ---------- persistent cache (IndexedDB, in this browser only): analysed files are skipped on the next load ---------- */
+var CACHE_VER = 'c1', cacheP = null;
+function cacheDB() {
+  if (!cacheP) cacheP = new Promise(function (res) {
+    try {
+      var rq = indexedDB.open('spf-cache', 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore('e'); };
+      rq.onsuccess = function () { res(rq.result); };
+      rq.onerror = rq.onblocked = function () { res(null); };
+    } catch (e) { res(null); }
+  });
+  return cacheP;
+}
+function cacheReq(mode, fn) {
+  return cacheDB().then(function (db) {
+    if (!db) return null;
+    return new Promise(function (res) {
+      try { var tx = db.transaction('e', mode), r = fn(tx.objectStore('e')); tx.oncomplete = function () { res(r && r.result); }; tx.onerror = tx.onabort = function () { res(null); }; }
+      catch (e) { res(null); }
+    });
+  }, function () { return null; });
+}
+function cacheGet(k) { return cacheReq('readonly', function (st) { return st.get(k); }); }
+function cachePut(k, v) { return cacheReq('readwrite', function (st) { return st.put(v, k); }); }
+function cacheClear() { return cacheReq('readwrite', function (st) { return st.clear(); }); }
+function cacheKey(f, name) { return CACHE_VER + '|' + PDF_CAP + '|' + name + '|' + f.size + '|' + f.lastModified; }
+
+async function loadLibrary(files, opts) {
+  var demo = !!(opts && opts.demo);
+  var token = ++state.token;
+  clearLibrary();
+  state.isDemo = demo; state.loading = true;
+  if (!demo && state.query && state.query.demo) clearQuery();
+  $('demoNote').hidden = !demo;
+  if (!files.length) {
+    state.loading = false;
+    $('libProgress').hidden = true;
+    setStatus('לא נמצאו קבצי תמונה, PDF או CAD בבחירה. נסו תיקייה עם קבצי JPG, PNG, PDF, STEP, STL, DXF או קבצי SolidWorks / Solid Edge.', 'warn');
+    runSearch(); return;
+  }
+  var total = files.length, hits = 0, done = 0, failed = 0, out = [], pdfFiles = 0, pdfPages = 0, cut = 0, cadCount = 0, issues = {}, issueFiles = {};
+  var queue = files.map(function (f) { return { file: f, name: f.webkitRelativePath || f.name, feat: null }; });
+  $('libProgress').hidden = false;
+  function progress() {
+    $('libBar').style.width = Math.round(done / total * 100) + '%';
+    setStatus('מעבד ' + done.toLocaleString('he-IL') + ' מתוך ' + total.toLocaleString('he-IL') + ' קבצים');
+  }
+  progress();
+  async function worker() {
+    var ctx = newCtx();
+    while (queue.length) {
+      if (token !== state.token) return;
+      var it = queue.shift();
+      var ck = demo ? null : cacheKey(it.file, it.name), rec = ck ? await cacheGet(ck) : null;
+      if (rec && rec.k) hits++; else rec = null;
+      if (!rec) {
+        try {
+          if (isPdf(it.file)) {
+            var r = await readPdf(it.file, ctx, PDF_CAP);
+            rec = { k: 'pdf', pages: r.pages, total: r.total, text: r.text, dims: r.dims };
+          } else if (isCad(it.file)) {
+            var cr = await CAD.loadFile(it.file), vws = cadFeats(cr, ctx);
+            rec = { k: 'cad', views: vws, dims: cr.dims, blob: await canvasBlob(cr.views[0]), tag: CAD.extOf(it.file.name).toUpperCase() + ' · ' + cr.label };
+          } else rec = { k: 'img', feat: await extract(it.file, ctx) };
+        } catch (e) {
+          var ik0 = isCad(it.file) ? cadIssue(e, CAD.extOf(it.file.name)) : null;
+          rec = ik0 ? { k: 'issue', ik: ik0 } : { k: 'fail' };
+        }
+        if (ck && rec.k !== 'fail') cachePut(ck, rec);
+      }
+      if (rec.k === 'pdf') {
+        rec.pages.forEach(function (pg) {
+          out.push({ file: it.file, blob: pg.blob, page: pg.page, name: it.name + ' · עמוד ' + pg.page, feat: pg.feat, text: rec.text, dims: rec.dims, dimsSrc: 'pdf' });
+        });
+        pdfFiles++; pdfPages += rec.pages.length; if (rec.total > PDF_CAP) cut++;
+      } else if (rec.k === 'cad') {
+        it.views = rec.views; it.feat = it.views[0]; it.cad = true; it.dims = rec.dims; it.dimsSrc = 'cad'; it.blob = rec.blob; it.tag = rec.tag;
+        out.push(it); cadCount++;
+      } else if (rec.k === 'img') { it.feat = rec.feat; out.push(it); }
+      else if (rec.k === 'issue') { issues[rec.ik] = (issues[rec.ik] || 0) + 1; (issueFiles[rec.ik] = issueFiles[rec.ik] || []).push(it.name.split('/').pop()); }
+      else failed++;
+      done++;
+      if (done % 6 === 0 || done === total) progress();
+    }
+  }
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if (token !== state.token) return;
+  out.sort(function (a, b) { return a.name.localeCompare(b.name, 'en', { numeric: true }); });
+  buildFamilies(out);
+  state.lib = out; state.loading = false; state.typesOff = {}; renderTypes();
+  $('libProgress').hidden = true;
+  var picCount = out.length - pdfPages - cadCount, parts = [];
+  if (picCount) parts.push(imgs(picCount));
+  if (pdfPages) parts.push((pdfPages === 1 ? 'עמוד PDF אחד' : pdfPages.toLocaleString('he-IL') + ' עמודי PDF') + ' מתוך ' + (pdfFiles === 1 ? 'קובץ אחד' : pdfFiles + ' קבצים'));
+  if (cadCount) parts.push(cadCount === 1 ? 'קובץ CAD אחד' : cadCount.toLocaleString('he-IL') + ' קבצי CAD');
+  var ready = (pdfPages || cadCount) ? 'מוכנים' : (picCount === 1 ? 'מוכנה' : 'מוכנות');
+  var msg = out.length ? parts.join(' ו-') + ' ' + ready + ' לחיפוש.' : 'לא נמצא תוכן לחיפוש.';
+  if (hits) msg += ' ' + (hits === 1 ? 'קובץ אחד נטען' : hits.toLocaleString('he-IL') + ' קבצים נטענו') + ' מהזיכרון.';
+  if (cut) msg += ' בכל PDF ארוך נסרקו ' + PDF_CAP + ' העמודים הראשונים.';
+  if (failed) msg += ' ' + (failed === 1 ? 'קובץ אחד לא נקרא' : failed + ' קבצים לא נקראו') + (window.pdfjsLib ? ' (פורמט לא נתמך או קובץ פגום).' : ' (רכיב ה-PDF לא נטען).');
+  setStatus(msg, out.length ? '' : 'warn');
+  var ul = $('libIssues'); ul.textContent = '';
+  Object.keys(issues).forEach(function (k) { var li = document.createElement('li'); li.textContent = issueText(k, issues[k], issueFiles[k]); ul.appendChild(li); });
+  ul.hidden = !ul.firstChild;
+  renderThumbs();
+  runSearch();
+}
+
+/* ---------- query ---------- */
+function setQName(name, label) {
+  var n = $('qName'); n.textContent = '';
+  var a = document.createElement('bdi'); a.textContent = name; n.appendChild(a);
+  if (label) { n.appendChild(document.createTextNode(' · ')); var b = document.createElement('bdi'); b.textContent = label; n.appendChild(b); }
+}
+function clearQuery() {
+  if (state.query) URL.revokeObjectURL(state.query.url);
+  clearExtras();
+  state.query = null;
+  $('qImg').hidden = true; $('qImg').removeAttribute('src');
+  $('qEmpty').hidden = false; $('qName').textContent = ''; $('queryNote').hidden = true; $('queryMsg').textContent = '';
+}
+var MAX_EXTRA = 6; $('maxX').textContent = MAX_EXTRA + ' תמונות';
+function clearExtras() { state.extras.forEach(function (x) { if (x.url) URL.revokeObjectURL(x.url); }); state.extras = []; renderExtras(); }
+function renderExtras() {
+  var box = $('qExtras'); box.textContent = '';
+  state.extras.forEach(function (x) {
+    var d = document.createElement('div'); d.className = 'qx';
+    if (x.url) { var im = document.createElement('img'); setImg(im, x.blob, x.url); im.alt = x.file.name; d.appendChild(im); }
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.title = 'הסרה'; b.setAttribute('aria-label', 'הסרת ' + x.file.name);
+    b.addEventListener('click', function () { state.extras = state.extras.filter(function (y) { return y !== x; }); if (x.url) URL.revokeObjectURL(x.url); renderExtras(); runSearch(); });
+    d.appendChild(b); box.appendChild(d);
+  });
+  $('addQBtn').disabled = !state.query || state.extras.length >= MAX_EXTRA;
+  $('extraDrop').classList.toggle('off', !state.query || state.extras.length >= MAX_EXTRA);
+}
+async function addExtra(file) {
+  if (!state.query || state.extras.length >= MAX_EXTRA) return;
+  var main = state.query, pdf = isPdf(file), cad = isCad(file), x = { file: file, cad: cad, feat: null, views: null, url: '', blob: null };
+  try {
+    if (cad) {
+      var cr = await CAD.loadFile(file);
+      x.views = cadFeats(cr, mainCtx); x.feat = x.views[0]; x.blob = await canvasBlob(cr.views[0]);
+    } else if (pdf) {
+      var r = await readPdf(file, mainCtx, 1); x.feat = r.pages[0].feat; x.blob = r.pages[0].blob;
+    } else { x.blob = file; x.feat = await extract(file, mainCtx); }
+  } catch (e) { $('queryMsg').textContent = 'לא הצלחתי לקרוא את התמונה הנוספת: ' + file.name; return; }
+  if (state.query !== main || state.extras.length >= MAX_EXTRA) return;
+  x.url = URL.createObjectURL(x.blob); state.extras.push(x); renderExtras(); runSearch();
+}
+/* the general match: the mean of the match against every search picture (the main one and the extra angles) */
+function scoreAll(it) {
+  var q = state.query, sum = score(q, it), n = 1;
+  state.extras.forEach(function (x) { if (x.feat) { sum += score(x, it); n++; } });
+  return sum / n;
+}
+async function setQuery(file, opts) {
+  clearQuery();
+  var pdf = isPdf(file), cad = isCad(file);
+  var q = { file: file, page: pdf ? 1 : 0, url: '', feat: null, views: null, cad: cad, demo: !!(opts && opts.demo) };
+  state.query = q;
+  setQName(file.name, pdf ? 'עמוד 1' : ''); $('queryNote').hidden = !q.demo;
+  runSearch();
+  try {
+    if (cad) {
+      var cr = await CAD.loadFile(file);
+      if (state.query !== q) return;
+      q.views = cadFeats(cr, mainCtx); q.feat = q.views[0];
+      q.blob = await canvasBlob(cr.views[0]); q.url = URL.createObjectURL(q.blob);
+      if (state.query !== q) { URL.revokeObjectURL(q.url); return; }
+      setQName(file.name, cr.label);
+    } else if (pdf) {
+      var r = await readPdf(file, mainCtx, 1);
+      if (state.query !== q) return;
+      q.feat = r.pages[0].feat; q.blob = r.pages[0].blob; q.url = URL.createObjectURL(q.blob);
+    } else {
+      q.blob = file; q.url = URL.createObjectURL(file);
+    }
+    setImg($('qImg'), q.blob, q.url); $('qImg').hidden = false; $('qEmpty').hidden = true; renderExtras();
+    if (!pdf && !cad) q.feat = await extract(file, mainCtx);
+  } catch (e) {
+    if (state.query === q && cad) { var ck = cadIssue(e, CAD.extOf(file.name)); $('queryMsg').textContent = ck ? issueText(ck, 1) : 'לא הצלחתי לקרוא את קובץ ה-CAD הזה.'; return; }
+    if (state.query === q) $('queryMsg').textContent = pdf && !window.pdfjsLib
+      ? 'רכיב ה-PDF לא נטען, ולכן אי אפשר לקרוא את הקובץ.'
+      : 'לא הצלחתי לקרוא את הקובץ הזה. נסו תמונה (JPG, PNG, WebP) או PDF תקין.';
+    return;
+  }
+  if (state.query === q) runSearch();
+}
+
+/* ---------- search + render ---------- */
+function showEmpty(text) {
+  var box = $('results'); box.textContent = '';
+  var d = document.createElement('div'); d.className = 'empty'; d.textContent = text; box.appendChild(d);
+}
+/* ---------- families (same file name, different formats), size, text ---------- */
+function stemOf(it) { var n = it.file.name.replace(/\.[^.]+$/, ''); return n.toLowerCase(); }
+function buildFamilies(items) {
+  var fam = {};
+  items.forEach(function (it) {
+    var k = it.stem = stemOf(it), f = fam[k] || (fam[k] = { members: [], dims: null, dimsSrc: '', text: k });
+    f.members.push(it);
+    if (it.dims && (!f.dims || (it.dimsSrc === 'cad' && f.dimsSrc !== 'cad'))) { f.dims = it.dims; f.dimsSrc = it.dimsSrc; }
+    if (it.text && f.text.indexOf(it.text.toLowerCase()) < 0) f.text += ' ' + it.text.toLowerCase();
+  });
+  state.fam = fam;
+}
+function userDims() {
+  if (!$('useSize').checked) return [];
+  var v = ['dimA', 'dimB', 'dimC'].map(function (id) { return parseFloat($(id).value); }).filter(function (x) { return x > 0; });
+  v.sort(function (a, b) { return b - a; }); return v;
+}
+/* 0..1 closeness of two sorted size lists (compares as many values as the user entered) */
+function sizeFit(u, d) {
+  var n = Math.min(u.length, d.length), sum = 0, worst = 1;
+  for (var i = 0; i < n; i++) { var r = Math.min(u[i], d[i]) / Math.max(u[i], d[i]); sum += r; if (r < worst) worst = r; }
+  return { mean: sum / n, worst: worst };
+}
+function dimText(f) {
+  if (!f || !f.dims) return '';
+  return 'גודל: ' + f.dims.map(function (x) { return Math.round(x * 10) / 10; }).join(' × ') + ' מ"מ' + (f.dimsSrc === 'pdf' ? ' (משוער מה-PDF)' : '');
+}
+function card(rank, it, s, extra) {
+  var cb = it.blob || it.file, url = URL.createObjectURL(cb); state.resultUrls.push(url);
+  var a = document.createElement('article'); a.className = 'card';
+  var tile = document.createElement('div'); tile.className = 'tile';
+  var im = document.createElement('img'); setImg(im, cb, url); im.alt = it.name;
+  var chip = document.createElement('span'); chip.className = 'rank' + (rank === 1 ? ' first' : ''); chip.textContent = rank === 1 ? 'הכי דומה' : '#' + rank;
+  tile.appendChild(im); tile.appendChild(chip);
+  if (it.tag) { var kd = document.createElement('span'); kd.className = 'kind'; kd.textContent = it.tag; tile.appendChild(kd); }
+  else if (it.page) { var kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = 'PDF · עמוד ' + it.page; tile.appendChild(kind); }
+  var meta = document.createElement('div'); meta.className = 'meta';
+  var pct = Math.round(s * 100);
+  var p = document.createElement('div'); p.className = 'pct';
+  var st = document.createElement('strong'); st.textContent = pct + '%';
+  var sp = document.createElement('span'); sp.textContent = 'דמיון';
+  p.appendChild(st); p.appendChild(sp);
+  var bar = document.createElement('div'); bar.className = 'bar';
+  var fill = document.createElement('i'); fill.style.width = Math.max(2, Math.min(100, pct)) + '%'; bar.appendChild(fill);
+  var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = it.name; nm.title = it.name;
+  meta.appendChild(p); meta.appendChild(bar); meta.appendChild(nm);
+  if (extra && extra.noPct) { st.textContent = '✓'; sp.textContent = 'תואם'; bar.hidden = true; }
+  if (extra && extra.parts) {
+    var br = document.createElement('div'); br.className = 'brk'; br.setAttribute('role', 'img');
+    var lg = document.createElement('div'), desc = []; lg.className = 'brkLeg';
+    PKEYS.forEach(function (k) {
+      var v = extra.parts[k]; if (!v) return;
+      var pt = Math.round(v * 100); if (pt < 1) return;
+      var seg = document.createElement('i'); seg.className = 'c-' + k; seg.style.width = (v * 100) + '%'; br.appendChild(seg);
+      var li = document.createElement('span'); var dot = document.createElement('b'); dot.className = 'c-' + k;
+      li.appendChild(dot); li.appendChild(document.createTextNode(PLAB[k] + ' ' + pt)); lg.appendChild(li); desc.push(PLAB[k] + ' ' + pt);
+    });
+    br.setAttribute('aria-label', 'תרומת כל רכיב לדמיון: ' + desc.join(', '));
+    meta.insertBefore(br, nm); meta.insertBefore(lg, nm);
+  }
+  if (extra && extra.dim) { var dl = document.createElement('div'); dl.className = 'dimline'; dl.textContent = extra.dim; meta.appendChild(dl); }
+  if (extra && extra.also) { var al = document.createElement('div'); al.className = 'alsoin'; al.textContent = 'גם ב: ' + extra.also; al.title = extra.alsoTitle || ''; meta.appendChild(al); }
+  a.appendChild(tile); a.appendChild(meta);
+  return a;
+}
+function runSearch() {
+  state.resultUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+  state.resultUrls = [];
+  var q = state.query, txt = $('txtQ').value.trim().toLowerCase(), terms = txt ? txt.split(/\s+/) : [], ud = userDims(), strict = $('dimStrict').checked;
+  $('resSub').textContent = '';
+  if (state.loading) { showEmpty('מעבד את התיקייה. ההתאמות יופיעו בסיום.'); return; }
+  var textOnly = !q && (terms.length || ud.length);
+  if (!q && !textOnly) { showEmpty('העלו תמונת חיפוש, או הזינו מק"ט / גודל, כדי לראות את ההתאמות.'); return; }
+  if (q && !q.feat) { showEmpty('קורא את תמונת החיפוש...'); return; }
+  if (!state.lib.length) { showEmpty('אין תוכן לחיפוש. בחרו תיקייה עם תמונות, קבצי PDF או קבצי CAD.'); return; }
+  var ex = $('excludeSame').checked, scored = [], fams = state.fam || {};
+  state.lib.forEach(function (it) {
+    if (state.typesOff[catOf(it)]) return;
+    if (q && ex && it.file.name === q.file.name && it.file.size === q.file.size && (it.page || 1) === (q.page || 1)) return;
+    var f = fams[it.stem] || { dims: null, text: it.stem };
+    if (terms.length && !terms.every(function (t) { return f.text.indexOf(t) >= 0; })) return;
+    var s = q ? scoreAll(it) : (ud.length && !terms.length ? 0.5 : 1), fit = null;
+    if (ud.length && f.dims) {
+      fit = sizeFit(ud, f.dims);
+      if (strict && fit.worst < 0.85) return;
+      s = q ? s * (0.55 + 0.45 * fit.mean) : fit.mean;
+    }
+    scored.push({ it: it, s: s, f: f, fit: fit });
+  });
+  scored.sort(function (a, b) { return b.s - a.s; });
+  /* one card per family: the best-scoring member, with the other formats listed */
+  var seen = {}, top = [];
+  for (var i = 0; i < scored.length && top.length < TOP; i++) {
+    var r = scored[i], k = r.it.stem;
+    if (seen[k]) continue; seen[k] = 1;
+    var others = [];
+    (r.f.members || []).forEach(function (m) { var c = m.cad ? CAD.extOf(m.file.name).toUpperCase() : m.page ? 'PDF' : 'תמונה'; if (m !== r.it && (m.page ? 'PDF' : c) !== (r.it.page ? 'PDF' : r.it.cad ? CAD.extOf(r.it.file.name).toUpperCase() : 'תמונה') && others.indexOf(c) < 0) others.push(c); });
+    r.others = others; top.push(r);
+    if (q) r.parts = scoreAllParts(r.it, r.s);
+  }
+  var unknown = ud.length ? scored.filter(function (r) { return !r.f.dims; }).length : 0;
+  $('resSub').textContent = 'נבדקו ' + (scored.length === 1 ? 'פריט אחד' : scored.length.toLocaleString('he-IL') + ' פריטים') + ' מהתיקייה' + (state.isDemo ? ' (ספריית דוגמה)' : '') + '.' + ((q && (q.cad || state.lib.some(function (x) { return x.cad; }))) ? ' בהשוואה לקובצי CAD הדמיון נקבע לפי צורה בלבד.' : '') + (q && state.extras.length ? ' ההתאמה הכללית לפי ' + (state.extras.length + 1) + ' תמונות חיפוש.' : '') + (ud.length ? ' ' + (unknown ? unknown + ' פריטים בלי גודל ידוע לא הושפעו מהגודל.' : 'הגודל השפיע על הדירוג.') : '');
+  if (!top.length) { showEmpty(terms.length || strict ? 'אין פריטים שמתאימים למק"ט או לגודל שהוזנו.' : scored.length || !Object.keys(state.typesOff).length ? 'התמונה היחידה בתיקייה היא תמונת החיפוש עצמה.' : 'לא נבחרו סוגי קבצים לחיפוש. סמנו לפחות סוג אחד.'); return; }
+  var box = $('results'); box.textContent = '';
+  var g = document.createElement('div'); g.className = 'grid';
+  top.forEach(function (r, i) { g.appendChild(card(i + 1, r.it, r.s, { noPct: !q, parts: r.parts, dim: dimText(r.f) + (r.fit && q ? ' · מקדם גודל ' + (0.55 + 0.45 * r.fit.mean).toFixed(2) : ''), also: r.others.join(', ') })); });
+  box.appendChild(g);
+}
+var _rt = null;
+['txtQ', 'dimA', 'dimB', 'dimC'].forEach(function (id) { $(id).addEventListener('input', function () { clearTimeout(_rt); _rt = setTimeout(runSearch, 250); }); });
+$('dimStrict').addEventListener('change', runSearch);
+$('clearCache').addEventListener('click', function () {
+  cacheClear().then(function () { $('cacheMsg').textContent = 'הזיכרון נוקה. בבחירה הבאה של תיקייה כל הקבצים יעובדו מחדש.'; });
+});
+document.querySelectorAll('[data-comp]').forEach(function (cb) {
+  cb.addEventListener('change', function () {
+    ENABLED = {};
+    document.querySelectorAll('[data-comp]').forEach(function (x) { if (!x.checked) ENABLED[x.getAttribute('data-comp')] = false; });
+    runSearch();
+  });
+});
+$('useSize').addEventListener('change', function () { $('dimStrict').disabled = !this.checked; ['dimA', 'dimB', 'dimC'].forEach(function (id) { $(id).disabled = !$('useSize').checked; }); runSearch(); });
+
+/* ---------- inputs ---------- */
+function bindDrop(el, handler) {
+  ['dragenter', 'dragover'].forEach(function (ev) { el.addEventListener(ev, function (e) { e.preventDefault(); el.classList.add('over'); }); });
+  el.addEventListener('dragleave', function (e) { if (!el.contains(e.relatedTarget)) el.classList.remove('over'); });
+  el.addEventListener('drop', function (e) { e.preventDefault(); el.classList.remove('over'); handler(e); });
+}
+window.addEventListener('dragover', function (e) { e.preventDefault(); });
+window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+async function walk(entry, out, path) {
+  if (entry.isFile) {
+    var f = await new Promise(function (res, rej) { entry.file(res, rej); });
+    try { Object.defineProperty(f, 'webkitRelativePath', { value: path + f.name }); } catch (e) {}
+    out.push(f);
+  } else if (entry.isDirectory) {
+    var reader = entry.createReader(), batch;
+    do {
+      batch = await new Promise(function (res, rej) { reader.readEntries(res, rej); });
+      for (var i = 0; i < batch.length; i++) await walk(batch[i], out, path + entry.name + '/');
+    } while (batch.length);
+  }
+}
+async function filesFromEntries(entries) {
+  var out = [];
+  for (var i = 0; i < entries.length; i++) await walk(entries[i], out, '');
+  return out;
+}
+
+$('folderBtn').addEventListener('click', function () { $('folderInput').click(); });
+$('filesBtn').addEventListener('click', function () { $('filesInput').click(); });
+$('queryBtn').addEventListener('click', function () { $('queryInput').click(); });
+$('addQBtn').addEventListener('click', function () { $('extraInput').click(); });
+$('extraInput').addEventListener('change', async function (e) {
+  var fs = Array.prototype.slice.call(e.target.files || []); e.target.value = '';
+  for (var i = 0; i < fs.length; i++) await addExtra(fs[i]);
+});
+function onPick(e) {
+  var list = Array.prototype.slice.call(e.target.files).filter(isLib);
+  e.target.value = '';
+  loadLibrary(list);
+}
+$('folderInput').addEventListener('change', onPick);
+$('filesInput').addEventListener('change', onPick);
+$('queryInput').addEventListener('change', function (e) {
+  var f = Array.prototype.slice.call(e.target.files).filter(isLib)[0];
+  e.target.value = '';
+  if (f) setQuery(f);
+});
+bindDrop($('folderDrop'), function (e) {
+  var dt = e.dataTransfer, plain = Array.prototype.slice.call(dt.files);
+  var entries = Array.prototype.slice.call(dt.items || []).map(function (it) {
+    return it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
+  }).filter(Boolean);
+  var job = entries.length ? filesFromEntries(entries) : Promise.resolve(plain);
+  job.then(function (all) { loadLibrary(all.filter(isLib)); }, function () { loadLibrary(plain.filter(isLib)); });
+});
+bindDrop($('extraDrop'), function (e) {
+  var fs = Array.prototype.slice.call(e.dataTransfer.files).filter(isLib);
+  if (!state.query) { if (fs[0]) setQuery(fs[0]); return; }
+  (async function () { for (var i = 0; i < fs.length; i++) await addExtra(fs[i]); })();
+});
+bindDrop($('queryDrop'), function (e) {
+  var f = Array.prototype.slice.call(e.dataTransfer.files).filter(isLib)[0];
+  if (f) setQuery(f);
+});
+window.addEventListener('paste', function (e) {
+  var files = e.clipboardData ? Array.prototype.slice.call(e.clipboardData.files) : [];
+  var lib = files.filter(isLib);
+  if (!lib.length) return;
+  e.preventDefault();
+  var zone = $('extraDrop');
+  if (state.query && (zone === document.activeElement || zone.contains(document.activeElement))) {
+    (async function () { for (var i = 0; i < lib.length; i++) await addExtra(lib[i]); zone.focus(); })();
+  } else setQuery(lib[0]);
+});
+$('excludeSame').addEventListener('change', runSearch);
+$('useColor').addEventListener('change', runSearch);
+
+/* ---------- demo library ---------- */
+function rr(x, a, b, w, h, r) {
+  x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r);
+  x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath();
+}
+function shade(hex, f) {
+  var n = parseInt(hex.slice(1), 16);
+  return 'rgb(' + Math.round((n >> 16) * f) + ',' + Math.round(((n >> 8) & 255) * f) + ',' + Math.round((n & 255) * f) + ')';
+}
+function drawProduct(type, color, o) {
+  o = o || {};
+  var c = document.createElement('canvas'); c.width = c.height = 256;
+  var x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256);
+  x.save();
+  x.translate(128 + (o.dx || 0), 128 + (o.dy || 0)); x.scale(o.scale || 1, o.scale || 1); x.translate(-128, -128);
+  x.fillStyle = 'rgba(0,0,0,.08)'; x.beginPath(); x.ellipse(128, 224, 62, 8, 0, 0, 7); x.fill();
+  x.fillStyle = color;
+  if (type === 'mug') {
+    x.strokeStyle = color; x.lineWidth = 14; x.beginPath(); x.arc(158, 152, 32, -1.25, 1.25); x.stroke();
+    rr(x, 76, 92, 92, 124, 12); x.fill();
+    x.fillStyle = shade(color, 0.82); rr(x, 76, 92, 92, 14, 6); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.18)'; rr(x, 88, 116, 12, 86, 6); x.fill();
+  } else if (type === 'bottle') {
+    rr(x, 88, 98, 80, 120, 20); x.fill();
+    rr(x, 112, 54, 32, 52, 6); x.fill();
+    x.fillStyle = shade(color, 0.7); rr(x, 108, 36, 40, 22, 5); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(88, 140, 80, 34);
+  } else if (type === 'box') {
+    rr(x, 66, 88, 124, 128, 6); x.fill();
+    x.fillStyle = shade(color, 0.8); rr(x, 66, 88, 124, 28, 6); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(122, 88, 12, 128);
+  } else {
+    x.strokeStyle = shade(color, 0.75); x.lineWidth = 8; x.beginPath(); x.arc(128, 104, 28, Math.PI, 0); x.stroke();
+    x.fillStyle = color; x.beginPath(); x.moveTo(82, 104); x.lineTo(174, 104); x.lineTo(192, 216); x.lineTo(64, 216); x.closePath(); x.fill();
+    x.fillStyle = shade(color, 0.85); rr(x, 96, 152, 64, 40, 6); x.fill();
+  }
+  x.restore();
+  return c;
+}
+function toFile(canvas, name, prefix) {
+  return new Promise(function (res) {
+    canvas.toBlob(function (b) {
+      var f = new File([b], name, { type: 'image/png' });
+      if (prefix) { try { Object.defineProperty(f, 'webkitRelativePath', { value: prefix + name }); } catch (e) {} }
+      res(f);
+    }, 'image/png');
+  });
+}
+async function loadDemo() {
+  var types = ['mug', 'bottle', 'box', 'bag'];
+  var cols = [['red', '#d64545'], ['blue', '#2f6fd6'], ['green', '#2f9e6a'], ['yellow', '#e8b830'], ['black', '#2a2f34'], ['purple', '#7a4fc4']];
+  var files = [];
+  for (var i = 0; i < types.length; i++) for (var j = 0; j < cols.length; j++) {
+    files.push(await toFile(drawProduct(types[i], cols[j][1]), types[i] + '-' + cols[j][0] + '.png', 'demo-products/'));
+  }
+  var q = await toFile(drawProduct('bottle', '#3b79da', { scale: 0.9, dx: 6, dy: -4 }), 'query-bottle.png', '');
+  await loadLibrary(files, { demo: true });
+  if (state.isDemo && !state.query) await setQuery(q, { demo: true });
+}
+
+showEmpty('העלו תמונת חיפוש כדי לראות את ההתאמות.');
+setStatus('טוען ספריית דוגמה...');
+renderTypes();
+loadDemo();
+window.__dbg = { state: state, score: score, scoreAll: scoreAll, similarity: similarity, drawFeat: drawFeat, newCtx: newCtx, sheetCrop: sheetCrop };
+})();
+</script>
+
+</body></html>

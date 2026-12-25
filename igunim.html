@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מחשבון עיגונים – מוצרי Hilti (v3)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c8102e;--red2:#9e0b22;--ink:#1d1d1f;--mut:#62626a;--line:#e2e2e6;--bg:#f2f2f3;--card:#fff;--ok:#18864a;--warn:#c47f00;--bad:#c8102e}
+*{box-sizing:border-box}
+body{margin:0;font-family:Heebo,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.45}
+header{background:linear-gradient(115deg,var(--red) 0%,var(--red) 60%,var(--red2) 100%);color:#fff;padding:14px 22px}
+header .in{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:23px;font-weight:800}
+header p{margin:2px 0 0;opacity:.92;font-size:13.5px}
+header .ver{font-size:12px;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:20px}
+.wrap{max-width:1440px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:16px;align-items:start}
+@media(max-width:1020px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:18px;font-weight:800}
+.step b{background:var(--red);color:#fff;min-width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px}
+.hint{color:var(--mut);font-size:13.5px;margin:0 0 12px}
+.grid{display:grid;gap:10px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:640px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{border:1.5px solid var(--line);border-radius:8px;padding:10px 8px;cursor:pointer;background:#fff;text-align:center;transition:.15s;font:inherit;color:inherit;display:block;width:100%}
+.opt:hover{border-color:#b9b9bf}
+.opt.on{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.13);background:#fff8f9}
+.opt .t{font-weight:700;font-size:14.5px;margin-top:4px}
+.opt .s{font-size:12.5px;color:var(--mut);margin-top:1px}
+.opt svg{width:100%;height:58px;display:block}
+.use svg{height:84px}.use .s{min-height:2.6em}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#444;margin-top:10px;align-items:center}.legend i{display:inline-block;vertical-align:middle;margin-inline-end:5px}
+.cat svg{height:66px}.cat .t{font-size:16px}
+.prod svg{height:46px}.cat svg{height:74px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:#333}
+label.f .u{color:var(--mut);font-weight:400;font-size:12.5px}
+input[type=number],select{font:inherit;font-size:17px;padding:9px 11px;border:1px solid #c6c6cc;border-radius:6px;background:#fff;color:var(--ink);width:100%}
+input[type=number]:focus,select:focus{outline:3px solid rgba(200,16,46,.22);border-color:var(--red)}
+input[type=number]:disabled{background:#f3f3f3;color:#aaa}
+input[type=range]{width:100%;accent-color:var(--red)}
+.seg{display:flex;border:1px solid #c6c6cc;border-radius:6px;overflow:hidden}
+.seg button{flex:1;border:0;border-inline-start:1px solid #e3e3e3;background:#fff;padding:9px 6px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);line-height:1.25}
+.seg button:first-child{border-inline-start:0}
+.seg button.on{background:var(--red);color:#fff}
+.seg button small{display:block;font-size:11.5px;opacity:.85}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-weight:400;margin-top:2px;cursor:pointer}
+.chk input{accent-color:var(--red);width:16px;height:16px}
+.tip{background:#fff6e5;border:1px solid #f1d9a6;color:#5e4300;border-radius:6px;padding:9px 12px;font-size:13.5px;margin-top:10px}
+.info{background:#f5f6f8;border-radius:6px;padding:9px 12px;font-size:13.5px;color:#444;margin-top:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.row3{grid-template-columns:1fr 1fr}}
+.measure{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;align-items:start}
+@media(max-width:640px){.measure{grid-template-columns:1fr}}
+.measure svg{width:100%;height:auto;background:#fafafa;border:1px solid var(--line);border-radius:6px}
+.hero{border-radius:8px;padding:14px 18px;color:#fff;display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.hero.ok{background:var(--ok)}.hero.warn{background:var(--warn)}.hero.bad{background:var(--bad)}
+.hero .ic{font-size:40px;line-height:1;font-weight:800}
+.hero .t{font-size:24px;font-weight:800;line-height:1.15}
+.hero .m{font-size:14px;opacity:.95}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gauges svg{width:100%;height:auto}
+.allow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.allow div{background:#f6f7f8;border-radius:6px;padding:8px 12px;font-size:13px;color:var(--mut)}
+.allow b{display:block;font-size:20px;color:var(--ink)}
+.ic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.ic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ic-grid>div{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#fcfcfc}
+.ic-grid span{display:block;font-size:12px;color:var(--mut)}
+.ic-grid b{font-size:18px;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.prodline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff8f9;border:1.5px solid var(--red);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.prodline .p{font-size:21px;font-weight:800;direction:ltr;unicode-bidi:isolate}
+.prodline .x{font-size:13px;color:var(--mut)}
+.todo{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.todo li{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:6px;padding:9px 12px;background:#fff}
+.todo li .w{font-size:14.5px}
+.todo li .w small{display:block;color:var(--mut);font-size:12.5px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--red2)}
+.btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.fig svg{width:100%;height:auto;display:block}
+.fig h3,.card h3{margin:0 0 6px;font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.steps>div{border:1px solid var(--line);border-radius:6px;padding:6px;background:#fcfcfc;text-align:center;font-size:12.5px;position:relative}
+.steps svg{width:100%;height:76px;display:block}
+.steps .n{position:absolute;top:5px;right:6px;background:var(--red);color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;font-weight:700;display:grid;place-items:center}
+.steps b{display:block;font-size:13.5px}
+details{margin-top:4px}
+summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{font-weight:600;color:var(--mut);font-size:12.5px;background:#fafafa}
+td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:160px 1fr 70px;gap:10px;align-items:center;padding:4px 0;font-size:13.5px}
+.bar .tr{height:11px;background:#ececef;border-radius:6px;position:relative;overflow:hidden}
+.bar .fi{position:absolute;inset-block:0;right:0;border-radius:6px}
+.bar .val{direction:ltr;text-align:left;font-weight:700}
+.grp{font-weight:700;font-size:13.5px;margin:10px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:13px;padding:4px 10px;border-radius:14px;background:#eef6f1;color:var(--ok);border:1px solid #cfe6d8}
+.chip.bad{background:#fdecee;color:var(--bad);border-color:#f3c3ca}
+.disc{font-size:12px;color:var(--mut);max-width:1440px;margin:0 auto;padding:0 16px 28px}
+.hide{display:none!important}
+.lt{direction:ltr;unicode-bidi:isolate}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div><h1>מחשבון עיגון לבטון – מוצרי Hilti</h1>
+  <p>ענה על 5 שאלות פשוטות ← קבל איזה דיבל להתקין, באיזה מקדח, לאיזה עומק, והאם זה מחזיק</p></div>
+  <div class="ver">גרסה 3 · ערכים לפי קטלוגי Hilti · כלי עזר לא רשמי</div>
+</div></header>
+
+<div class="wrap">
+<div class="left">
+  <div class="card">
+    <div class="step"><b>1</b>מה מתקינים?</div>
+    <p class="hint">בחירה ממלאת ערכים התחלתיים – אפשר לשנות אחר כך.</p>
+    <div class="grid g3" id="uses"></div>
+    <div class="legend"><span><i style="width:14px;height:6px;background:#c8102e"></i>הדיבל</span><span><i style="width:18px;height:3px;background:#1f5fa8"></i>➜ העומס שפועל</span><span><i style="width:18px;height:3px;background:#c8102e"></i>➜ מה הדיבל מרגיש (שליפה / גזירה)</span></div>
+    <div class="tip" id="useTip"></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><b>2</b>איזה דיבל?</div>
+    <p class="hint">בחר משפחה, ואז את הדיבל והקוטר. לא בטוח? השאר את ההמלצה – המחשבון יציע חלופה אם צריך.</p>
+    <div class="grid g3" id="cats"></div>
+    <div style="margin-top:14px;font-size:14px;font-weight:700" id="prodLbl"></div>
+    <div class="grid g4" id="prods" style="margin-top:6px"></div>
+    <div class="row2" style="margin-top:12px">
+      <label class="f" id="secWrap"><span id="secLbl"></span><select id="sec"></select></label>
+      <label class="f">קוטר<select id="size"></select></label>
+    </div>
+    <div class="info" id="prodInfo"></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><b>3</b>לאיזה בטון?</div>
+    <p class="hint">אם לא יודעים – השאר את ברירת המחדל (הכי בטוח).</p>
+    <div class="row2">
+      <label class="f">מצב הבטון
+        <div class="seg" id="crk"><button data-v="1">סדוק<small>תקרה, קורה, קיר – ברירת מחדל</small></button><button data-v="0">לא סדוק<small>רק באישור מהנדס</small></button></div>
+      </label>
+      <label class="f">חוזק הבטון<select id="conc"></select></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step"><b>4</b>מדוד בשטח</div>
+    <p class="hint">כל המידות במילימטרים. מודדים ממרכז הדיבל.</p>
+    <div class="measure">
+      <div>
+        <div class="row2">
+          <label class="f">A · עובי הבטון<span class="u">עובי התקרה / הקיר</span><input type="number" id="h" min="80" step="10"></label>
+          <label class="f">B · עובי הפלטה<span class="u">מה שמחברים (פרופיל, פלטה)</span><input type="number" id="tfix" min="0" step="1"></label>
+        </div>
+        <label class="f" style="margin-top:10px">כמה דיבלים בנקודה?
+          <div class="seg" id="nseg"><button data-v="1">1</button><button data-v="2">2 בשורה</button><button data-v="4">4 (ריבוע)</button></div></label>
+        <div class="row3" style="margin-top:10px">
+          <label class="f" id="sWrap">C · בין דיבלים<span class="u">מרכז למרכז</span><input type="number" id="s" min="20" step="5"></label>
+          <label class="f">D · עד השפה<span class="u">לכיוון הדחיפה</span><input type="number" id="c1" min="20" step="5">
+            <span class="chk"><input type="checkbox" id="c1Inf">רחוק משפה</span></label>
+          <label class="f">E · שפה צדדית<span class="u">אם יש</span><input type="number" id="c2" min="20" step="5">
+            <span class="chk"><input type="checkbox" id="c2Inf">רחוק משפה</span></label>
+        </div>
+      </div>
+      <div id="measureFig"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step"><b>5</b>מה העומס?</div>
+    <p class="hint">העומס האמיתי (משקל + כוחות). מקדם הביטחון מתווסף אוטומטית.</p>
+    <label class="f">יחידות
+      <div class="seg" id="unit"><button data-v="kg">ק״ג</button><button data-v="kN">קילו-ניוטון (kN)</button></div></label>
+    <div class="row2" style="margin-top:10px">
+      <label class="f">⬆ כוח שמושך החוצה<span class="u">שליפה – משקל תלוי, רוח, מומנט. סה״כ לכל הדיבלים</span><input type="number" id="N" min="0" step="1"></label>
+      <label class="f">⬅ כוח שדוחף לצד<span class="u">גזירה – משקל על קונזולה, דחיפה. סה״כ לכל הדיבלים</span><input type="number" id="V" min="0" step="1"></label>
+    </div>
+    <details style="margin-top:12px">
+      <summary>הגדרות מתקדמות (למהנדס)</summary>
+      <label class="f" style="margin-top:8px">סוג העומסים שהוזנו
+        <div class="seg" id="ltype"><button data-v="service">עומס אמיתי (×1.4)</button><button data-v="design">עומס תכן (כבר מוגדל)</button></div></label>
+      <div style="margin-top:10px">
+        <span class="chk" style="font-size:14px;color:#333"><input type="checkbox" id="auto">קבע עומק עיגון אוטומטית (מומלץ)</span>
+        <div id="hefBox" style="margin-top:6px"></div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="right">
+  <div class="card">
+    <div id="hero"></div>
+    <div class="gauges" id="gauges"></div>
+    <div class="allow" id="allow"></div>
+  </div>
+
+  <div class="card" id="todoCard">
+    <h3>מה לעשות כדי שיחזיק?</h3>
+    <ul class="todo" id="todo"></ul>
+  </div>
+
+  <div class="card">
+    <h3>🔧 כרטיס התקנה</h3>
+    <div id="install"></div>
+  </div>
+
+  <div class="card fig">
+    <h3>איך זה נראה בחתך</h3>
+    <div id="sec1"></div>
+  </div>
+
+  <div class="card fig">
+    <h3>איפה מותר לקדוח – מבט מלמעלה</h3>
+    <div id="plan"></div>
+  </div>
+
+  <div class="card">
+    <h3>שלבי ההתקנה</h3>
+    <div class="steps" id="steps"></div>
+  </div>
+
+  <div class="card">
+    <details id="eng">
+      <summary>פירוט הנדסי (כוחות, מנגנוני כשל)</summary>
+      <div id="forces" style="margin-top:8px"></div>
+      <div id="bars" style="margin-top:8px"></div>
+      <div id="checks"></div>
+      <div class="grp" style="margin-top:14px">מקורות הנתונים</div>
+      <ul id="srcList" style="font-size:12.5px;color:#555;margin:4px 0 0;padding-inline-start:18px"></ul>
+      <div style="font-size:12px;color:var(--mut);margin-top:6px">ערכי ההתנגדות לעוגן בודד נלקחו מדפי הנתונים הטכניים של Hilti (C20/25, טמפ׳ ‎I, קידוח פטישי, אורך חיים 50 שנה). כשהקטלוג נותן התנגדות תכן בלבד, הערך האופייני חושב כ-N<sub>Rd</sub>×1.5. השפעת שפה, מרווח וקבוצה מחושבת לפי EN 1992-4.</div>
+    </details>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="disc">⚠️ כלי עזר להערכה ראשונית בלבד. אינו של חברת Hilti ואינו מחליף תכנון הנדסי. ערכי המוצרים לקוחים מדפי הנתונים הטכניים של Hilti (C20/25, טמפ׳ ‎I, קידוח פטישי) – קטלוגים מתעדכנים, יש לוודא מול הגרסה האחרונה והחישוב לפי EN 1992-4 בצורה מפושטת: חלוקת עומס שווה בין הדיבלים, ללא אקסצנטריות, מומנט או זרוע, ללא עומסים דינמיים/סייסמיים/אש. לתכנון סופי: PROFIS Engineering, ה-ETA העדכני של המוצר ואישור מהנדס.</div>
+<script>
+/* ---------- נתונים (לפי דפי נתונים טכניים של Hilti, C20/25, טמפ' I, קידוח פטישי) ----------
+ Np.cr/ucr = התנגדות אופיינית NRk לעוגן בודד (ללא השפעת שפה/מרווח) מהקטלוג – כוללת שליפה וחרוט.
+ ערך יחיד = לכל עומקי העיגון; מערך = לפי סדר hefs. */
+const CONC={'C20/25':20,'C25/30':25,'C30/37':30,'C35/45':35,'C40/50':40,'C45/55':45,'C50/60':50};
+const MECH={
+ HST3:{t:'HST3',sub:'עוגן טריז (Wedge)',kind:'wedge',gN:1.5,gV:1.25,src:'HST3 – ETA-98/0001 (2023), Technical datasheet',
+  desc:'עוגן התפשטות מבוקר-מומנט. מתאים לבטון סדוק ולא סדוק, מתקינים דרך הפלטה. 2 עומקי עיגון ב-M10–M16.',sizes:{
+  M8:{d:8,d0:8,hefs:[47],h1:[59],Ns:29.3,Vs:[13.8],Np:{cr:[8.0],ucr:[12.0]},smin:35,cmin:40,hmin:[80],T:20,dh:7,L:[75,95,115,135,165]},
+  M10:{d:10,d0:10,hefs:[40,60],h1:[53,73],Ns:46.4,Vs:[21.9,23.6],Np:{cr:[8.7,15.0],ucr:[12.4,22.0]},smin:40,cmin:45,hmin:[80,100],T:45,dh:8,L:[90,100,115,135,160,180]},
+  M12:{d:12,d0:12,hefs:[50,70],h1:[68,88],Ns:67.4,Vs:[33.8,35.4],Np:{cr:[12.2,20.0],ucr:[17.4,25.0]},smin:50,cmin:[55,60],hmin:[100,120],T:60,dh:10,L:[100,115,135,160,180,200,220]},
+  M16:{d:16,d0:16,hefs:[65,85],h1:[86,106],Ns:125.6,Vs:[54.5,55.3],Np:{cr:[18.0,27.0],ucr:[25.8,38.6]},smin:65,cmin:70,hmin:[120,140],T:110,dh:13,L:[140,175,200,240,280]},
+  M20:{d:20,d0:20,hefs:[101],h1:[124],Ns:157,Vs:[83.9],Np:{cr:[35.0],ucr:[49.9]},smin:90,cmin:90,hmin:[160],T:180,dh:15,L:[170,200,280]},
+  M24:{d:24,d0:24,hefs:[125],h1:[151],Ns:187,Vs:[94.0],Np:{cr:[40.0],ucr:[60.0]},smin:125,cmin:125,hmin:[200],T:300,dh:18,L:[200,260,300]}}},
+ HSL4:{t:'HSL4',sub:'עוגן שרוול כבד',kind:'sleeve',gN:1.5,gV:1.25,src:'HSL4 – ETA-19/0556, Technical datasheet (Dec-25)',
+  desc:'עוגן התפשטות כבד עם שרוול – לגזירה גבוהה ועומסים כבדים. השרוול עובר דרך הפלטה. 3 עומקי עיגון.',sizes:{
+  M8:{d:12,bolt:8,d0:12,hefs:[60,80,100],h1:[80,100,120],Ns:29.3,Vs:31.1,Np:{cr:[12.0,12.0,12.0],ucr:[22.8,29.3,29.3]},smin:50,cmin:60,hmin:[120,170,190],T:15},
+  M10:{d:15,bolt:10,d0:15,hefs:[70,90,110],h1:[90,110,130],Ns:46.4,Vs:60.5,Np:{cr:[16.0,16.0,16.0],ucr:[28.8,42.0,46.4]},smin:70,cmin:70,hmin:[140,195,215],T:25},
+  M12:{d:18,bolt:12,d0:18,hefs:[80,105,130],h1:[105,130,155],Ns:67.4,Vs:89.6,Np:{cr:[24.6,24.0,24.0],ucr:[35.3,53.0,67.4]},smin:70,cmin:70,hmin:[160,225,250],T:60},
+  M16:{d:24,bolt:16,d0:24,hefs:[100,125,150],h1:[125,150,175],Ns:125.6,Vs:158.5,Np:{cr:[34.5,36.0,36.0],ucr:[49.2,65.0,65.0]},smin:80,cmin:100,hmin:[200,275,300],T:75},
+  M20:{d:28,bolt:20,d0:28,hefs:[125,155,185],h1:[155,185,215],Ns:196,Vs:186,Np:{cr:[48.2,50.0,50.0],ucr:[68.7,95.0,95.0]},smin:120,cmin:120,hmin:[250,380,410],T:145},
+  M24:{d:32,bolt:24,d0:32,hefs:[150,180,210],h1:[180,210,240],Ns:282,Vs:204.5,Np:{cr:[63.3,65.0,65.0],ucr:[90.3,100.0,100.0]},smin:120,cmin:120,hmin:[300,405,435],T:210}}},
+ HUS4:{t:'HUS4-H',sub:'עוגן בורג לבטון',kind:'screw',gN:1.5,gV:1.5,src:'HUS4 – ETA-20/0867, Technical datasheet (Jun-24)',
+  desc:'בורג בטון – מבריגים ישר לחור, מרחקי שפה קטנים, ניתן לפירוק. 3 עומקי החדרה לכל קוטר.',sizes:{
+  'Ø8':{d:8,d0:8,hefs:[30.6,47.6,56.1],hnom:[40,60,70],h1:[50,70,80],Ns:40,Vs:26.3,Np:{cr:[5.6,11.3,14.4],ucr:[8.4,16.2,20.7]},smin:35,cmin:35,hmin:[80,100,120]},
+  'Ø10':{d:10,d0:10,hefs:[42.5,59.5,68],hnom:[55,75,85],h1:[65,85,95],Ns:55,Vs:38.4,Np:{cr:[8.0,15.8,19.4],ucr:[10.8,22.1,27.6]},smin:40,cmin:40,hmin:[100,130,140]},
+  'Ø12':{d:12,d0:12,hefs:[45.9,62.9,79.9],hnom:[60,80,100],h1:[70,90,110],Ns:75,Vs:53.9,Np:{cr:[10.1,17.3,24.6],ucr:[15.3,24.6,35.1]},smin:50,cmin:50,hmin:[110,130,150]},
+  'Ø14':{d:14,d0:14,hefs:[49.3,66.3,91.8],hnom:[65,85,115],h1:[75,95,125],Ns:100,Vs:74.4,Np:{cr:[11.9,18.6,30.3],ucr:[17.1,26.6,43.2]},smin:60,cmin:60,hmin:[120,160,200]},
+  'Ø16':{d:16,d0:16,hefs:[66.6,104.9],hnom:[85,130],h1:[95,140],Ns:120,Vs:87.8,Np:{cr:[16.1,32.0],ucr:[22.1,46.1]},smin:90,cmin:65,hmin:[130,195]}}},
+ HKD:{t:'HKD',sub:'עוגן הטבעה (Drop-in)',kind:'dropin',gN:1.5,gV:1.25,ucrOnly:true,src:'HKD – ETA-02/0032, Technical datasheet (Jan-23)',
+  desc:'עוגן הטבעה רדוד עם הברגה פנימית – לתליות קלות (מוט הברגה/בורג נפרד). מאושר לבטון לא סדוק בלבד כעוגן בודד.',sizes:{
+  M8:{d:10,bolt:8,d0:10,hefs:[25,30,40],h1:[27,33,43],Ns:18.3,Vs:[6.1,8.6,9.2],Np:{cr:[0,0,0],ucr:[6.1,8.1,9.0]},smin:[80,60,80],cmin:[100,80,140],hmin:100,T:8},
+  M10:{d:12,bolt:10,d0:12,hefs:[25,30,40],h1:[27,33,43],Ns:29,Vs:[6.1,10.0,11.0],Np:{cr:[0,0,0],ucr:[6.1,8.1,12.4]},smin:[80,60,80],cmin:[100,80,140],hmin:100,T:15},
+  M12:{d:15,bolt:12,d0:15,hefs:[25,50],h1:[27,54],Ns:42.2,Vs:[6.1,18.3],Np:{cr:[0,0],ucr:[6.1,17.4]},smin:[80,125],cmin:[100,175],hmin:100,T:35},
+  M16:{d:20,bolt:16,d0:20,hefs:[65],h1:[70],Ns:78.5,Vs:[33.8],Np:{cr:[0],ucr:[25.8]},smin:130,cmin:230,hmin:130,T:60},
+  M20:{d:25,bolt:20,d0:25,hefs:[80],h1:[85],Ns:122,Vs:[49.5],Np:{cr:[0],ucr:[35.2]},smin:160,cmin:280,hmin:160,T:100}}}
+};
+const ADH={
+ RE500:{t:'HIT-RE 500 V4',sub:'אפוקסי להזרקה',kind:'inject',src:'HIT-RE 500 V4 – ETA-20/0541, Technical datasheet (Jan-23)',
+  desc:'דבק אפוקסי לעומסים הכי גבוהים, עומקי עיגון גדולים, זיון מוחדר, חורים רטובים וקידוח יהלום. זמן עבודה ארוך.',
+  tauU:{8:16,10:16,12:15,16:15,20:14,24:13},tauC:{8:7.5,10:9.0,12:9.6,16:9.6,20:9.6,24:9.6},tauRebU:13,tauRebC:{8:5,10:7,25:7}},
+ HY200:{t:'HIT-HY 200-A V3',sub:'היברידי להזרקה',kind:'inject',src:'HIT-HY 200-A V3 – ETA-19/0601 (2024), Technical datasheet (Sep-23)',
+  desc:'דבק היברידי מהיר התקשות לשימוש יומיומי, בטון סדוק ולא סדוק, זיון מוחדר. עובד גם עם מוט HIT-Z.',
+  tauU:{8:18,24:18},tauC:{8:7.5,10:9.4,12:9.5,24:9.5},tauRebU:12,tauRebC:{8:5,10:7,25:7}},
+ HVU2:{t:'HVU2',sub:'קפסולה (Capsule)',kind:'capsule',src:'HVU2 – ETA-16/0515, Technical datasheet (Sep-25)',
+  desc:'קפסולת דבק במנה אחת עם מוט HAS-U – עומק עיגון קבוע, בלי אקדח הזרקה. המוט מוכנס בקידוח-פטישי.',
+  tauU:{8:12,10:15,24:15},tauC:{8:5.0,10:8.5,24:8.5},
+  hefFix:{8:[80],10:[90,135],12:[110,165],16:[125,190],20:[170],24:[210]},hminFix:{8:[110],10:[120,165],12:[140,195],16:[160,230],20:[220],24:[270]}}
+};
+const RODS={
+ HASU58:{t:'HAS-U 5.8',sub:'מוט הברגה מגולוון',g:'5.8',fuk:500,fyk:400,sizes:['M8','M10','M12','M16','M20','M24']},
+ HASU88:{t:'HAS-U 8.8',sub:'חוזק גבוה',g:'8.8',fuk:800,fyk:640,sizes:['M8','M10','M12','M16','M20','M24']},
+ HASUA4:{t:'HAS-U A4',sub:'נירוסטה 316',g:'A4',fuk:700,fyk:450,sizes:['M8','M10','M12','M16','M20','M24']},
+ HASUHCR:{t:'HAS-U HCR',sub:'עמידות קורוזיה גבוהה',g:'HCR',fuk:800,fyk:640,sizes:['M8','M10','M12','M16','M20','M24']},
+ ROD46:{t:'מוט הברגה 4.6',sub:'חיתוך באתר',g:'4.6',fuk:400,fyk:240,sizes:['M8','M10','M12','M16','M20','M24']},
+ HITZ:{t:'HIT-Z',sub:'מוט עם קונוסים',fuk:650,fyk:520,z:true,sizes:['M8','M10','M12','M16','M20']},
+ REBAR:{t:'ברזל זיון B500',sub:'זיון מוחדר',fuk:550,fyk:500,rebar:true,sizes:['Ø8','Ø10','Ø12','Ø14','Ø16','Ø20','Ø25']}
+};
+const AS={8:36.6,10:58,12:84.3,16:157,20:245,24:353};
+const D0ROD={8:10,10:12,12:14,16:18,20:22,24:28};
+const D0REB={8:12,10:14,12:16,14:18,16:20,20:25,25:32};
+const TROD={8:10,10:20,12:40,16:80,20:150,24:200};
+const TZ={8:10,10:25,12:40,16:80,20:150};
+const HEFMIN={8:60,10:60,12:70,14:75,16:80,20:90,24:96,25:100};
+const HZRANGE={8:[60,100],10:[60,120],12:[60,144],16:[96,192],20:[100,220]};
+const SMIN_C={8:40,10:50,12:60,16:75,20:90,24:115,25:120};
+const CMIN_C={8:40,10:45,12:45,16:50,20:55,24:60,25:65};
+const SMIN_Z={8:40,10:50,12:60,16:80,20:100};
+const CMIN_Z={8:40,10:60,12:90,16:80,20:125};
+const PRECUT={8:[110,150],10:[130,170],12:[160,220],16:[190,250],20:[260],24:[300]};
+const SCREWL=[45,50,55,60,65,70,75,80,85,90,100,110,120,130,150,180,200,230,260,300];
+const HSLT=[5,10,20,25,30,40,50,60,80,100];
+
+/* ---------- סוגי שימוש: איורים שמראים את תפקיד הדיבל ---------- */
+const A_RED='#c8102e',A_BLUE='#1f5fa8';
+const anc=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${A_RED}"/>`;
+const arr=(x1,y1,x2,y2,c,sw=2.4)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${sw}" marker-end="url(#ar)"/>`;
+const lbl=(x,y,t,c,a='middle')=>`<text x="${x}" y="${y}" font-size="8.5" font-weight="700" fill="${c}" text-anchor="${a}" font-family="Heebo">${t}</text>`;
+const CONCR=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cp)" stroke="#8a857c" stroke-width=".8"/>`;
+const ICON={
+ rail:()=>`<svg viewBox="0 0 120 80" style="direction:ltr">${CONCR(6,54,108,22)}
+  <rect x="22" y="50" width="34" height="4" fill="#5f6c78"/>${anc(26,48,3,20)}${anc(49,48,3,20)}
+  <rect x="35" y="12" width="6" height="38" fill="#6f777e"/><rect x="18" y="9" width="70" height="5" rx="2.5" fill="#55606a"/>
+  ${arr(112,11,92,11,A_BLUE,2.8)}${lbl(114,26,'יד דוחפת',A_BLUE,'end')}
+  ${arr(50.5,46,50.5,32,A_RED)}${lbl(54,36,'נשלף',A_RED,'start')}
+  <path d="M60 30 a14 14 0 0 1 -6 -12" fill="none" stroke="${A_BLUE}" stroke-width="1" stroke-dasharray="2 2"/></svg>`,
+ hang:()=>`<svg viewBox="0 0 120 80" style="direction:ltr">${CONCR(6,2,108,22)}
+  ${anc(57,6,4,20)}<rect x="52" y="24" width="14" height="3" fill="#5f6c78"/>
+  <line x1="59" y1="27" x2="59" y2="48" stroke="#6f777e" stroke-width="2.4"/><path d="M47 48 h24" stroke="#55606a" stroke-width="3"/>
+  <circle cx="59" cy="60" r="10" fill="#e6ebef" stroke="#55606a" stroke-width="3"/>
+  ${arr(84,48,84,72,A_BLUE,2.8)}${lbl(88,64,'משקל',A_BLUE,'start')}
+  ${arr(70,26,70,40,A_RED)}${lbl(73,36,'נשלף מטה',A_RED,'start')}</svg>`,
+ base:()=>`<svg viewBox="0 0 120 80" style="direction:ltr">${CONCR(6,56,108,20)}
+  <rect x="26" y="52" width="58" height="4" fill="#5f6c78"/>${anc(31,50,3,20)}${anc(76,50,3,20)}
+  <rect x="49" y="6" width="3" height="46" fill="#6f777e"/><rect x="58" y="6" width="3" height="46" fill="#6f777e"/><rect x="51" y="6" width="8" height="46" fill="#9aa2a8"/>
+  ${arr(64,10,90,10,A_BLUE,2.8)}${lbl(92,13,'רוח',A_BLUE,'start')}
+  ${arr(32.5,48,32.5,34,A_RED)}${lbl(30,30,'נשלף',A_RED,'middle')}
+  ${arr(80,62,96,62,A_RED)}${lbl(100,73,'נדחף',A_RED,'middle')}</svg>`,
+ facade:()=>`<svg viewBox="0 0 120 80" style="direction:ltr">${CONCR(4,2,24,76)}
+  <rect x="28" y="12" width="4" height="42" fill="#5f6c78"/><rect x="28" y="16" width="44" height="4" fill="#5f6c78"/>
+  ${anc(12,16,18,3)}${anc(12,44,18,3)}
+  <rect x="72" y="14" width="5" height="56" fill="#9aa6b2"/><rect x="77" y="14" width="36" height="56" fill="#e6ebef" stroke="#9aa6b2"/>
+  ${arr(95,34,95,60,A_BLUE,2.8)}${lbl(95,30,'משקל',A_BLUE)}
+  ${arr(32,9,44,9,A_RED)}${lbl(46,11,'נשלף',A_RED,'start')}
+  ${arr(38,50,38,64,A_RED)}${lbl(40,72,'גזירה',A_RED,'start')}</svg>`,
+ machine:()=>`<svg viewBox="0 0 120 80" style="direction:ltr">${CONCR(6,58,108,18)}
+  <rect x="16" y="52" width="88" height="6" fill="#5f6c78"/>${anc(21,50,3,20)}${anc(96,50,3,20)}
+  <rect x="28" y="22" width="64" height="30" rx="3" fill="#7d8a96"/><circle cx="60" cy="37" r="9" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <path d="M96 24 q4 4 0 8 M100 21 q6 7 0 14" stroke="${A_BLUE}" fill="none" stroke-width="1.6"/>${lbl(108,18,'רעידות',A_BLUE,'end')}
+  ${arr(22.5,48,22.5,36,A_RED)}${lbl(16,32,'נשלף',A_RED,'middle')}${arr(98,47,112,47,A_RED)}${lbl(108,42,'נדחף',A_RED,'middle')}</svg>`,
+ rebar:()=>`<svg viewBox="0 0 120 80" style="direction:ltr">${CONCR(4,8,52,64)}
+  <rect x="56" y="22" width="60" height="36" fill="#f2f0ec" stroke="#aaa" stroke-dasharray="3 2"/>${lbl(86,18,'בטון חדש','#777')}
+  <rect x="16" y="29" width="40" height="6" fill="#e2b84d"/><rect x="16" y="45" width="40" height="6" fill="#e2b84d"/>
+  <rect x="16" y="30.5" width="96" height="3" fill="${A_RED}"/><rect x="16" y="46.5" width="96" height="3" fill="${A_RED}"/>
+  ${arr(86,66,108,66,A_BLUE,2.8)}${lbl(96,77,'מתיחה',A_BLUE)}
+  ${lbl(30,66,'דבק','#8b6b20')}</svg>`
+};
+const USES=[
+ {id:'rail',t:'מעקות ומאחזי יד',r:'כשנשענים על המעקה – הדיבל נשלף',N:2.5,V:1.5,n:2,s:100,c1:80,tfix:10,h:200,cat:'mech',p:'HST3',size:'M10',tip:'כוח אופקי בראש המעקה יוצר מנוף – כוח השליפה בדיבל גדול בהרבה מהכוח שדוחף את המעקה (בערך: כוח × גובה המעקה ÷ המרחק בין הדיבלים). שים לב למרחק משפת התקרה/המדרגה.'},
+ {id:'hang',t:'תליית צנרת/תעלות',r:'משקל הצנרת מושך את הדיבל מהתקרה',N:3,V:0,n:1,s:100,c1:300,tfix:5,h:200,cat:'mech',p:'HUS4',size:'Ø10',tip:'שליפה טהורה מהתקרה. תקרות הן בדרך כלל בטון סדוק – השאר "סדוק". לתליה מרובת נקודות (ספרינקלרים, תעלות) נדרשים עוגנים מאושרים לכך.'},
+ {id:'base',t:'פלטת בסיס לעמוד',r:'רוח/דחיפה על העמוד: שליפה + גזירה',N:20,V:12,n:4,s:150,c1:150,tfix:20,h:300,cat:'chem',p:'RE500',size:'M16',tip:'4 דיבלים בריבוע. הכוח הצידי לכיוון שפת היסוד מוגבל לרוב ע״י שבירת שפת הבטון – הגדל את המרחק מהשפה או את מספר הדיבלים.'},
+ {id:'facade',t:'חזיתות וקונזולות',r:'משקל החזית: גזירה, והדיבל העליון נשלף',N:6,V:9,n:2,s:120,c1:120,tfix:12,h:200,cat:'mech',p:'HSL4',size:'M10',tip:'קונזולה נושאת משקל (גזירה) ובגלל הזרוע הדיבל העליון גם נשלף. קצה תקרה = מרחק שפה קטן – בדוק את D.'},
+ {id:'machine',t:'מכונות וציוד',r:'רעידות ותזוזה: גזירה + שליפה',N:10,V:6,n:4,s:200,c1:250,tfix:20,h:300,cat:'chem',p:'RE500',size:'M16',tip:'רעידות/עייפות דורשות תכנון דינמי ייעודי (למשל ערכת Hilti Dynamic Set). המחשבון בודק עומס סטטי בלבד.'},
+ {id:'rebar',t:'זיון מוחדר (רבר)',r:'הברזל נמשך מתוך הבטון הקיים',N:30,V:5,n:1,s:150,c1:100,tfix:0,h:300,cat:'rods',p:'REBAR',size:'Ø16',tip:'החישוב כאן הוא כעוגן לפי EN 1992-4. להמשכיות זיון/חפיפה לפי EN 1992-1-1 נדרש אורך עיגון נפרד (Hilti PROFIS Rebar).'}
+];
+
+/* ---------- מצב ---------- */
+const st={use:'base',cat:'chem',mech:'HST3',adh:'RE500',rod:'HASU58',size:'M16',auto:true,hef:120,
+ N:20,V:12,ltype:'service',n:4,s:150,c1:150,c1Inf:false,c2:200,c2Inf:true,h:300,tfix:20,conc:'C25/30',cracked:true};
+
+const $=s=>document.querySelector(s);
+const f1=x=>(x==null||!isFinite(x))?'—':(Math.abs(x)>=100?x.toFixed(0):x.toFixed(1));
+const dOf=sz=>parseInt(String(sz).replace(/\D/g,''),10);
+const pick=(v,i)=>Array.isArray(v)?v[Math.max(0,Math.min(v.length-1,i))]:v;
+function interp(tab,d){const k=Object.keys(tab).map(Number).sort((a,b)=>a-b);
+ if(d<=k[0])return tab[k[0]];if(d>=k[k.length-1])return tab[k[k.length-1]];
+ for(let i=0;i<k.length-1;i++)if(d>=k[i]&&d<=k[i+1]){const t=(d-k[i])/(k[i+1]-k[i]);return tab[k[i]]+t*(tab[k[i+1]]-tab[k[i]]);}}
+
+/* ---------- מוצר נוכחי ---------- */
+function sizes(){
+ if(st.cat==='mech')return Object.keys(MECH[st.mech].sizes);
+ if(ADH[st.adh].kind==='capsule')return RODS[st.rod].sizes.filter(s=>ADH.HVU2.hefFix[dOf(s)]);
+ return RODS[st.rod].sizes;
+}
+function spec(size){
+ if(st.cat==='mech'){const P=MECH[st.mech],m=P.sizes[size];
+  const sp={mode:'mech',kind:P.kind,name:P.t,size,d:m.d,bolt:m.bolt||m.d,d0:m.d0,Ns:m.Ns,gN:P.gN,gV:P.gV,ucrOnly:!!P.ucrOnly,
+   hefs:m.hefs,hnom:m.hnom,T:m.T||null,L:m.L,dh:m.dh};
+  sp.at=hef=>{const i=Math.max(0,m.hefs.indexOf(hef));return {i,smin:pick(m.smin,i),cmin:pick(m.cmin,i),hmin:pick(m.hmin,i),h1:pick(m.h1,i),
+   Vs:pick(m.Vs,i),NpCr:pick(m.Np.cr,i),NpU:pick(m.Np.ucr,i),hn:m.hnom?pick(m.hnom,i):null};};
+  return Object.assign(sp,sp.at(m.hefs[m.hefs.length-1]));
+ }
+ const R=RODS[st.rod],A=ADH[st.adh],d=dOf(size);
+ const As=R.rebar?Math.PI*d*d/4:AS[d];
+ const d0=R.rebar?D0REB[d]:D0ROD[d];
+ const gN=Math.max(1.4,1.2*R.fuk/R.fyk);
+ const gV=(R.fuk<=800&&R.fyk/R.fuk<=0.8)?Math.max(1.25,R.fuk/R.fyk):1.5;
+ let tauU,tauC;
+ if(R.z){tauU=tauC=25;}                       // HIT-Z: מנגנון קונוסים – חרוט/פלדה קובעים
+ else if(R.rebar){tauU=A.tauRebU;tauC=interp(A.tauRebC,d);}
+ else{tauU=interp(A.tauU,d);tauC=interp(A.tauC,d);}
+ let hefs=null,range=null,hminArr=null;
+ if(A.kind==='capsule'){hefs=A.hefFix[d].slice();hminArr=A.hminFix[d];}
+ else if(R.z)range=HZRANGE[d].slice();
+ else range=[HEFMIN[d]||Math.max(60,4*d),20*d];
+ const kind=R.rebar?'rebar':R.z?'hitz':A.kind;
+ const kv=(A.kind==='capsule'||R.fuk>500)?0.5:0.6;
+ const smin=R.z?SMIN_Z[d]:interp(SMIN_C,d), cmin=R.z?CMIN_Z[d]:interp(CMIN_C,d);
+ const hminF=hef=>{if(hminArr){const i=hefs.indexOf(hef);return pick(hminArr,i<0?0:i);}return d<=12&&!R.rebar?Math.max(hef+30,100):hef+2*d0;};
+ const sp={mode:'chem',kind,name:(st.cat==='chem'?A.t+' + '+R.t:R.t+' + '+A.t),size,d,bolt:d,d0,As,Ns:As*R.fuk/1000,Vs:kv*As*R.fuk/1000,gN,gV,
+  tauU,tauC,hefs,range,smin:Math.round(smin),cmin:Math.round(cmin),T:R.rebar?null:(R.z?TZ[d]:TROD[d]),rebar:!!R.rebar,rod:R,adh:A};
+ sp.at=hef=>({smin:sp.smin,cmin:sp.cmin,hmin:hminF(hef),h1:hef+(R.z?0:0)});
+ return Object.assign(sp,sp.at(hefs?hefs[0]:range[0]));
+}
+function geo(){const n=st.n;return {n,nx:n===1?1:2,ny:n===4?2:1,s:n===1?1e9:st.s,c1:st.c1Inf?Infinity:st.c1,c2:st.c2Inf?Infinity:st.c2,h:st.h,fck:CONC[st.conc],cr:st.cracked};}
+function loads(){const k=st.ltype==='service'?1.4:1;return {N:Math.max(0,st.N)*k,V:Math.max(0,st.V)*k,k};}
+
+/* ---------- מנוע חישוב (EN 1992-4 מפושט) ---------- */
+function areaRatio(scr,ccr,g){const s=Math.min(g.s,scr);
+ const Lx=Math.min(g.c2,ccr)+(g.nx-1)*s+ccr, Ly=Math.min(g.c1,ccr)+(g.ny-1)*s+ccr; return Lx*Ly/(scr*scr);}
+function compute(sp,hef,g,L){
+ const A=sp.at(hef);
+ const n=g.n,N1=L.N/n,V1=L.V/n,cmin=Math.min(g.c1,g.c2);
+ const T=[],S=[];
+ const NRds=sp.Ns/sp.gN; T.push({k:'s',t:'כשל פלדה',Rd:NRds*n,util:N1/NRds});
+ let NRkp=Infinity,NRkc;
+ if(sp.mode==='mech'){
+  NRkp=(g.cr?A.NpCr:A.NpU)*Math.sqrt(g.fck/20);
+  if(sp.ucrOnly&&g.cr)NRkp=A.NpU*Math.sqrt(g.fck/20);
+  const NRdp=NRkp/1.5; T.push({k:'p',t:'שליפה (לפי קטלוג)',Rd:NRdp*n,util:N1/NRdp});
+ }else{
+  const psic=Math.pow(g.fck/20,0.1), tau=(g.cr?sp.tauC:sp.tauU)*psic;
+  const scr=Math.min(3*hef,7.3*sp.d*Math.sqrt(sp.tauU)), ccr=scr/2;
+  const N0=tau*Math.PI*sp.d*hef/1000;
+  let psig=1;
+  if(n>1){const tauc=(g.cr?7.7:11)/(Math.PI*sp.d)*Math.sqrt(hef*g.fck);
+   const p0=Math.max(1,Math.sqrt(n)-(Math.sqrt(n)-1)*Math.pow(Math.min(1,tau/tauc),1.5));
+   psig=Math.max(1,p0-Math.sqrt(Math.min(g.s,scr)/scr)*(p0-1));}
+  const psis=Math.min(1,0.7+0.3*cmin/ccr);
+  NRkp=N0*Math.min(n,areaRatio(scr,ccr,g))*psis*psig;
+  T.push({k:'p',t:'הדבקה (Bond)',Rd:NRkp/1.5,util:L.N/(NRkp/1.5),grp:true});
+ }
+ {const k1=g.cr?7.7:11, N0=k1*Math.sqrt(g.fck)*Math.pow(hef,1.5)/1000, scr=3*hef, ccr=1.5*hef;
+  const psis=Math.min(1,0.7+0.3*cmin/ccr);
+  NRkc=N0*Math.min(n,areaRatio(scr,ccr,g))*psis;
+  T.push({k:'c',t:'חרוט בטון',Rd:NRkc/1.5,util:L.N/(NRkc/1.5),grp:true});}
+ const Vs=sp.mode==='mech'?A.Vs:sp.Vs;
+ const VRds=Vs/sp.gV; S.push({k:'s',t:'כשל פלדה',Rd:VRds*n,util:V1/VRds});
+ {const k8=hef<60?1:2, VRk=k8*Math.min(NRkc,NRkp*(sp.mode==='chem'?1:Infinity)), Rd=VRk/1.5;
+  S.push({k:'cp',t:'עקירת בטון (Pry-out)',Rd,util:L.V/Rd,grp:true});}
+ if(isFinite(g.c1)){
+  const c1=g.c1,d=sp.d,lf=Math.min(hef,d<=24?12*d:Math.max(8*d,300));
+  const a=0.1*Math.sqrt(lf/c1),b=0.1*Math.pow(d/c1,0.2),k=g.cr?1.7:2.4;
+  const V0=k*Math.pow(d,a)*Math.pow(lf,b)*Math.sqrt(g.fck)*Math.pow(c1,1.5)/1000;
+  const A0=4.5*c1*c1, Ac=(Math.min(g.c2,1.5*c1)+(g.nx-1)*Math.min(g.s,3*c1)+1.5*c1)*Math.min(1.5*c1,g.h);
+  const ps=Math.min(1,0.7+0.3*g.c2/(1.5*c1)), ph=Math.max(1,Math.sqrt(1.5*c1/g.h));
+  const Rd=V0*Ac/A0*ps*ph/1.5; S.push({k:'e',t:'שבירת שפת בטון',Rd,util:L.V/Rd,grp:true});
+ }
+ const bNs=T[0].util,bVs=S[0].util;
+ const bNc=Math.max(...T.slice(1).map(x=>x.util)),bVc=Math.max(...S.slice(1).map(x=>x.util));
+ const intS=bNs*bNs+bVs*bVs, intC=Math.pow(bNc,1.5)+Math.pow(bVc,1.5);
+ const uN=Math.max(...T.map(x=>x.util)),uV=Math.max(...S.map(x=>x.util));
+ const NRd=Math.min(...T.map(x=>x.Rd)),VRd=Math.min(...S.map(x=>x.Rd));
+ const hmin=A.hmin;
+ const geoChk=[
+  {k:'h',t:`עובי בטון ≥ ${Math.round(hmin)} מ״מ`,ok:g.h>=hmin},
+  {k:'c',t:`מרחק משפה ≥ ${A.cmin} מ״מ`,ok:cmin>=A.cmin},
+ ];
+ if(n>1)geoChk.push({k:'s',t:`מרחק בין דיבלים ≥ ${A.smin} מ״מ`,ok:g.s>=A.smin});
+ if(sp.ucrOnly)geoChk.push({k:'u',t:'מאושר לבטון לא סדוק בלבד',ok:!g.cr});
+ const geoOk=geoChk.every(x=>x.ok);
+ const inter=Math.max(intS,intC);
+ const ok=uN<=1&&uV<=1&&inter<=1&&geoOk;
+ return {T,S,uN,uV,intS,intC,inter,NRd,VRd,geoChk,geoOk,ok,hmin,A};
+}
+function hefCands(sp){
+ if(sp.hefs)return sp.hefs.slice();
+ const out=[];for(let h=sp.range[0];h<=sp.range[1];h+=5)out.push(h);
+ if(out[out.length-1]!==sp.range[1])out.push(sp.range[1]);return out;}
+function findHef(size){
+ const sp=spec(size),g=geo(),L=loads();
+ for(const h of hefCands(sp)){const r=compute(sp,h,g,L);if(r.ok)return h;}
+ return null;}
+
+/* ---------- אורך העוגן ---------- */
+function lengthInfo(sp,hef){
+ const tf=st.tfix,d=sp.d,A=sp.at(hef);let des='',L=null,h0=A.h1,extra='';
+ if(sp.kind==='wedge'){const hn=Math.round(hef+sp.dh);const Lr=hn+tf+Math.round(1.1*d)+2;L=sp.L.find(x=>x>=Lr);
+  des=L?`HST3 ${sp.size}×${L}`:`HST3 ${sp.size} – אורך ≥ ${Lr}`;L=L||Lr;extra=`עובי פלטה מקסימלי בדיבל הזה: ${L-hn-Math.round(1.1*d)-2} מ״מ`;}
+ else if(sp.kind==='sleeve'){const tt=HSLT.find(x=>x>=tf)||tf;L=hef+tt+Math.round(0.6*sp.bolt);des=`HSL4 ${sp.size}/${tt}`;extra=`המספר אחרי הלוכסן = עובי הפלטה המקסימלי (${tt} מ״מ)`;}
+ else if(sp.kind==='screw'){const hn=A.hn;const Lr=hn+tf;L=SCREWL.find(x=>x>=Lr)||Lr;des=`HUS4-H ${sp.d}×${L}`;extra=`עומק החדרה h<sub>nom</sub> = ${hn} מ״מ`;}
+ else if(sp.kind==='dropin'){const Ls=tf+Math.round(sp.bolt*1.2)+2;L=SCREWL.find(x=>x>=Ls)||Ls;des=`HKD ${sp.size}×${hef}`;extra=`+ בורג/מוט M${sp.bolt} באורך ≥ ${Ls} מ״מ`;}
+ else if(sp.kind==='rebar'){h0=hef+5;L=hef;des=`ברזל Ø${d} – אורך מוחדר ${hef} מ״מ`;extra='+ אורך ההמשכיות בבטון החדש (לפי תכנון)';}
+ else{const Lr=Math.ceil((hef+tf+1.3*d+5)/5)*5;L=Lr;h0=hef;
+  if(sp.kind==='capsule'){const pc=st.rod.startsWith('HASU')?(PRECUT[d]||[]).find(x=>x>=Lr):null;des=pc?`${sp.rod.t} M${d}×${pc} + HVU2 M${d}×${hef}`:`${sp.rod.t} M${d} ≥ ${Lr} + HVU2 M${d}×${hef}`;if(pc)L=pc;}
+  else if(sp.kind==='hitz')des=`HIT-Z M${d}×${Lr}`;
+  else{const pc=st.rod.startsWith('HASU')?(PRECUT[d]||[]).find(x=>x>=Lr&&x-Lr<=40):null;
+   des=pc?`${sp.rod.t} M${d}×${pc} (חתוך מראש)`:`${sp.rod.t} M${d} – לחתוך לאורך ${Lr}`;if(pc)L=pc;}}
+ return {des,L,h0,extra};
+}
+
+/* ================= v2: ממשק לטכנאים ================= */
+st.unit='kg';
+const KG=0.00980665; // kN לק״ג
+const CONCL=[['C20/25','ב-20 / ב-25 · C20/25 (לא יודעים? בחר זה)'],['C25/30','ב-30 · C25/30'],['C30/37','ב-40 · C30/37'],['C40/50','ב-50 · C40/50'],['C50/60','ב-60 · C50/60']];
+const fF=kN=>st.unit==='kg'?`${Math.round(kN/KG).toLocaleString('he-IL')} ק״ג`:`${f1(kN)} kN`;
+const fFs=kN=>st.unit==='kg'?`${Math.round(kN/KG).toLocaleString('he-IL')} kg`:`${f1(kN)} kN`;
+function colOf(u){return u>1?'#c8102e':u>0.85?'#c47f00':'#18864a';}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600);}
+
+/* ---------- אייקוני מוצרים ---------- */
+const DEFS=`<defs>
+<linearGradient id="stl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b939a"/><stop offset=".45" stop-color="#e6eaed"/><stop offset="1" stop-color="#7e868d"/></linearGradient>
+<linearGradient id="stlv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7e868d"/><stop offset=".45" stop-color="#e6eaed"/><stop offset="1" stop-color="#7e868d"/></linearGradient>
+<linearGradient id="nut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5258"/><stop offset=".4" stop-color="#8b939a"/><stop offset="1" stop-color="#3e454b"/></linearGradient>
+<linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c0c5"/><stop offset=".45" stop-color="#f4f6f7"/><stop offset="1" stop-color="#aab1b7"/></linearGradient>
+<linearGradient id="crt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0283f"/><stop offset=".5" stop-color="#c8102e"/><stop offset="1" stop-color="#8e0b20"/></linearGradient>
+<linearGradient id="plt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa8b4"/><stop offset="1" stop-color="#5f6c78"/></linearGradient>
+<linearGradient id="mrt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8892a"/><stop offset=".5" stop-color="#e9c35e"/><stop offset="1" stop-color="#b8892a"/></linearGradient>
+<linearGradient id="reb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b3a20"/><stop offset=".5" stop-color="#b06a3d"/><stop offset="1" stop-color="#6b3a20"/></linearGradient>
+<linearGradient id="rebh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3a20"/><stop offset=".5" stop-color="#b06a3d"/><stop offset="1" stop-color="#6b3a20"/></linearGradient>
+<pattern id="cp" width="46" height="46" patternUnits="userSpaceOnUse"><rect width="46" height="46" fill="#d9d5ce"/>
+ <path d="M6 8 l5 -2 l3 4 l-4 3z" fill="#b9b2a6"/><path d="M28 5 l6 1 l1 5 l-6 1z" fill="#c4bdb2"/><path d="M18 24 l5 -1 l2 5 l-5 2 l-3 -3z" fill="#aea79b"/>
+ <path d="M37 27 l4 2 l-1 4 l-5 -1z" fill="#bfb8ad"/><path d="M8 36 l4 -1 l2 4 l-4 2z" fill="#b5aea2"/><circle cx="30" cy="40" r="1.3" fill="#9f988c"/><circle cx="14" cy="16" r="1" fill="#a39c90"/><circle cx="41" cy="14" r="1.1" fill="#a39c90"/><circle cx="24" cy="36" r=".9" fill="#a39c90"/></pattern>
+<pattern id="bad" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="rgba(200,16,46,.10)"/><line x1="0" y1="0" x2="0" y2="8" stroke="#c8102e" stroke-width="2" opacity=".45"/></pattern>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="context-stroke"/></marker>
+<marker id="tk" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M5 0 V10" stroke="context-stroke" stroke-width="1.6"/></marker>
+</defs>`;
+function prodIcon(kind,lab){
+ const thr=(x1,x2,y,h,st=3.2)=>{let p='';for(let x=x1;x<x2;x+=st)p+=`M${x} ${y} l${st*.55} ${h}`;return `<path d="${p}" stroke="#5d656c" stroke-width=".7" opacity=".85"/>`;};
+ const hexnut=(x,w,y,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="url(#nut)"/><line x1="${x}" y1="${y+h*.33}" x2="${x+w}" y2="${y+h*.33}" stroke="#3e454b" stroke-width=".6"/><line x1="${x}" y1="${y+h*.67}" x2="${x+w}" y2="${y+h*.67}" stroke="#3e454b" stroke-width=".6"/>`;
+ const washer=(x,y,h)=>`<rect x="${x}" y="${y}" width="3" height="${h}" fill="url(#stl)" stroke="#6f777e" stroke-width=".4"/>`;
+ const W='viewBox="0 0 140 44"';
+ switch(kind){
+ case 'wedge':return `<svg ${W}>
+  <rect x="22" y="18" width="92" height="8" fill="url(#stl)"/>${thr(52,112,18,8)}
+  <path d="M22 17.5 L6 13 Q4 22 6 31 L22 26.5z" fill="url(#stl)" stroke="#6f777e" stroke-width=".5"/>
+  <rect x="17" y="14.5" width="22" height="15" rx="1.5" fill="url(#cl)" stroke="#8b939a" stroke-width=".5"/><path d="M23 14.5 v15 M31 14.5 v15" stroke="#7e868d" stroke-width=".8"/>
+  <rect x="64" y="17.5" width="3" height="9" fill="#c8102e"/>
+  ${washer(103,11,22)}${hexnut(106,12,12,20)}<rect x="118" y="18" width="10" height="8" fill="url(#stl)"/>${thr(118,127,18,8)}</svg>`;
+ case 'sleeve':return `<svg ${W}>
+  <path d="M24 15 L6 11 Q4 22 6 33 L24 29z" fill="url(#stl)" stroke="#6f777e" stroke-width=".5"/>
+  <rect x="24" y="13" width="26" height="18" rx="1" fill="url(#cl)" stroke="#8b939a" stroke-width=".5"/><path d="M30 13 v18 M38 13 v18 M44 13 v18" stroke="#7e868d" stroke-width=".8"/>
+  <rect x="50" y="13.5" width="6" height="17" fill="#c8102e"/>
+  <rect x="56" y="13" width="50" height="18" rx="1" fill="url(#stl)" stroke="#6f777e" stroke-width=".5"/>
+  ${washer(106,8,28)}${hexnut(109,15,9,26)}</svg>`;
+ case 'screw':{let p='M14 22';for(let x=14;x<106;x+=5.5)p+=` L${x+2.7} 14.5 L${x+5.5} 18`;p+=' L106 18 L106 26';for(let x=106;x>14;x-=5.5)p+=` L${x-2.7} 29.5 L${x-5.5} 26`;p+='z';
+  return `<svg ${W}><rect x="14" y="18" width="92" height="8" fill="url(#stl)"/><path d="${p}" fill="url(#stl)" stroke="#5d656c" stroke-width=".6"/>
+  <path d="M14 18 L6 22 L14 26z" fill="#7e868d"/><rect x="106" y="8" width="4" height="28" rx="1" fill="#8b939a"/>${hexnut(110,16,10,24)}</svg>`;}
+ case 'dropin':return `<svg ${W}>
+  <rect x="34" y="11" width="70" height="22" rx="1.5" fill="url(#stl)" stroke="#6f777e" stroke-width=".5"/>
+  <rect x="100" y="8" width="6" height="28" rx="1" fill="url(#stl)" stroke="#6f777e" stroke-width=".5"/>
+  <path d="M34 11 v22 M42 11 v8 M42 25 v8 M50 11 v8 M50 25 v8" stroke="#6f777e" stroke-width=".8"/>
+  <path d="M64 17 h40 M64 27 h40" stroke="#5d656c" stroke-dasharray="2 1.5"/><path d="M36 17 L50 19 L50 25 L36 27z" fill="#8b939a"/></svg>`;
+ case 'inject':return `<svg ${W}>
+  <rect x="40" y="6" width="74" height="26" rx="4" fill="url(#crt)"/><rect x="40" y="9" width="74" height="4" fill="#fff" opacity=".25"/>
+  <rect x="114" y="8" width="10" height="22" rx="2" fill="#2c2c2c"/><rect x="36" y="11" width="5" height="16" fill="#555"/>
+  <path d="M36 15 L12 18 L12 20 L36 23z" fill="#d9d9d9" stroke="#999" stroke-width=".5"/><path d="M16 18 l2 2 l2 -2 l2 2 l2 -2 l2 2 l2 -2 l2 2 l2 -2" stroke="#999" stroke-width=".5" fill="none"/>
+  <rect x="4" y="18.3" width="9" height="1.4" fill="#888"/>
+  <text x="77" y="23.5" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="800" font-family="Heebo">${lab||'HIT'}</text>
+  <rect x="20" y="36" width="104" height="5" fill="url(#stl)"/>${thr(22,122,36,5,3)}</svg>`;
+ case 'capsule':return `<svg ${W}>
+  <rect x="18" y="10" width="96" height="24" rx="12" fill="#eef3f6" stroke="#9aa6b2" stroke-width="1.2"/>
+  <rect x="26" y="15" width="80" height="14" rx="7" fill="#e2b84d" opacity=".9"/>
+  <circle cx="38" cy="22" r="2.2" fill="#8b6b20"/><circle cx="52" cy="19" r="1.6" fill="#8b6b20"/><circle cx="66" cy="24" r="2.2" fill="#8b6b20"/><circle cx="82" cy="20" r="1.6" fill="#8b6b20"/><circle cx="94" cy="24" r="1.8" fill="#8b6b20"/>
+  <rect x="44" y="12" width="44" height="7" rx="1.5" fill="#fff" opacity=".85"/><text x="66" y="18" font-size="6.5" font-weight="800" fill="#c8102e" text-anchor="middle" font-family="Heebo">HVU2</text></svg>`;
+ case 'rod':{const g=lab||'';const col=g==='8.8'?'#c8102e':g==='A4'||g==='HCR'?'#1f5fa8':'#555';
+  return `<svg ${W}><rect x="10" y="18" width="100" height="8" fill="url(#stl)"/>${thr(12,108,18,8)}<path d="M10 18 L5 20.5 L5 23.5 L10 26z" fill="#7e868d"/>
+  ${washer(99,11,22)}${hexnut(102,12,12,20)}<rect x="114" y="18" width="8" height="8" fill="url(#stl)"/>
+  ${g?`<rect x="20" y="31" width="${g.length*7+8}" height="11" rx="2" fill="${col}"/><text x="${24+g.length*3.5}" y="39.5" font-size="8" fill="#fff" font-weight="800" text-anchor="middle" font-family="Heebo">${g}</text>`:''}</svg>`;}
+ case 'hitz':{let c='';for(let x=8;x<62;x+=11)c+=`<path d="M${x} 19.5 L${x+10} 16 L${x+10} 28 L${x} 24.5z" fill="url(#stl)" stroke="#6f777e" stroke-width=".4"/>`;
+  return `<svg ${W}><rect x="8" y="19.5" width="102" height="5" fill="url(#stl)"/>${c}<rect x="66" y="18" width="44" height="8" fill="url(#stl)"/>${thr(68,108,18,8)}${washer(99,11,22)}${hexnut(102,12,12,20)}</svg>`;}
+ case 'rebar':{let r='';for(let x=8;x<130;x+=5.5)r+=`<path d="M${x} 15 l3.5 14" stroke="#4d2814" stroke-width="1.8"/>`;
+  return `<svg ${W}><rect x="6" y="16" width="128" height="12" rx="2" fill="url(#rebh)"/>${r}<rect x="6" y="21" width="128" height="2" fill="#4d2814" opacity=".5"/></svg>`;}
+ }}
+function catIcon(c){
+ if(c==='mech')return `<svg viewBox="0 0 140 70">${prodIcon('wedge').replace(/<svg[^>]*>|<\/svg>/g,'').replace(/^/,'<g transform="translate(0 2)">')}</g><g transform="translate(10 32) scale(.85)">${prodIcon('screw').replace(/<svg[^>]*>|<\/svg>/g,'')}</g></svg>`;
+ if(c==='chem')return `<svg viewBox="0 0 140 70"><g transform="translate(0 2)">${prodIcon('inject','HIT').replace(/<svg[^>]*>|<\/svg>/g,'')}</g><g transform="translate(10 38) scale(.8)">${prodIcon('capsule').replace(/<svg[^>]*>|<\/svg>/g,'')}</g></svg>`;
+ return `<svg viewBox="0 0 140 70"><g transform="translate(0 4)">${prodIcon('rod','8.8').replace(/<svg[^>]*>|<\/svg>/g,'')}</g><g transform="translate(0 36)">${prodIcon('rebar').replace(/<svg[^>]*>|<\/svg>/g,'')}</g></svg>`;
+}
+function rodKind(k){return k==='REBAR'?'rebar':k==='HITZ'?'hitz':'rod';}
+
+/* ---------- איור מדידה ---------- */
+function measureFig(){
+ return `<svg viewBox="0 0 230 210" font-family="Heebo" style="direction:ltr">${DEFS}
+ <rect x="10" y="80" width="210" height="100" fill="url(#cp)" stroke="#8a857c"/>
+ <line x1="10" y1="80" x2="10" y2="180" stroke="#333" stroke-width="3"/>
+ <rect x="40" y="66" width="150" height="14" fill="url(#plt)"/>
+ <rect x="76" y="50" width="8" height="70" fill="url(#stlv)"/><rect x="146" y="50" width="8" height="70" fill="url(#stlv)"/>
+ <rect x="71" y="56" width="18" height="10" fill="#555"/><rect x="141" y="56" width="18" height="10" fill="#555"/>
+ <g stroke="#c8102e" fill="#c8102e" font-size="13" font-weight="700">
+  <line x1="208" y1="80" x2="208" y2="180" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="196" y="134" stroke="none" text-anchor="end">A</text>
+  <line x1="196" y1="66" x2="196" y2="80" /><text x="204" y="77" stroke="none">B</text>
+  <line x1="80" y1="36" x2="150" y2="36" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="115" y="30" stroke="none" text-anchor="middle">C</text>
+  <line x1="10" y1="196" x2="80" y2="196" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="45" y="192" stroke="none" text-anchor="middle">D</text>
+  <line x1="80" y1="44" x2="80" y2="200" stroke-dasharray="2 3" stroke-width=".8"/><line x1="150" y1="40" x2="150" y2="50" stroke-dasharray="2 3" stroke-width=".8"/>
+ </g>
+ <text x="14" y="96" font-size="10.5" fill="#333" font-weight="700">שפה</text>
+ <text x="115" y="16" font-size="10.5" fill="#666" text-anchor="middle">E = מרחק לשפה בצד השני (במבט על)</text>
+ </svg>`;}
+
+/* ---------- ציור: חתך ---------- */
+function pill(x,y,t,col,anchor='middle'){const w=t.length*6.3+14;const x0=Math.max(2,Math.min(466-w,anchor==='middle'?x-w/2:anchor==='end'?x-w:x));
+ return `<rect x="${x0}" y="${y-11}" width="${w}" height="17" rx="8.5" fill="#fff" stroke="${col}" stroke-width="1.2"/><text x="${x0+w/2}" y="${y+2}" font-size="11.5" font-weight="700" fill="${col}" text-anchor="middle" direction="rtl">${t}</text>`;}
+function dimV(x,y1,y2,t,col){return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${col}" stroke-width="1.2" marker-start="url(#tk)" marker-end="url(#tk)"/>`+pill(x,(y1+y2)/2+3,t,col);}
+function dimH(y,x1,x2,t,col){return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="1.2" marker-start="url(#tk)" marker-end="url(#tk)"/>`+pill((x1+x2)/2,y+3,t,col);}
+function callout(px,py,tx,ty,t){return `<path d="M${px} ${py} L${tx-4} ${ty-4} H${tx+2}" fill="none" stroke="#555" stroke-width=".8"/><circle cx="${px}" cy="${py}" r="2" fill="#555"/><text x="${tx+5}" y="${ty}" font-size="11.5" fill="#333">${t}</text>`;}
+
+function drawSection(sp,hef,r,li){
+ const kind=sp.kind,d=sp.d,h=st.h,tf=kind==='rebar'?0:st.tfix;
+ const above=kind==='rebar'?90:tf+Math.max(34,d*2.6);
+ const total=above+Math.max(h,li.h0+15)+18;
+ const sc=290/total,y0=34+above*sc,yb=y0+h*sc;
+ const edgeVis=!st.c1Inf&&st.c1*sc<150;
+ const xl=edgeVis?52:22, ax=edgeVis?xl+st.c1*sc:185, xr=296;
+ const w=Math.max(9,Math.min(26,d*sc)),w0=Math.max(w+5,Math.min(34,sp.d0*sc));
+ const yt=y0+hef*sc,yh=y0+li.h0*sc;
+ const ytop=kind==='rebar'?y0-72*sc:y0-tf*sc-Math.max(16,d*1.9*sc);
+ let o=`<svg viewBox="0 0 470 ${yb+52}" font-family="Heebo" style="direction:ltr">${DEFS}
+ <clipPath id="cc"><rect x="${xl}" y="${y0}" width="${xr-xl}" height="${h*sc}"/></clipPath>`;
+ // בטון
+ o+=`<rect x="${xl}" y="${y0}" width="${xr-xl}" height="${h*sc}" fill="url(#cp)" stroke="#857f75" stroke-width="1.2"/>`;
+ if(edgeVis)o+=`<rect x="${xl-3}" y="${y0}" width="3" height="${h*sc}" fill="#333"/>`;
+ else o+=`<path d="M${xl} ${y0} l7 ${h*sc*.25} l-9 ${h*sc*.25} l9 ${h*sc*.25} l-7 ${h*sc*.25}" fill="none" stroke="#fff" stroke-width="6"/>`;
+ // זיון קיים
+ const cov=30*sc;if(h>=140){for(let x=xl+22;x<xr-8;x+=46){if(Math.abs(x-ax)<w0+8)continue;o+=`<circle cx="${x}" cy="${y0+cov}" r="4" fill="url(#reb)" stroke="#4d2814" stroke-width=".6"/><circle cx="${x}" cy="${yb-cov}" r="4" fill="url(#reb)" stroke="#4d2814" stroke-width=".6"/>`;}}
+ // סדק
+ if(st.cracked)o+=`<path d="M${ax+3} ${y0} l-2 ${h*sc*.12} l3 ${h*sc*.1} l-3 ${h*sc*.12} l2 ${h*sc*.14} l-2 ${h*sc*.1}" fill="none" stroke="#5a554c" stroke-width="1.1" opacity=".8"/>`;
+ if(kind==='rebar')o+=`<rect x="${xl}" y="${y0-82*sc}" width="${xr-xl}" height="${82*sc}" fill="#efede9" stroke="#aaa" stroke-dasharray="5 3"/><text x="${xl+8}" y="${y0-82*sc+15}" font-size="12" fill="#888">בטון חדש (יוצק אחר כך)</text>`;
+ // חרוט
+ const R=1.5*hef*sc;
+ o+=`<g clip-path="url(#cc)"><polygon points="${ax-w0/2},${yt} ${ax+w0/2},${yt} ${ax+R},${y0} ${ax-R},${y0}" fill="rgba(200,16,46,.10)" stroke="#c8102e" stroke-dasharray="6 4" stroke-width="1.1"/></g>`;
+ // חור
+ o+=`<rect x="${ax-w0/2}" y="${y0}" width="${w0}" height="${yh-y0}" fill="#f7f5f1" stroke="#8f897f" stroke-width=".8"/>`;
+ const dk='#5f676e';
+ if(['inject','capsule','hitz','rebar'].includes(kind)){
+  o+=`<rect x="${ax-w0/2+1}" y="${y0}" width="${w0-2}" height="${yt-y0}" fill="url(#mrt)"/>`;
+  const isR=kind==='rebar';
+  o+=`<rect x="${ax-w/2}" y="${ytop}" width="${w}" height="${yt-ytop-2}" fill="url(${isR?'#reb':'#stlv'})" stroke="${isR?'#4d2814':dk}" stroke-width=".6"/>`;
+  let tl='';for(let y=ytop+3;y<yt-3;y+=isR?6:4)tl+=`M${ax-w/2} ${y} l${w} ${isR?4:2}`;
+  o+=`<path d="${tl}" stroke="${isR?'#4d2814':'#6f777e'}" stroke-width="${isR?1.3:.7}"/>`;
+  if(kind==='hitz')for(let i=0;i<4;i++){const yy=yt-5-i*(hef*sc/5);o+=`<polygon points="${ax-w/2+1},${yy-9} ${ax+w/2-1},${yy-9} ${ax+w/2+1.5},${yy} ${ax-w/2-1.5},${yy}" fill="${dk}"/>`;}
+ }else if(kind==='wedge'){
+  o+=`<rect x="${ax-w/2}" y="${ytop}" width="${w}" height="${yt-ytop-d*sc*1.3}" fill="url(#stlv)" stroke="${dk}" stroke-width=".6"/>`;
+  let tl='';for(let y=ytop+3;y<y0-tf*sc+12;y+=4)tl+=`M${ax-w/2} ${y} l${w} 2`;o+=`<path d="${tl}" stroke="#6f777e" stroke-width=".7"/>`;
+  o+=`<polygon points="${ax-w*.32},${yt-d*sc*1.7} ${ax+w*.32},${yt-d*sc*1.7} ${ax+w/2},${yt} ${ax-w/2},${yt}" fill="url(#stlv)" stroke="${dk}" stroke-width=".7"/>`;
+  o+=`<rect x="${ax-w0/2}" y="${yt-hef*sc*.42}" width="${(w0-w*.5)/2}" height="${hef*sc*.3}" fill="#c8102e" opacity=".8"/><rect x="${ax+w*.25}" y="${yt-hef*sc*.42}" width="${(w0-w*.5)/2}" height="${hef*sc*.3}" fill="#c8102e" opacity=".8"/>`;
+ }else if(kind==='sleeve'){
+  const wb=Math.max(6,sp.bolt*sc);
+  o+=`<rect x="${ax-w0/2+1}" y="${y0-tf*sc}" width="${w0-2}" height="${yt-(y0-tf*sc)-sp.d*sc*.8}" fill="url(#stlv)" stroke="${dk}" stroke-width=".6"/>`;
+  o+=`<rect x="${ax-wb/2}" y="${ytop}" width="${wb}" height="${yt-ytop-3}" fill="url(#stlv)" stroke="${dk}" stroke-width=".6" opacity=".85"/>`;
+  o+=`<polygon points="${ax-wb/2},${yt-sp.d*sc*.9} ${ax+wb/2},${yt-sp.d*sc*.9} ${ax+w0/2-1},${yt} ${ax-w0/2+1},${yt}" fill="${dk}"/>`;
+  o+=`<path d="M${ax-w0/4} ${yt-hef*sc*.45} v${hef*sc*.3} M${ax+w0/4} ${yt-hef*sc*.45} v${hef*sc*.3}" stroke="#444"/>`;
+ }else if(kind==='screw'){
+  const yS=y0-tf*sc;let p=`M${ax-w/2} ${yS}`;
+  for(let y=yS;y<yt-5;y+=5)p+=` L${ax-w/2-2.5} ${y+2.5} L${ax-w/2} ${y+5}`;
+  p+=` L${ax} ${yt} L${ax+w/2} ${yt-5}`;
+  for(let y=yt-5;y>yS+4;y-=5)p+=` L${ax+w/2+2.5} ${y-2.5} L${ax+w/2} ${y-5}`;
+  o+=`<path d="${p} L${ax+w/2} ${yS}Z" fill="url(#stlv)" stroke="${dk}" stroke-width=".7"/>`;
+  const hh=Math.max(8,d*.7*sc);o+=`<rect x="${ax-w*1.15}" y="${yS-hh}" width="${w*2.3}" height="${hh}" rx="1.5" fill="${dk}"/><rect x="${ax-w*1.15}" y="${yS-hh}" width="${w*2.3}" height="2.5" fill="#fff" opacity=".25"/>`;
+ }else if(kind==='dropin'){
+  const wb=Math.max(6,sp.bolt*sc);
+  o+=`<rect x="${ax-w0/2+1}" y="${y0}" width="${w0-2}" height="${yt-y0}" fill="url(#stlv)" stroke="${dk}" stroke-width=".6"/>`;
+  o+=`<polygon points="${ax-wb/2},${yt-hef*sc*.25} ${ax+wb/2},${yt-hef*sc*.25} ${ax+w0/2-1},${yt} ${ax-w0/2+1},${yt}" fill="${dk}"/>`;
+  o+=`<rect x="${ax-wb/2}" y="${ytop}" width="${wb}" height="${y0+hef*sc*.55-ytop}" fill="url(#stlv)" stroke="${dk}" stroke-width=".6"/>`;
+ }
+ // פלטה
+ const px1=Math.max(xl-4,ax-80),px2=Math.min(xr+4,ax+80);
+ if(kind!=='rebar'&&tf>0){
+  o+=`<rect x="${px1}" y="${y0-tf*sc}" width="${px2-px1}" height="${tf*sc}" fill="url(#plt)" stroke="#4d5964" stroke-width=".7"/>`;
+  o+=`<rect x="${ax-w0/2}" y="${y0-tf*sc}" width="${w0}" height="${tf*sc}" fill="#fff" opacity=".35"/>`;
+  if(kind==='screw'){const hh=Math.max(8,d*.7*sc);o+=`<rect x="${ax-w*1.15}" y="${y0-tf*sc-hh}" width="${w*2.3}" height="${hh}" rx="1.5" fill="${dk}"/>`;}
+ }
+ const yp=y0-tf*sc,nh=Math.max(8,d*.85*sc),wb=Math.max(w,(sp.bolt||d)*sc);
+ if(kind!=='rebar'&&kind!=='screw'){
+  o+=`<rect x="${ax-wb*1.3}" y="${yp-3.5}" width="${wb*2.6}" height="3.5" fill="#6f777e"/><rect x="${ax-wb}" y="${yp-3.5-nh}" width="${wb*2}" height="${nh}" rx="1.5" fill="#4a5258"/><rect x="${ax-wb}" y="${yp-3.5-nh}" width="${wb*2}" height="2.5" fill="#fff" opacity=".25"/>`;
+ }
+ // מידות
+ o+=dimV(ax-Math.max(R*.62,w0/2+30),y0,yt,`עומק עיגון ${hef}`,'#c8102e');
+ o+=dimV(ax+w0/2+34,y0,yh,`קידוח ${li.h0}`,'#1f5fa8');
+ o+=`<line x1="${ax+w0/2}" y1="${yh}" x2="${ax+w0/2+40}" y2="${yh}" stroke="#1f5fa8" stroke-dasharray="2 2"/>`;
+ o+=dimV(xr+20,y0,yb,`בטון ${h}`,'#444');
+ if(edgeVis){const ok=st.c1>=sp.cmin;o+=dimH(yb+20,xl,ax,`עד השפה ${st.c1}`,ok?'#18864a':'#c8102e');o+=`<line x1="${ax}" y1="${yb}" x2="${ax}" y2="${yb+24}" stroke="#999" stroke-dasharray="2 2"/>`;}
+ // הסברים (callouts)
+ const cx=xr+46;let cy=Math.max(26,ytop+4);const nxt=()=>{const v=cy;cy+=22;return v;};
+ if(kind!=='rebar'&&kind!=='screw')o+=callout(ax+wb,yp-3.5-nh/2,cx,nxt(),'אום + דסקית');
+ if(kind!=='rebar'&&tf>0)o+=callout(px2-8,yp+tf*sc/2,cx,nxt(),`פלטה ${tf} מ״מ`);
+ o+=callout(ax+w/2-1,y0+hef*sc*.35,cx,Math.max(cy,y0+hef*sc*.2),(sp.mode==='mech'?`${sp.name} ${sp.size}`:`${sp.rebar?'ברזל':sp.rod.t} ${sp.size}`));cy=Math.max(cy,y0+hef*sc*.2)+22;
+ if(['inject','capsule','hitz','rebar'].includes(kind)){o+=callout(ax-w0/2+2,y0+hef*sc*.7,cx,Math.max(cy,y0+hef*sc*.55),'דבק ממלא את החור');cy=Math.max(cy,y0+hef*sc*.55)+22;}
+ o+=callout(ax+R*.75,y0+hef*sc*.2,cx,Math.max(cy,y0+hef*sc*.85),'חרוט בטון (כשל)');
+ if(st.cracked)o+=`<text x="${ax+6}" y="${yb-6}" font-size="11" fill="#5a554c">סדק</text>`;
+ // כוחות
+ const nN=st.N/st.n,nV=st.V/st.n,cN=colOf(r.uN),cV=colOf(r.uV);
+ if(st.N>0)o+=`<line x1="${ax}" y1="${ytop-3}" x2="${ax}" y2="${Math.max(4,ytop-30)}" stroke="${cN}" stroke-width="3.5" marker-end="url(#ar)"/>`+pill(ax+12,Math.max(14,ytop-18),`שליפה ${fF(nN)}`,cN,'start');
+ if(st.V>0){const yv=kind==='rebar'?y0-24:yp-nh/2-3;o+=`<line x1="${ax-wb-4}" y1="${yv}" x2="${ax-wb-46}" y2="${yv}" stroke="${cV}" stroke-width="3.5" marker-end="url(#ar)"/>`+pill(ax-wb-50,yv-14,`גזירה ${fF(nV)}`,cV,'end');}
+ o+=`<text x="${xl}" y="${yb+46}" font-size="11.5" fill="#666">כוחות לכל דיבל · מקדח Ø${sp.d0} · ${st.cracked?'בטון סדוק':'בטון לא סדוק'}</text>`;
+ return o+'</svg>';
+}
+
+/* ---------- ציור: מבט על ---------- */
+function drawPlan(sp,hef,r){
+ const g=geo(),n=st.n,nx=g.nx,ny=g.ny,s=st.s;
+ const scr=sp.mode==='chem'?Math.min(3*hef,7.3*sp.d*Math.sqrt(sp.tauU)):3*hef,ccr=scr/2;
+ const ext=Math.max(ccr*1.1,sp.smin*1.8,sp.cmin*1.6,70);
+ const showC1=isFinite(g.c1)&&g.c1<ext*2.4,showC2=isFinite(g.c2)&&g.c2<ext*2.4;
+ const sx=n>1?s:0;
+ const xmin=showC2?-g.c2-ext*.18:-ext,ymin=showC1?-g.c1-ext*.45:-ext;
+ const xmax=(nx-1)*sx+ext,ymax=(ny-1)*sx+ext;
+ const W=470,H=320,pad=18;
+ const sc=Math.min((W-2*pad)/(xmax-xmin),(H-2*pad)/(ymax-ymin));
+ const ox=(W-(xmax-xmin)*sc)/2,oy=(H-(ymax-ymin)*sc)/2;
+ const X=x=>ox+(x-xmin)*sc,Y=y=>H-oy-(y-ymin)*sc;
+ const cx0=showC2?-g.c2:xmin,cy0=showC1?-g.c1:ymin;
+ let o=`<svg viewBox="0 0 ${W} ${H+40}" font-family="Heebo" style="direction:ltr">${DEFS}
+ <clipPath id="pc"><rect x="${X(cx0)}" y="${Y(ymax)}" width="${X(xmax)-X(cx0)}" height="${Y(cy0)-Y(ymax)}"/></clipPath>`;
+ o+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#f0f0f0"/>`;
+ o+=`<rect x="${X(cx0)}" y="${Y(ymax)}" width="${X(xmax)-X(cx0)}" height="${Y(cy0)-Y(ymax)}" fill="url(#cp)"/>`;
+ o+=`<g clip-path="url(#pc)">`;
+ if(showC1)o+=`<rect x="${X(cx0)}" y="${Y(-g.c1+sp.cmin)}" width="${X(xmax)-X(cx0)}" height="${sp.cmin*sc}" fill="url(#bad)"/>`;
+ if(showC2)o+=`<rect x="${X(-g.c2)}" y="${Y(ymax)}" width="${sp.cmin*sc}" height="${Y(cy0)-Y(ymax)}" fill="url(#bad)"/>`;
+ const pts=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)pts.push([i*sx,j*sx]);
+ pts.forEach(([x,y])=>{o+=`<rect x="${X(x-ccr)}" y="${Y(y+ccr)}" width="${scr*sc}" height="${scr*sc}" fill="none" stroke="#c8102e" stroke-width=".8" stroke-dasharray="3 4" opacity=".55"/>`;});
+ o+=`</g>`;
+ if(showC1)o+=`<rect x="${X(cx0)}" y="${Y(-g.c1)}" width="${X(xmax)-X(cx0)}" height="4" fill="#333"/>`+pill(X(xmax)-60,Y(-g.c1)+18,'שפת הבטון','#333');
+ if(showC2)o+=`<rect x="${X(-g.c2)-4}" y="${Y(ymax)}" width="4" height="${Y(cy0)-Y(ymax)}" fill="#333"/>`;
+ if(showC1)o+=`<text x="${X(xmax)-8}" y="${Y(-g.c1+sp.cmin/2)+4}" font-size="12" font-weight="700" fill="#c8102e" text-anchor="end">אסור לקדוח – קרוב מדי לשפה</text>`;
+ // פלטה
+ if(st.tfix>0&&!RODS[st.rod]?.rebar){const m=Math.max(40,sp.d0*2.5);o+=`<rect x="${X(-m)}" y="${Y((ny-1)*sx+m)}" width="${((nx-1)*sx+2*m)*sc}" height="${((ny-1)*sx+2*m)*sc}" rx="4" fill="rgba(95,108,120,.22)" stroke="#5f6c78" stroke-width="1.2"/>`;}
+ const sOk=n===1||s>=sp.smin;
+ pts.forEach(([x,y])=>{o+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${sp.smin*sc}" fill="${sOk?'rgba(24,134,74,.06)':'rgba(200,16,46,.12)'}" stroke="${sOk?'#18864a':'#c8102e'}" stroke-dasharray="4 3" stroke-width="1.3"/>`;});
+ const ok=r.geoOk;
+ pts.forEach(([x,y])=>{const rr=Math.max(6,sp.d0*sc/2+2);o+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${rr+3}" fill="#fff" stroke="${ok?'#18864a':'#c8102e'}" stroke-width="2"/><polygon points="${[0,1,2,3,4,5].map(k=>`${X(x)+rr*Math.cos(k*Math.PI/3)},${Y(y)+rr*Math.sin(k*Math.PI/3)}`).join(' ')}" fill="#4a5258"/><circle cx="${X(x)}" cy="${Y(y)}" r="${rr*.45}" fill="#b9c0c5"/>`;});
+ const rr=Math.max(6,sp.d0*sc/2+2)+12;
+ if(n>1)o+=dimH(Y((ny-1)*sx)-rr-14,X(0),X(sx),`בין דיבלים ${s} (מינ׳ ${sp.smin})`,sOk?'#18864a':'#c8102e');
+ if(n===4)o+=`<line x1="${X(sx)+rr}" y1="${Y(sx)}" x2="${X(sx)+rr}" y2="${Y(0)}" stroke="${sOk?'#18864a':'#c8102e'}" stroke-width="1.2" marker-start="url(#tk)" marker-end="url(#tk)"/>`;
+ if(showC1){const ok1=g.c1>=sp.cmin;const xx=X(0)-rr;o+=`<line x1="${xx}" y1="${Y(0)}" x2="${xx}" y2="${Y(-g.c1)}" stroke="${ok1?'#18864a':'#c8102e'}" stroke-width="1.2" marker-start="url(#tk)" marker-end="url(#tk)"/>`+pill(xx,(Y(0)+Y(-g.c1))/2,`לשפה ${g.c1} (מינ׳ ${sp.cmin})`,ok1?'#18864a':'#c8102e');}
+ if(showC2){const ok2=g.c2>=sp.cmin;o+=dimH(Y(0)+rr+10,X(-g.c2),X(0),`${g.c2}`,ok2?'#18864a':'#c8102e');}
+ if(st.V>0&&showC1){const gx=X((nx-1)*sx/2)+(n>1?0:46);o+=`<line x1="${gx}" y1="${Y((ny-1)*sx/2)}" x2="${gx}" y2="${Y(-g.c1*.5)}" stroke="${colOf(r.uV)}" stroke-width="3.5" marker-end="url(#ar)"/>`;}
+ o+=`<g font-size="12" fill="#333" transform="translate(6 ${H+22})">
+ <circle cx="8" cy="-4" r="7" fill="rgba(24,134,74,.06)" stroke="#18864a" stroke-dasharray="3 2"/><text x="20" y="0">מרחק מינ׳ בין דיבלים ${sp.smin}</text>
+ <rect x="182" y="-11" width="16" height="14" fill="url(#bad)" stroke="#c8102e"/><text x="204" y="0">אסור לקדוח (מינ׳ ${sp.cmin} מהשפה)</text>
+ <rect x="372" y="-11" width="16" height="14" fill="rgba(95,108,120,.22)" stroke="#5f6c78"/><text x="394" y="0">פלטה</text></g>`;
+ return o+'</svg>';
+}
+
+/* ---------- מדי ניצול ---------- */
+function gauge(t,u){
+ const ang=Math.min(u,1.3)/1.3*Math.PI,cx=80,cy=78,R=60;
+ const P=a=>[cx-R*Math.cos(a),cy-R*Math.sin(a)];
+ const arc=(a1,a2,c)=>{const[p1x,p1y]=P(a1),[p2x,p2y]=P(a2);return `<path d="M${p1x} ${p1y} A${R} ${R} 0 0 1 ${p2x} ${p2y}" stroke="${c}" stroke-width="13" fill="none"/>`;};
+ const a85=.85/1.3*Math.PI,a1=1/1.3*Math.PI;
+ const nx=cx-(R-4)*Math.cos(ang),ny=cy-(R-4)*Math.sin(ang);
+ return `<svg viewBox="0 0 160 112" font-family="Heebo">${arc(0,a85,'#cfe8d9')}${arc(a85,a1,'#f6e2b8')}${arc(a1,Math.PI,'#f6c9cf')}
+ <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#222" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5" fill="#222"/>
+ <text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="19" font-weight="800" fill="${colOf(u)}">${Math.round(u*100)}%</text>
+ <text x="${cx}" y="${cy+36}" text-anchor="middle" font-size="12.5" fill="#444">${t}</text></svg>`;
+}
+
+/* ---------- אייקוני שלבי התקנה ---------- */
+const BLK=`<rect x="4" y="46" width="92" height="30" fill="url(#cp)"/>`;
+const SI={
+ drill:(t)=>`<svg viewBox="0 0 100 80">${DEFS}${BLK}<rect x="46" y="46" width="8" height="24" fill="#f7f5f1" stroke="#999"/><rect x="48.5" y="24" width="3" height="42" fill="#777"/><path d="M48.5 30 l3 3 M48.5 36 l3 3 M48.5 42 l3 3 M48.5 48 l3 3 M48.5 54 l3 3" stroke="#444"/><rect x="32" y="4" width="38" height="20" rx="5" fill="#c8102e"/><rect x="60" y="18" width="9" height="18" rx="2" fill="#333"/><line x1="72" y1="46" x2="72" y2="70" stroke="#1f5fa8" marker-start="url(#tk)" marker-end="url(#tk)"/></svg>`,
+ clean:()=>`<svg viewBox="0 0 100 80">${DEFS}${BLK}<rect x="46" y="46" width="8" height="24" fill="#f7f5f1" stroke="#999"/><rect x="24" y="8" width="16" height="30" rx="3" fill="#c8102e"/><rect x="29" y="2" width="6" height="7" fill="#333"/><path d="M40 30 Q48 34 49 46" stroke="#333" stroke-width="2.5" fill="none"/><path d="M60 40 q4 -6 0 -12 M66 42 q6 -9 0 -18" stroke="#1f5fa8" fill="none" stroke-width="1.6"/><rect x="72" y="6" width="3" height="40" fill="#777"/><path d="M69 32 h9 M69 35 h9 M69 38 h9 M69 41 h9 M69 44 h9" stroke="#444"/></svg>`,
+ hammer:()=>`<svg viewBox="0 0 100 80">${DEFS}${BLK}<rect x="46" y="22" width="8" height="48" fill="url(#stlv)" stroke="#6f777e"/><rect x="38" y="40" width="24" height="6" fill="url(#plt)"/><rect x="43" y="34" width="14" height="6" fill="#4a5258"/><g transform="rotate(-30 70 18)"><rect x="56" y="10" width="26" height="12" rx="2" fill="#555"/><rect x="67" y="22" width="5" height="30" rx="2" fill="#b07a45"/></g></svg>`,
+ screwin:()=>`<svg viewBox="0 0 100 80">${DEFS}${BLK}<path d="M46 32 l2 -2 l2 2 l2 -2 l2 2 v38 l-4 4 l-4 -4z" fill="url(#stlv)" stroke="#6f777e"/><rect x="38" y="40" width="24" height="6" fill="url(#plt)"/><rect x="40" y="26" width="20" height="6" fill="#4a5258"/><rect x="38" y="2" width="24" height="20" rx="4" fill="#c8102e"/><rect x="46" y="20" width="8" height="6" fill="#333"/><path d="M68 10 a10 10 0 1 1 -2 -8" stroke="#1f5fa8" fill="none" stroke-width="1.6" marker-end="url(#ar)"/></svg>`,
+ inject:()=>`<svg viewBox="0 0 100 80">${DEFS}${BLK}<rect x="46" y="46" width="8" height="24" fill="#f7f5f1" stroke="#999"/><rect x="47" y="56" width="6" height="14" fill="url(#mrt)"/><g transform="rotate(0)"><rect x="40" y="2" width="20" height="26" rx="3" fill="#c8102e"/><path d="M46 28 h8 l-2 30 h-4z" fill="#999"/></g><text x="72" y="64" font-size="11" fill="#8b6b20" font-weight="700">⅔</text></svg>`,
+ rod:(reb)=>`<svg viewBox="0 0 100 80">${DEFS}${BLK}<rect x="46" y="46" width="8" height="24" fill="#f7f5f1" stroke="#999"/><rect x="46.5" y="50" width="7" height="20" fill="url(#mrt)"/><rect x="48" y="6" width="4" height="62" fill="url(${reb?'#reb':'#stlv'})"/><path d="M62 14 a9 9 0 1 1 -2 -7" stroke="#1f5fa8" fill="none" stroke-width="1.6" marker-end="url(#ar)"/><path d="M50 2 v4" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#ar)"/></svg>`,
+ capsule:()=>`<svg viewBox="0 0 100 80">${DEFS}${BLK}<rect x="46" y="46" width="8" height="24" fill="#f7f5f1" stroke="#999"/><rect x="46.5" y="18" width="7" height="30" rx="3.5" fill="#e8eef2" stroke="#9aa6b2"/><rect x="47.5" y="22" width="5" height="22" rx="2.5" fill="#d8b04a"/><path d="M50 4 v12" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#ar)"/></svg>`,
+ wait:(t)=>`<svg viewBox="0 0 100 80"><circle cx="50" cy="38" r="26" fill="#fff" stroke="#333" stroke-width="3"/><line x1="50" y1="38" x2="50" y2="20" stroke="#333" stroke-width="3" stroke-linecap="round"/><line x1="50" y1="38" x2="64" y2="44" stroke="#c8102e" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="38" r="3" fill="#333"/></svg>`,
+ torque:(t)=>`<svg viewBox="0 0 100 80">${DEFS}${BLK}<rect x="47" y="30" width="6" height="40" fill="url(#stlv)"/><rect x="38" y="40" width="24" height="6" fill="url(#plt)"/><rect x="43" y="32" width="14" height="8" fill="#4a5258"/><rect x="48" y="26" width="44" height="7" rx="3" fill="#333"/><circle cx="50" cy="30" r="7" fill="none" stroke="#333" stroke-width="3"/><path d="M84 14 a30 30 0 0 0 -24 -6" stroke="#1f5fa8" fill="none" stroke-width="1.6" marker-end="url(#ar)"/><text x="6" y="14" font-size="12" font-weight="800" fill="#c8102e">${t||''}</text></svg>`
+};
+function installSteps(sp,li){
+ const k=sp.kind,T=sp.T,dr={i:'drill',b:'קדח',t:`מקדח Ø${sp.d0} לעומק ${li.h0} מ״מ`};
+ const tq={i:'torque',b:'הדק במומנט',t:`מפתח מומנט: ${T} Nm`,a:T?T+'Nm':''};
+ const cl={i:'clean',b:'נקה את החור',t:'2× נשיפה, 2× מברשת, 2× נשיפה'};
+ const wt={i:'wait',b:'המתן להתקשות',t:'לפי טבלת הזמנים על המחסנית (תלוי בטמפרטורה)'};
+ const L={wedge:[dr,{i:'clean',b:'נקה',t:'נשיפה – בלי אבק'},{i:'hammer',b:'הכנס בפטיש',t:'דרך הפלטה, עד שהדסקית צמודה'},tq],
+  sleeve:[dr,{i:'clean',b:'נקה',t:'נשיפה – בלי אבק'},{i:'hammer',b:'הכנס בפטיש',t:'השרוול עובר דרך הפלטה'},tq],
+  screw:[dr,{i:'clean',b:'נקה',t:'נשיפה – בלי אבק'},{i:'screwin',b:'הברג',t:'מברגת אימפקט עד שהראש צמוד לפלטה'},{i:'torque',b:'בדוק',t:'ראש צמוד – אין צורך במומנט מיוחד'}],
+  dropin:[dr,{i:'clean',b:'נקה',t:'נשיפה – בלי אבק'},{i:'hammer',b:'הכנס והטבע',t:'עם כלי ההטבעה עד הסימון'},{i:'screwin',b:'חבר',t:`בורג/מוט M${sp.bolt}`}],
+  inject:[dr,cl,{i:'inject',b:'הזרק דבק',t:'מתחתית החור, ~⅔ מהעומק. זרוק 3 לחיצות ראשונות'},{i:'rod',b:'הכנס מוט',t:'בסיבוב, עד העומק המסומן'},wt,tq],
+  hitz:[dr,{i:'clean',b:'ניקוי',t:'HIT-Z בקידוח פטישי – לרוב לא נדרש ניקוי (בדוק בהוראות)'},{i:'inject',b:'הזרק דבק',t:'מהתחתית, ~⅔ מהעומק'},{i:'rod',b:'הכנס מוט',t:'בסיבוב, עד העומק'},wt,tq],
+  capsule:[dr,cl,{i:'capsule',b:'הכנס קפסולה',t:'HVU2 בקוטר המתאים'},{i:'rod',b:'הכנס מוט במקדחה',t:'סיבוב+פטיש עד העומק – לעצור מיד'},wt,tq],
+  rebar:[dr,cl,{i:'inject',b:'הזרק דבק',t:'מהתחתית, עם צינור הארכה'},{i:'rod',b:'הכנס ברזל',t:'בסיבוב, עד העומק המסומן',r:true},wt]};
+ return L[k].map((s,i)=>`<div><span class="n">${i+1}</span>${SI[s.i](s.a||s.r)}<b>${s.b}</b>${s.t}</div>`).join('');
+}
+
+/* ---------- הצעות "מה לעשות" ---------- */
+function tryPatch(p){const save={...st};Object.assign(st,p);fixSize();const h=findHef(st.size);const sz=st.size;Object.assign(st,save);return h==null?null:{hef:h,size:sz};}
+function suggestions(sp,r){
+ const out=[];const all=sizes(),i=all.indexOf(st.size);const ucrFail=r.geoChk.some(c=>!c.ok&&c.k==='u');
+ if(ucrFail)out.push({t:`${sp.name} מאושר לבטון לא סדוק בלבד`,s:'בחר דיבל אחר מהרשימה למטה'});
+ if(!ucrFail){
+ if(st.h<r.hmin)out.push({t:`הבטון דק מדי לדיבל הזה (צריך לפחות ${Math.round(r.hmin)} מ״מ)`,s:'בחר דיבל קצר יותר או קוטר קטן יותר'});
+ for(let j=i+1;j<all.length;j++){const x=tryPatch({size:all[j]});if(x){out.push({t:`החלף לקוטר ${all[j]}`,s:`עומק עיגון ${x.hef} מ״מ`,p:{size:all[j]}});break;}}
+ if(isFinite(geo().c1)){for(let c=Math.ceil((st.c1+10)/10)*10;c<=1200;c+=10){const x=tryPatch({c1:c});if(x){out.push({t:`הרחק מהשפה ל-${c} מ״מ לפחות`,s:'באותו דיבל ובאותו קוטר',p:{c1:c}});break;}}}
+ for(const n of [2,4]){if(n<=st.n)continue;const s2=Math.max(st.s,sp.smin,100);const x=tryPatch({n,s:s2});if(x){out.push({t:`הוסף דיבלים: ${n===2?'2 בשורה':'4 בריבוע'}`,s:`במרחק ${s2} מ״מ ביניהם`,p:{n,s:s2}});break;}}
+ if(st.n>1&&r.geoChk.some(c=>!c.ok&&c.k==='s'))out.push({t:`הגדל מרחק בין דיבלים ל-${sp.smin} מ״מ לפחות`,s:'',p:{s:sp.smin}});
+ }
+ const key=st.cat==='mech'?'mech':st.cat==='chem'?'adh':'rod',list=st.cat==='mech'?MECH:st.cat==='chem'?ADH:RODS;
+ for(const k of Object.keys(list)){if(k===st[key])continue;
+  const p={[key]:k};if(key==='adh'&&ADH[k].kind==='capsule'&&(RODS[st.rod].rebar||RODS[st.rod].z))continue;
+  const save={...st};Object.assign(st,p);fixSize();const szs=sizes();Object.assign(st,save);
+  let found=null;for(const sz of szs){if(dOf(sz)<dOf(st.size)-1)continue;const x=tryPatch({...p,size:sz});if(x){found={sz,x};break;}}
+  if(found){out.push({t:`החלף ל-${list[k].t} ${found.sz}`,s:list[k].sub+` · עומק ${found.x.hef}`,p:{...p,size:found.sz}});if(out.filter(o=>o.p&&o.p[key]).length>=2)break;}}
+ if(st.cat==='mech'){const x=tryPatch({cat:'chem',adh:'RE500',rod:'HASU88'});if(x)out.push({t:`עבור לעוגן כימי HIT-RE 500 V4 + HAS-U 8.8 ${x.size}`,s:`עומק ${x.hef} מ״מ – לרוב החזק ביותר`,p:{cat:'chem',adh:'RE500',rod:'HASU88',size:x.size}});}
+ if(out.length===0){
+  const rods=RODS.HASU88.sizes;
+  outer:for(const n of [...new Set([st.n,2,4])].filter(n=>n>=st.n)){
+   const s2=n>1?Math.max(st.s,150):st.s;
+   for(let c=st.c1Inf?Infinity:st.c1;;c+=20){
+    for(const sz of rods){const p={cat:'chem',adh:'RE500',rod:'HASU88',n,s:s2,size:sz};if(isFinite(c))p.c1=c;
+     const x=tryPatch(p);if(x){out.push({t:`שילוב: ${n} דיבלים כימיים HIT-RE 500 V4 + HAS-U 8.8 ${sz}`+(isFinite(c)&&c!==st.c1?`, ${c} מ״מ מהשפה`:''),s:`עומק עיגון ${x.hef} מ״מ`,p});break outer;}}
+    if(!isFinite(c)||c>800)break;}}
+  if(out.length===0)out.push({t:'העומס גדול מדי לנקודה אחת בבטון הזה',s:'פצל את העומס לכמה נקודות עיגון, או התייעץ עם מהנדס'});
+ }
+ return out.slice(0,5);
+}
+
+/* ---------- ממשק ---------- */
+function seg(id,key,conv=x=>x){$(id).querySelectorAll('button').forEach(b=>{b.onclick=()=>{st[key]=conv(b.dataset.v);update();};});}
+function segSync(id,val){$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(b.dataset.v)===String(val)));}
+function renderUses(){
+ $('#uses').innerHTML=USES.map(u=>`<button class="opt use ${st.use===u.id?'on':''}" data-u="${u.id}">${ICON[u.id]()}<div class="t">${u.t}</div><div class="s">${u.r}</div></button>`).join('');
+ $('#uses').querySelectorAll('button').forEach(b=>b.onclick=()=>applyUse(b.dataset.u));
+ $('#useTip').innerHTML='💡 '+USES.find(u=>u.id===st.use).tip;
+}
+function applyUse(id){const u=USES.find(x=>x.id===id);Object.assign(st,{use:id,N:u.N,V:u.V,n:u.n,s:u.s,c1:u.c1,c1Inf:false,tfix:u.tfix,h:u.h,cat:u.cat});
+ if(u.cat==='mech')st.mech=u.p;else if(u.cat==='chem'){st.adh=u.p;if(RODS[st.rod].rebar)st.rod='HASU58';}else{st.rod=u.p;if(ADH[st.adh].kind==='capsule')st.adh='RE500';}
+ st.size=u.size;st.auto=true;st.cracked=true;fixSize();renderAll();}
+function renderCats(){
+ const C=[['mech','עוגנים מכניים','דופקים/מבריגים – מיידי'],['chem','עוגנים כימיים','דבק + מוט – הכי חזק'],['rods','מוטות ואלמנטים','בחירת מוט/ברזל']];
+ $('#cats').innerHTML=C.map(c=>`<button class="opt cat ${st.cat===c[0]?'on':''}" data-c="${c[0]}">${catIcon(c[0])}<div class="t">${c[1]}</div><div class="s">${c[2]}</div></button>`).join('');
+ $('#cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.cat=b.dataset.c;if(st.cat==='chem'&&RODS[st.rod].rebar)st.rod='HASU58';fixSize();st.auto=true;renderAll();});
+}
+function renderProds(){
+ let list,key,secOpts,secKey,secLbl,ik,il=()=>'';
+ if(st.cat==='mech'){list=MECH;key='mech';ik=k=>MECH[k].kind;$('#prodLbl').textContent='סוג הדיבל:';$('#secWrap').classList.add('hide');}
+ else if(st.cat==='chem'){list=ADH;key='adh';ik=k=>ADH[k].kind;$('#prodLbl').textContent='סוג הדבק:';il=k=>({RE500:'RE 500 V4',HY200:'HY 200-A'})[k]||'';secKey='rod';secLbl='איזה מוט';
+  secOpts=Object.entries(RODS).filter(([k,v])=>!(ADH[st.adh].kind==='capsule'&&(v.rebar||v.z)));$('#secWrap').classList.remove('hide');}
+ else{list=RODS;key='rod';ik=rodKind;il=k=>RODS[k].g||'';$('#prodLbl').textContent='סוג המוט / האלמנט:';secKey='adh';secLbl='עם איזה דבק';
+  secOpts=Object.entries(ADH).filter(([k,v])=>!(v.kind==='capsule'&&(RODS[st.rod].rebar||RODS[st.rod].z)));$('#secWrap').classList.remove('hide');}
+ $('#prods').innerHTML=Object.entries(list).map(([k,p])=>`<button class="opt prod ${st[key]===k?'on':''}" data-k="${k}">${prodIcon(ik(k),il(k))}<div class="t lt">${p.t}</div><div class="s">${p.sub}</div></button>`).join('');
+ $('#prods').querySelectorAll('button').forEach(b=>b.onclick=()=>{st[key]=b.dataset.k;
+  if(st.cat==='chem'&&ADH[st.adh].kind==='capsule'&&(RODS[st.rod].rebar||RODS[st.rod].z))st.rod='HASU58';
+  if(st.cat==='rods'&&(RODS[st.rod].rebar||RODS[st.rod].z)&&ADH[st.adh].kind==='capsule')st.adh='RE500';
+  fixSize();st.auto=true;renderAll();});
+ if(secKey){$('#secLbl').textContent=secLbl;$('#sec').innerHTML=secOpts.map(([k,v])=>`<option value="${k}" ${st[secKey]===k?'selected':''}>${v.t} – ${v.sub}</option>`).join('');
+  $('#sec').onchange=e=>{st[secKey]=e.target.value;fixSize();st.auto=true;renderAll();};}
+ $('#size').innerHTML=sizes().map(s=>`<option ${s===st.size?'selected':''}>${s}</option>`).join('');
+ $('#size').onchange=e=>{st.size=e.target.value;st.auto=true;renderAll();};
+ $('#prodInfo').innerHTML=st.cat==='mech'?MECH[st.mech].desc:ADH[st.adh].desc+` · מוט: <b>${RODS[st.rod].t}</b>`;
+}
+function fixSize(){const sz=sizes();if(!sz.includes(st.size)){const d=dOf(st.size);let best=sz[0];sz.forEach(s=>{if(Math.abs(dOf(s)-d)<Math.abs(dOf(best)-d))best=s;});st.size=best;}}
+function renderHef(sp){
+ const box=$('#hefBox');$('#auto').checked=st.auto;
+ if(sp.hefs){box.innerHTML=`<div class="seg" id="hefseg">${sp.hefs.map(h=>`<button data-v="${h}" ${st.auto?'disabled':''}>${h} מ״מ</button>`).join('')}</div>`;segSync('#hefseg',st.hef);
+  if(!st.auto)box.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.hef=+b.dataset.v;update();});}
+ else{const[a,b]=sp.range;
+  box.innerHTML=`<div class="row2" style="align-items:center"><input type="range" id="hefR" min="${a}" max="${b}" step="5" value="${st.hef}" ${st.auto?'disabled':''}><input type="number" id="hefN" min="${a}" max="${b}" step="5" value="${st.hef}" ${st.auto?'disabled':''}></div><div style="font-size:12.5px;color:var(--mut);margin-top:3px">עומק עיגון מותר: ${a}–${b} מ״מ</div>`;
+  if(!st.auto){$('#hefR').oninput=e=>{st.hef=+e.target.value;$('#hefN').value=st.hef;update(true);};$('#hefN').onchange=e=>{st.hef=Math.min(b,Math.max(a,+e.target.value||a));update();};}}
+}
+const toU=kN=>st.unit==='kg'?Math.round(kN/KG):Math.round(kN*100)/100;
+function syncInputs(){
+ ['h','tfix','s','c1','c2'].forEach(k=>{const el=$('#'+k);if(document.activeElement!==el)el.value=st[k];});
+ ['N','V'].forEach(k=>{const el=$('#'+k);if(document.activeElement!==el)el.value=toU(st[k]);el.step=st.unit==='kg'?10:0.5;});
+ $('#c1Inf').checked=st.c1Inf;$('#c2Inf').checked=st.c2Inf;$('#c1').disabled=st.c1Inf;$('#c2').disabled=st.c2Inf;
+ $('#sWrap').style.opacity=st.n===1?.4:1;$('#s').disabled=st.n===1;
+ segSync('#crk',st.cracked?1:0);segSync('#nseg',st.n);segSync('#ltype',st.ltype);segSync('#unit',st.unit);
+ $('#conc').value=st.conc;
+}
+let lastCopy='';
+function update(light){
+ syncInputs();
+ const sp=spec(st.size);const reqHef=findHef(st.size);
+ if(st.auto)st.hef=reqHef!=null?reqHef:(sp.hefs?sp.hefs[sp.hefs.length-1]:sp.range[1]);
+ else{if(sp.hefs&&!sp.hefs.includes(st.hef))st.hef=sp.hefs[sp.hefs.length-1];if(sp.range)st.hef=Math.min(sp.range[1],Math.max(sp.range[0],st.hef));}
+ if(!light)renderHef(sp);
+ const g=geo(),L=loads(),r=compute(sp,st.hef,g,L);Object.assign(sp,r.A);const li=lengthInfo(sp,st.hef);
+ const umax=Math.max(r.uN,r.uV,r.inter);
+ // כותרת
+ let cls,ic,t,m;
+ if(r.ok&&umax<=.85){cls='ok';ic='✓';t='מחזיק בבטחה';m=`מנוצל ${Math.round(umax*100)}% מהכושר (מקדמי ביטחון כלולים)`;}
+ else if(r.ok){cls='warn';ic='✓';t='מחזיק – קרוב לגבול';m=`מנוצל ${Math.round(umax*100)}% – כדאי לשקול דיבל גדול יותר`;}
+ else{cls='bad';ic='✗';const why=[];if(r.uN>1)why.push('בשליפה');if(r.uV>1)why.push('בגזירה');if(r.inter>1&&r.uN<=1&&r.uV<=1)why.push('בשילוב שליפה+גזירה');if(r.geoChk.some(c=>!c.ok&&c.k==='u'))why.push('הדיבל לא מאושר לבטון סדוק');if(r.geoChk.some(c=>!c.ok&&c.k!=='u'))why.push('במרחקים/עובי');
+  t='לא מחזיק – עומס יתר';m='הבעיה: '+why.join(', ')+' · ראה "מה לעשות" למטה';}
+ $('#hero').className='hero '+cls;$('#hero').innerHTML=`<div class="ic">${ic}</div><div><div class="t">${t}</div><div class="m">${m}</div></div>`;
+ $('#gauges').innerHTML=gauge('⬆ שליפה',r.uN)+gauge('⬅ גזירה',r.uV)+gauge('שילוב',r.inter);
+ $('#allow').innerHTML=`<div>מותר למשוך החוצה (רק שליפה)<b>${fF(r.NRd/1.4)}</b></div><div>מותר לדחוף לצד (רק גזירה)<b>${fF(r.VRd/1.4)}</b></div>`;
+ // מה לעשות
+ const sug=r.ok?[]:suggestions(sp,r);
+ $('#todoCard').classList.toggle('hide',r.ok);
+ $('#todo').innerHTML=sug.length?sug.map((x,i)=>`<li><div class="w">${x.t}${x.s?`<small>${x.s}</small>`:''}</div>${x.p?`<button class="btn" data-i="${i}">החל</button>`:''}</li>`).join(''):'';
+ $('#todo').querySelectorAll('button').forEach(b=>b.onclick=()=>{Object.assign(st,sug[+b.dataset.i].p);st.auto=true;fixSize();renderAll();toast('עודכן ✓');});
+ // כרטיס התקנה
+ const prodTitle=st.cat==='mech'?`${MECH[st.mech].t} ${st.size}`:sp.name+' '+st.size;
+ const cells=[['מקדח',`Ø${sp.d0} מ״מ`],['עומק קידוח',`${li.h0} מ״מ`],['עומק עיגון',`${st.hef} מ״מ`],['אורך הדיבל/מוט',`${li.L} מ״מ`],
+  ['מומנט הידוק',sp.T?`${sp.T} Nm`:'—'],['מינ׳ בין דיבלים',`${sp.smin} מ״מ`],['מינ׳ מהשפה',`${sp.cmin} מ״מ`],['מינ׳ עובי בטון',`${Math.round(r.hmin)} מ״מ`]];
+ $('#install').innerHTML=`<div class="prodline"><div><div class="x">פריט להזמנה</div><div class="p">${li.des}</div>${li.extra?`<div class="x">${li.extra}</div>`:''}</div>
+  <div style="display:flex;gap:8px;align-items:center">${st.n>1?`<span class="x">כמות: ${st.n}</span>`:''}<button class="btn ghost" id="copy">העתק</button></div></div>
+  <div class="ic-grid">${cells.map(c=>`<div><span>${c[0]}</span><b>${c[1]}</b></div>`).join('')}</div>
+  ${reqHef==null?'<div class="tip" style="background:#fdecee;border-color:#f3c3ca;color:#8a0c1f">שים לב: בקוטר הזה אין עומק שמחזיק – המידות למעלה הן לעומק המקסימלי.</div>':''}`;
+ lastCopy=`${prodTitle}\nפריט: ${li.des.replace(/<[^>]+>/g,'')}\nכמות בנקודה: ${st.n}\n`+cells.map(c=>`${c[0]}: ${c[1]}`).join('\n')+`\nבטון: ${st.cracked?'סדוק':'לא סדוק'} ${st.conc}\nעומס: שליפה ${fF(st.N)}, גזירה ${fF(st.V)}\nתוצאה: ${t}`;
+ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastCopy);toast('הועתק ✓');}catch(e){toast('ההעתקה נחסמה');}};
+ $('#sec1').innerHTML=drawSection(sp,st.hef,r,li);
+ $('#plan').innerHTML=drawPlan(sp,st.hef,r);
+ $('#steps').innerHTML=installSteps(sp,li);
+ // פירוט הנדסי
+ const fr=(a,b,c)=>`<tr><td>${a}</td><td class="n">${b}</td><td class="n">${c}</td></tr>`;
+ $('#forces').innerHTML=`<table><tr><th></th><th>שליפה N</th><th>גזירה V</th></tr>
+ ${fr('עומס שהוזן',fF(st.N),fF(st.V))}${fr('עומס תכן N<sub>Ed</sub>/V<sub>Ed</sub>',f1(L.N)+' kN',f1(L.V)+' kN')}
+ ${fr('התנגדות תכן N<sub>Rd</sub>/V<sub>Rd</sub>',f1(r.NRd)+' kN',f1(r.VRd)+' kN')}${fr('עומס שימוש מותר (R<sub>d</sub>/1.4)',fF(r.NRd/1.4),fF(r.VRd/1.4))}</table>
+ <div style="font-size:12px;color:var(--mut);margin-top:4px">לכל הקבוצה (${st.n}). h<sub>ef</sub>=${st.hef} · ${st.conc} · ${st.cracked?'סדוק':'לא סדוק'}</div>`;
+ const bar=x=>{const u=x.util,w=Math.min(u,1.25)/1.25*100;return `<div class="bar"><div>${x.t}</div><div class="tr"><div class="fi" style="width:${w}%;background:${colOf(u)}"></div></div><div class="val" style="color:${colOf(u)}">${Math.round(u*100)}%</div></div>`;};
+ $('#bars').innerHTML=`<div class="grp">שליפה</div>${r.T.map(bar).join('')}<div class="grp">גזירה</div>${r.S.map(bar).join('')}
+ <div class="grp">שילוב</div>${bar({t:'פלדה (βN²+βV²)',util:r.intS})}${bar({t:'בטון (βN^1.5+βV^1.5)',util:r.intC})}`;
+ $('#checks').innerHTML=`<div class="grp">מרחקים ועובי</div><div class="chips">${r.geoChk.map(c=>`<span class="chip ${c.ok?'':'bad'}">${c.ok?'✓':'✗'} ${c.t}</span>`).join('')}</div>`;
+}
+function renderAll(){renderUses();renderCats();renderProds();update();}
+
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${DEFS}</svg>`);
+$('#measureFig').innerHTML=measureFig();
+renderSources();
+$('#conc').innerHTML=CONCL.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+$('#conc').onchange=e=>{st.conc=e.target.value;update();};
+seg('#crk','cracked',v=>v==='1');seg('#nseg','n',Number);seg('#ltype','ltype');seg('#unit','unit');
+['h','tfix','s','c1','c2'].forEach(k=>$('#'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){st[k]=v;update();}}));
+['N','V'].forEach(k=>$('#'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){st[k]=st.unit==='kg'?v*KG:v;update();}}));
+$('#c1Inf').onchange=e=>{st.c1Inf=e.target.checked;update();};
+$('#c2Inf').onchange=e=>{st.c2Inf=e.target.checked;update();};
+$('#auto').onchange=e=>{st.auto=e.target.checked;update();};
+renderAll();
+
+function renderSources(){
+ const L=[...Object.values(MECH).map(m=>m.src),...Object.values(ADH).map(a=>a.src),'HIT-Z – נתוני HIT-HY 200-A V3 Technical datasheet (Sep-23)'];
+ $('#srcList').innerHTML=L.map(x=>`<li>${x}</li>`).join('');
+}
+
+</script>
+</body>
+</html>
