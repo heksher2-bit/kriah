@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון משולש – זוויות וצלעות (v1)</title>
+<style>
+  :root{color-scheme:light;--primary:#2563eb;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--red:#dc2626;--green:#16a34a;--amber:#d97706}
+  *{box-sizing:border-box;min-width:0}
+  body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:14px;overflow-x:clip}
+  .container{max-width:780px;margin:0 auto}
+  header{text-align:center;margin-bottom:12px}
+  h1{margin:0 0 4px;font-size:1.45rem;color:#0f172a}
+  header p{margin:0;color:var(--muted);font-size:.92rem}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:12px}
+  .stage{position:relative;width:100%;aspect-ratio:600/470;container-type:inline-size}
+  .stage svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
+  .fld{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;z-index:2}
+  .fld b{font-size:clamp(11px,2.3cqw,14px);line-height:1;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.85)}
+  .fld input{width:clamp(56px,14.5cqw,92px);height:clamp(30px,6.5cqw,40px);padding:0;border:2px solid #cbd5e1;border-radius:7px;font-size:clamp(14px,2.8cqw,17px);text-align:center;background:#f1f5f9;color:#334155;font-weight:600;direction:ltr}
+  .fld input:focus{outline:3px solid #93c5fd;outline-offset:1px}
+  .fld.given input{background:#fff;border-color:var(--primary);color:#0f172a;font-weight:800}
+  .fld.h input{border-color:var(--red);color:var(--red);font-weight:800}
+  .fld.h.given input{background:#fff}
+  .c-leg b{color:var(--primary)} .c-hyp b{color:#0f172a} .c-h b{color:var(--red)} .c-pr b{color:var(--green)} .c-ang b{color:var(--amber)}
+  .status{text-align:center;font-size:.95rem;margin:6px 0 2px;min-height:1.4em}
+  .status.err{color:var(--red);font-weight:700}
+  .big{direction:ltr;text-align:center;font-size:1.5rem;font-weight:800;color:var(--red);margin:2px 0}
+  .formula{text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:.82rem;color:var(--muted);direction:ltr}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+  .bar label{font-size:.82rem;font-weight:600;display:flex;flex-direction:column;gap:3px}
+  select,.bar input{padding:8px;border:1px solid var(--border);border-radius:8px;font-size:16px;background:#fff;min-height:44px}
+  .bar .fill{flex:1}
+  button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:.95rem;cursor:pointer;color:var(--text)}
+  button.pri{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
+  .extra{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:.9rem;margin-top:8px}
+  .extra span b{color:#0f172a}
+  .note{font-size:.8rem;color:var(--muted);line-height:1.5;margin-top:8px}
+  .c-s b{color:var(--primary)}
+  .real{display:block;width:100%;height:240px;direction:ltr}
+  h2{font-size:1.05rem;margin:0 0 6px}
+  .two{display:flex;justify-content:center;gap:8px;margin-top:8px}.two[hidden]{display:none}
+  .two button[aria-pressed=true]{background:var(--primary);color:#fff;font-weight:700}
+  dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0}
+  dl div{background:#f1f5f9;border-radius:8px;padding:8px;text-align:center}
+  dt{font-size:.82rem;color:var(--muted)}dd{margin:0;font-weight:800}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>מחשבון משולש – זוויות וצלעות</h1>
+    <p>הקלד <b>שלושה נתונים</b> על השרטוט, לפחות אחד מהם צלע, וכל השאר יתמלא לבד</p>
+  </header>
+  <div class="card">
+    <div class="stage" id="stage" style="aspect-ratio:600/430">
+      <svg viewBox="0 0 600 430" aria-hidden="true">
+        <polygon points="120,320 480,320 270,95" fill="#eff6ff" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+        <g fill="none" stroke="#d97706" stroke-width="2.5"><path d="M156 320A36 36 0 0 0 140 290"/><path d="M444 320A36 36 0 0 1 455.500 293.700"/><path d="M249 124.500A36 36 0 0 0 294.500 121.300"/></g>
+      </svg>
+    </div>
+    <div class="status" id="status" role="status"></div>
+    <div class="two" id="two" hidden><button type="button" id="s0">פתרון 1</button><button type="button" id="s1">פתרון 2</button></div>
+  </div>
+  <div class="card">
+    <div class="bar">
+      <label>יחידות
+        <select id="unit"><option value="mm" selected>מ"מ</option><option value="cm">ס"מ</option><option value="m">מטר</option><option value="">ללא</option></select>
+      </label>
+      <label>ספרות אחרי הנקודה
+        <select id="dec"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+      </label>
+      <span class="fill"></span>
+      <button type="button" id="ex">דוגמה</button>
+      <button type="button" class="pri" id="clr">נקה</button>
+    </div>
+  </div>
+  <div class="card" id="res" hidden>
+    <h2>המשולש בפרופורציה אמיתית</h2>
+    <svg class="real" id="real" viewBox="0 0 600 240" role="img" aria-label="המשולש המחושב"></svg>
+    <dl id="out"></dl>
+  </div>
+  <div class="card note">
+    שדה עם מסגרת כחולה הוא נתון שהזנת. השדות האפורים מחושבים. כשמקלידים נתון רביעי, הוותיק מבין הקודמים הופך למחושב.
+    כל צלע נמצאת מול הזווית בעלת אותה אות: a מול α, ‏b מול β, ‏c מול γ.
+    החישוב לפי משפט הסינוסים ומשפט הקוסינוסים. השרטוט העליון סכמטי.
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=Math.PI/180;
+const F=[['a','צלע a','c-s',430,190],['b','צלע b','c-s',138,190],['c','צלע c','c-s',300,362],['al','α°','c-ang',62,335],['be','β°','c-ang',538,335],['ga','γ°','c-ang',270,45]];
+const S=['a','b','c'],G=['al','be','ga'],IDS=[...S,...G];
+let given=[],pick=0; // הוותיק ראשון
+$('stage').insertAdjacentHTML('beforeend',F.map(([id,n,c,x,y])=>`<div class="fld ${c}" id="w_${id}" style="left:${x/6}%;top:${y/4.3}%"><b>${n}</b><input id="f_${id}" type="number" inputmode="decimal" step="any" min="0" aria-label="${n}"></div>`).join(''));
+
+// מחזיר מערך פתרונות {s:[a,b,c],g:[α,β,γ]} במעלות
+function solve(v){
+  const s=S.map(k=>v[k]),g=G.map(k=>v[k]);
+  const ks=[0,1,2].filter(i=>s[i]!=null),kg=[0,1,2].filter(i=>g[i]!=null);
+  if([...s,...g].some(x=>x!=null&&!(x>0)))throw 'יש להזין ערכים חיוביים.';
+  if(g.some(x=>x>=180))throw 'זווית במשולש חייבת להיות קטנה מ-180°.';
+  const law=(b,c,a)=>Math.acos(Math.max(-1,Math.min(1,(b*b+c*c-a*a)/(2*b*c))))/R;
+  if(kg.length===2){
+    const m=3-kg[0]-kg[1];g[m]=180-g[kg[0]]-g[kg[1]];
+    if(g[m]<1e-9)throw 'סכום שתי הזוויות חייב להיות קטן מ-180°.';
+    const k=s[ks[0]]/Math.sin(g[ks[0]]*R);
+    return [{s:g.map(x=>k*Math.sin(x*R)),g}];
+  }
+  if(ks.length===2){
+    const i=kg[0];
+    if(!ks.includes(i)){ // שתי צלעות והזווית ביניהן
+      const [p,q]=ks;s[i]=Math.sqrt((s[p]-s[q])**2+4*s[p]*s[q]*Math.sin(g[i]*R/2)**2);
+    }else{ // שתי צלעות וזווית מול אחת מהן: ייתכנו שני פתרונות
+      const j=ks.find(x=>x!==i),m=3-i-j;let x=s[j]*Math.sin(g[i]*R)/s[i];
+      if(x>1+1e-9)throw 'אין משולש כזה: הצלע שמול הזווית קצרה מדי.';
+      x=Math.min(1,x);const t=Math.asin(x)/R,o=[];
+      for(const u of t>90-1e-3?[t]:[t,180-t]){
+        const w=180-g[i]-u;if(w<1e-7)continue;
+        const gg=[],ss=[];gg[i]=g[i];gg[j]=u;gg[m]=w;ss[i]=s[i];ss[j]=s[j];ss[m]=s[i]*Math.sin(w*R)/Math.sin(g[i]*R);
+        o.push({s:ss,g:gg});
+      }
+      if(!o.length)throw 'אין משולש כזה: הצלע שמול הזווית צריכה להיות הארוכה מבין השתיים.';
+      return o;
+    }
+  }
+  const [a,b,c]=s;
+  if(a+b<=c||a+c<=b||b+c<=a)throw 'אין משולש כזה: כל צלע חייבת להיות קצרה מסכום שתי האחרות.';
+  return [{s,g:[law(b,c,a),law(a,c,b),law(a,b,c)]}];
+}
+const fmt=v=>{const t=v.toFixed(+$('dec').value);return t.includes('.')?t.replace(/\.?0+$/,''):t;};
+function update(){
+  for(const id of IDS)$('w_'+id).classList.toggle('given',given.includes(id));
+  const st=$('status');st.className='status';$('two').hidden=true;$('res').hidden=true;
+  const wipe=()=>{for(const id of IDS)if(!given.includes(id))$('f_'+id).value='';};
+  if(given.length<3){
+    wipe();const n=3-given.length,ang=given.length===2&&given.every(x=>G.includes(x));
+    st.textContent=ang?'הזן עוד צלע אחת':n===3?'הקלד שלושה נתונים על השרטוט':n===2?'הזן עוד שני נתונים':'הזן עוד נתון אחד';return;
+  }
+  let o;const v={};for(const id of given)v[id]=+$('f_'+id).value;
+  try{o=solve(v);}catch(e){if(typeof e!=='string')throw e;wipe();st.textContent=e;st.className='status err';return;}
+  if(pick>=o.length)pick=0;
+  const {s,g}=o[pick];
+  [...s,...g].forEach((x,i)=>{if(!given.includes(IDS[i]))$('f_'+IDS[i]).value=fmt(x);});
+  st.textContent=o.length>1?'לנתונים האלה מתאימים שני משולשים. בחר איזה מהם להציג:':'המשולש חושב';
+  $('two').hidden=o.length<2;[0,1].forEach(i=>$('s'+i).setAttribute('aria-pressed',i===pick));
+  const u=$('unit').value,U=u?' '+{mm:'מ"מ',cm:'ס"מ',m:"מ'"}[u]:'',U2=u?' '+{mm:'ממ"ר',cm:'סמ"ר',m:'מ"ר'}[u]:'';
+  const area=s[0]*s[1]*Math.sin(g[2]*R)/2,mx=Math.max(...g),d=[s[0]-s[1],s[1]-s[2],s[0]-s[2]].filter(x=>Math.abs(x)<1e-6*Math.max(...s)).length;
+  const kind=(d>1?'שווה צלעות':(Math.abs(mx-90)<1e-4?'ישר זווית':mx>90?'קהה זווית':'חד זווית')+(d?', שווה שוקיים':''));
+  $('out').innerHTML=[['סוג',kind],['שטח',fmt(area)+U2],['היקף',fmt(s[0]+s[1]+s[2])+U],...S.map((k,i)=>['גובה לצלע '+k,fmt(2*area/s[i])+U])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('res').hidden=false;
+  // A בראשית, B על הציר, C למעלה
+  const cx=s[1]*Math.cos(g[0]*R),cy=s[1]*Math.sin(g[0]*R),x0=Math.min(0,cx),w=Math.max(s[2],cx)-x0,k=Math.min(460/w,160/cy);
+  const ox=300-w*k/2-x0*k,oy=120+cy*k/2,P=[[ox,oy],[ox+s[2]*k,oy],[ox+cx*k,oy-cy*k]],m=[0,1].map(i=>(P[0][i]+P[1][i]+P[2][i])/3);
+  const tx=(p,q,t,c)=>{const dx=p[0]-q[0],dy=p[1]-q[1],l=Math.hypot(dx,dy)||1;return `<text x="${p[0]+dx/l*18}" y="${p[1]+dy/l*18+6}" text-anchor="middle" font-size="18" font-weight="700" fill="${c}">${t}</text>`;};
+  $('real').innerHTML=`<polygon points="${P.join(' ')}" fill="#eff6ff" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>`+P.map((p,i)=>tx(p,m,'αβγ'[i],'#b45309')).join('');
+}
+function set(id,val){
+  given=given.filter(x=>x!==id);pick=0;
+  if(val!==''){
+    if(G.includes(id)){const o=given.filter(x=>G.includes(x));if(o.length>1)given=given.filter(x=>x!==o[0]);}
+    given.push(id);if(given.length>3)given.shift();
+    if(given.length===3&&given.every(x=>G.includes(x)))given.shift();
+  }
+  update();
+}
+for(const id of IDS)$('f_'+id).addEventListener('input',e=>set(id,e.target.value));
+for(const i of [0,1])$('s'+i).addEventListener('click',()=>{pick=i;update();});
+$('unit').addEventListener('change',update);$('dec').addEventListener('change',update);
+const load=o=>{given=[];pick=0;for(const id of IDS)$('f_'+id).value='';for(const k in o){$('f_'+k).value=o[k];given.push(k);}update();};
+$('clr').addEventListener('click',()=>load({}));
+$('ex').addEventListener('click',()=>load({b:80,c:100,al:50}));
+load({b:80,c:100,al:50});
+}
+</script>
+</body>
+</html>
