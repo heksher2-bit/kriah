@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון מכניקת כבלים מתקדם – V9</title>
+<style>
+    :root {
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --bg: #f8fafc;
+        --card-bg: #ffffff;
+        --text: #1e293b;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --warn-bg: #fff7ed;
+        --warn-border: #f97316;
+        --err-bg: #fef2f2;
+        --err-border: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 20px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 22px; }
+    h1 { color: #0f172a; margin: 0 0 6px; font-size: 1.7rem; }
+    header p { margin: 0; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 860px) { .grid { grid-template-columns: 370px 1fr; } }
+    .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .section-title { font-weight: 700; margin: 0 0 12px; font-size: 1rem; }
+    .input-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.92rem; }
+    .hint { font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+    .input-control { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--primary); }
+    input[type="number"] {
+        width: 78px; padding: 6px; border: 1px solid var(--border);
+        border-radius: 6px; font-size: 0.9rem; text-align: center;
+    }
+    .pos-extra { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 0.82rem; color: var(--muted); }
+    .mini-btns { display: flex; gap: 6px; }
+    .mini-btn {
+        border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+        border-radius: 6px; padding: 3px 9px; font-size: 0.8rem; cursor: pointer;
+    }
+    .mini-btn:hover { background: #e2e8f0; }
+
+    .results-box {
+        margin-top: 16px; background: #f1f5f9; padding: 14px;
+        border-radius: 8px; border-right: 4px solid var(--primary);
+    }
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px; }
+    .result-item { font-size: 0.9rem; }
+    .result-item.full { grid-column: 1 / -1; }
+    .result-val { font-weight: 700; color: #0f172a; }
+    .divider { grid-column: 1 / -1; border-top: 1px solid #cbd5e1; margin: 2px 0; }
+
+    .alerts { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .alert { padding: 9px 12px; border-radius: 8px; font-size: 0.85rem; line-height: 1.4; }
+    .alert.warn { background: var(--warn-bg); border-right: 4px solid var(--warn-border); }
+    .alert.err { background: var(--err-bg); border-right: 4px solid var(--err-border); }
+    .pull-box { border-right-color: #16a34a; background: #f0fdf4; }
+    .pull-box select {
+        width: 100%; margin-top: 8px; padding: 6px; border: 1px solid var(--border);
+        border-radius: 6px; font-size: 0.88rem; background: #fff;
+    }
+    .pull-main { font-size: 1.05rem; }
+    .pull-main .result-val { color: #15803d; font-size: 1.15rem; }
+    .pull-note { margin-top: 8px; font-size: 0.82rem; color: #475569; line-height: 1.4; }
+
+    .canvas-container { position: relative; padding: 10px; }
+    canvas { display: block; width: 100%; touch-action: none; }
+    .canvas-hint { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+
+    .summary-section { margin-top: 20px; }
+    textarea {
+        width: 100%; height: 190px; padding: 10px; border: 1px solid var(--border);
+        border-radius: 8px; font-family: monospace; font-size: 0.85rem;
+        resize: vertical; background: #fafafa;
+    }
+    .btn {
+        background: var(--primary); color: #fff; border: none; padding: 10px 20px;
+        font-size: 1rem; font-weight: 600; border-radius: 8px; cursor: pointer;
+        width: 100%; margin-top: 10px; transition: background 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+</style>
+</head>
+<body>
+<style>.tostart{display:table;margin:10px 12px 6px;padding:9px 16px;border-radius:999px;background:#fff;color:#14213d;border:1.5px solid #14213d33;font:700 16px/1.3 Rubik,Heebo,"Arial Hebrew",Arial,sans-serif;text-decoration:none;box-shadow:0 1px 3px #0002}.tostart:hover{background:#ffd23f}.tostart:focus-visible{outline:3px solid #e4572e;outline-offset:2px}@media print{.tostart{display:none}}</style>
+<a class="tostart" href="start.html">→ לדף הראשי</a>
+<div class="container">
+    <header>
+        <h1>מחשבון מכניקת כבלים דינמי</h1>
+        <p>משקולת על כבל בין שתי נקודות עגינה בגבהים שונים – כולל מיקום משקולת משתנה</p>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <p class="section-title">נתוני קלט</p>
+
+            <div class="input-group">
+                <label for="weight_num">משקל המשקולת (W) <span class="hint">[ק"ג]</span></label>
+                <div class="input-control">
+                    <input type="range" id="weight_slider" min="0" max="300" step="1" value="100">
+                    <input type="number" id="weight_num" min="0" max="300" step="1" value="100">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="span_num">מרחק אופקי בין העמודים (L) <span class="hint">[מטר]</span></label>
+                <div class="input-control">
+                    <input type="range" id="span_slider" min="2" max="50" step="0.5" value="20">
+                    <input type="number" id="span_num" min="2" max="50" step="0.5" value="20">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="hDiff_num">הפרש גבהים (h) <span class="hint">[מטר, חיובי = הימני גבוה]</span></label>
+                <div class="input-control">
+                    <input type="range" id="hDiff_slider" min="-10" max="10" step="0.1" value="2">
+                    <input type="number" id="hDiff_num" min="-10" max="10" step="0.1" value="2">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="sag_num">שקיעה אנכית מתחת לעגינה השמאלית (d) <span class="hint">[מטר]</span></label>
+                <div class="input-control">
+                    <input type="range" id="sag_slider" min="0.1" max="10" step="0.05" value="3">
+                    <input type="number" id="sag_num" min="0.1" max="10" step="0.05" value="3">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="pos_num">מיקום המשקולת מהעמוד השמאלי (a) <span class="hint">[מטר]</span></label>
+                <div class="input-control">
+                    <input type="range" id="pos_slider" min="0.1" max="19.9" step="0.1" value="10">
+                    <input type="number" id="pos_num" min="0.1" max="19.9" step="0.1" value="10">
+                </div>
+                <div class="pos-extra">
+                    <span><span id="pos_pct">50</span>% מהמפתח</span>
+                    <div class="mini-btns">
+                        <button class="mini-btn" data-frac="0.25">¼</button>
+                        <button class="mini-btn" data-frac="0.5">מרכז</button>
+                        <button class="mini-btn" data-frac="0.75">¾</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-box">
+                <strong>תוצאות חישוב:</strong>
+                <div class="results-grid">
+                    <div class="result-item">T1 (שמאל): <span id="res_t1" class="result-val">0</span> ק"ג</div>
+                    <div class="result-item">T2 (ימין): <span id="res_t2" class="result-val">0</span> ק"ג</div>
+                    <div class="result-item">זווית α (שמאל): <span id="res_alpha" class="result-val">0</span>°</div>
+                    <div class="result-item">זווית β (ימין): <span id="res_beta" class="result-val">0</span>°</div>
+                    <div class="divider"></div>
+                    <div class="result-item full">כוח אופקי H (זהה בשני הצדדים): <span id="res_h" class="result-val">0</span> ק"ג</div>
+                    <div class="result-item">V1 (אנכי שמאל): <span id="res_v1" class="result-val">0</span> ק"ג</div>
+                    <div class="result-item">V2 (אנכי ימין): <span id="res_v2" class="result-val">0</span> ק"ג</div>
+                    <div class="divider"></div>
+                    <div class="result-item">אורך כבל שמאל: <span id="res_len1" class="result-val">0</span> מ'</div>
+                    <div class="result-item">אורך כבל ימין: <span id="res_len2" class="result-val">0</span> מ'</div>
+                    <div class="result-item full">אורך כבל כולל: <span id="res_len" class="result-val">0</span> מ'</div>
+                </div>
+            </div>
+            <div class="results-box pull-box">
+                <strong>כוח משיכה לכל כיוון</strong>
+                <div class="hint">המשקולת תלויה על גלגלת שנעה לאורך הכבל. הכוח הנדרש כדי להזיז אותה לכיוון כל אחד מהעמודים.</div>
+                <select id="pull_mode" aria-label="כיוון המשיכה">
+                    <option value="rope">חבל משיכה מראש העמוד (לאורך הכבל)</option>
+                    <option value="horiz">משיכה אופקית</option>
+                </select>
+                <div class="input-group" style="margin:10px 0 0">
+                    <label for="fric_num" style="font-size:0.85rem">התנגדות הגלגלת <span class="hint">[% ממשקל המשקולת, 0 = ללא חיכוך]</span></label>
+                    <div class="input-control">
+                        <input type="range" id="fric_slider" min="0" max="10" step="0.5" value="0">
+                        <input type="number" id="fric_num" min="0" max="10" step="0.5" value="0">
+                    </div>
+                </div>
+                <div class="results-grid">
+                    <div class="result-item full pull-main">→ משיכה לעמוד ימין: <span id="res_pr" class="result-val">0</span> ק"ג</div>
+                    <div class="result-item full pull-main">← משיכה לעמוד שמאל: <span id="res_pl" class="result-val">0</span> ק"ג</div>
+                    <div class="result-item full">כוח ההחזקה במקום (ללא חיכוך): <span id="res_hold" class="result-val">0</span></div>
+                    <div class="result-item full">מתיחות בכבל הנושא (משני צדי הגלגלת): <span id="res_tc" class="result-val">0</span> ק"ג</div>
+                    <div class="result-item">כוח בעגינה שמאל: <span id="res_fl" class="result-val">0</span> ק"ג</div>
+                    <div class="result-item">כוח בעגינה ימין: <span id="res_fr" class="result-val">0</span> ק"ג</div>
+                    <div class="result-item full">מיקום שיווי משקל חופשי (ללא משיכה): <span id="res_a0" class="result-val">—</span></div>
+                </div>
+                <div class="pull-note" id="pull_note"></div>
+            </div>
+            <div class="alerts" id="alerts"></div>
+        </div>
+
+        <div>
+            <div class="card canvas-container">
+                <canvas id="cableCanvas"></canvas>
+                <div class="canvas-hint">אפשר לגרור את המשקולת בשרטוט כדי לשנות מיקום ושקיעה</div>
+            </div>
+
+            <div class="card summary-section">
+                <label for="summaryText">נתונים מילוליים להעתקה:</label>
+                <textarea id="summaryText" readonly></textarea>
+                <button class="btn" id="copyBtn">העתק נתונים ללוח</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(() => {
+    const $ = id => document.getElementById(id);
+    const DEG = 180 / Math.PI;
+
+    // ---------- Inputs ----------
+    const params = ['weight', 'span', 'hDiff', 'sag', 'pos', 'fric'];
+    const el = {};
+    params.forEach(p => el[p] = { s: $(p + '_slider'), n: $(p + '_num') });
+
+    const decimals = step => (String(step).split('.')[1] || '').length;
+
+    function setVal(p, v) {
+        const { s, n } = el[p];
+        const min = +s.min, max = +s.max, step = +s.step;
+        v = Math.min(max, Math.max(min, v));
+        v = Math.round((v - min) / step) * step + min;
+        v = Math.min(max, Math.max(min, v));
+        const str = v.toFixed(decimals(s.step));
+        s.value = str;
+        n.value = str;
+    }
+    const getVal = p => parseFloat(el[p].s.value);
+
+    let lastL = getVal('span');
+
+    function setPosLimits(L) {
+        const max = (L - 0.1).toFixed(1);
+        el.pos.s.max = max;
+        el.pos.n.max = max;
+    }
+
+    function onSpanChanged() {
+        const L = getVal('span');
+        const ratio = getVal('pos') / lastL;
+        setPosLimits(L);
+        setVal('pos', ratio * L);   // keep the weight at the same relative position
+        lastL = L;
+    }
+
+    params.forEach(p => {
+        const { s, n } = el[p];
+        s.addEventListener('input', () => {
+            n.value = s.value;
+            if (p === 'span') onSpanChanged();
+            update();
+        });
+        n.addEventListener('input', () => {
+            const v = parseFloat(n.value);
+            if (isNaN(v) || v < +s.min || v > +s.max) return; // wait until value is valid
+            s.value = v;
+            if (p === 'span') onSpanChanged();
+            update();
+        });
+        n.addEventListener('change', () => {
+            const v = parseFloat(n.value);
+            setVal(p, isNaN(v) ? getVal(p) : v);
+            if (p === 'span') onSpanChanged();
+            update();
+        });
+    });
+
+    document.querySelectorAll('.mini-btn[data-frac]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            setVal('pos', getVal('span') * parseFloat(btn.dataset.frac));
+            update();
+        });
+    });
+
+    $('pull_mode').addEventListener('change', () => update());
+
+    // ---------- Physics ----------
+    function compute(W, L, h, d, a) {
+        const a1 = a, a2 = L - a;        // horizontal projections
+        const v1 = d, v2 = d + h;        // vertical drop from each anchor to the weight
+        const tanA = v1 / a1, tanB = v2 / a2;
+        const sumTan = tanA + tanB;
+        const valid = sumTan > 1e-6;     // weight must be below the chord between anchors
+        let H = 0, V1 = 0, V2 = 0, T1 = 0, T2 = 0;
+        if (valid && W > 0) {
+            H = W / sumTan;
+            V1 = H * tanA;
+            V2 = H * tanB;
+            T1 = Math.hypot(H, V1);
+            T2 = Math.hypot(H, V2);
+        }
+        const alphaR = Math.atan(tanA), betaR = Math.atan(tanB);
+        const len1 = Math.hypot(a1, v1), len2 = Math.hypot(a2, v2);
+        return {
+            W, L, h, d, a, a1, a2, v1, v2, valid, H, V1, V2, T1, T2,
+            alphaR, betaR,
+            alpha: alphaR * DEG,
+            beta: betaR * DEG,
+            len1, len2,
+            pull: computePull({ W, L, h, valid, T1, T2, alphaR, betaR, S: len1 + len2 })
+        };
+    }
+
+    // Weight hangs on a pulley that rolls on the cable (one continuous cable of length S).
+    // For each direction: force needed to move the weight toward that pole.
+    function computePull({ W, L, h, valid, T1, T2, alphaR, betaR, S }) {
+        const mode = $('pull_mode').value;
+        const fric = getVal('fric') / 100 * W;   // approximate pulley resistance
+        let hold = NaN, Tc = NaN, FL = NaN, FR = NaN, ok = false;   // hold > 0 → held toward the right
+
+        if (mode === 'rope') {
+            // Rope from the weight to the top of a pole, parallel to that cable segment.
+            // Pulley → uniform cable tension = min(T1,T2); the pole with the rope carries cable + rope.
+            if (valid) {
+                ok = true;
+                Tc = Math.min(T1, T2);
+                hold = T2 - T1;
+                FL = T1; FR = T2;
+            }
+        } else {
+            // Horizontal pull: equal tension T on both sides of the pulley.
+            const den = Math.sin(alphaR) + Math.sin(betaR);
+            if (den > 1e-6) {
+                ok = true;
+                Tc = W / den;
+                hold = Tc * (Math.cos(alphaR) - Math.cos(betaR));
+                FL = FR = Tc;
+            }
+        }
+        const needR = ok ? Math.max(0, hold) + fric : NaN;
+        const needL = ok ? Math.max(0, -hold) + fric : NaN;
+
+        // Free equilibrium (no pull): both segments at the same angle θ, cosθ = L/S
+        let a0 = NaN, d0 = NaN;
+        if (S > L + 1e-9) {
+            const tanT = Math.sqrt(S * S - L * L) / L;
+            a0 = L / 2 - h / (2 * tanT);
+            d0 = a0 * tanT;
+        }
+        return { mode, ok, hold, needR, needL, fric, Tc, FL, FR, a0, d0, a0In: a0 > 0 && a0 < L };
+    }
+
+    // ---------- Update UI ----------
+    const out = {
+        t1: $('res_t1'), t2: $('res_t2'), alpha: $('res_alpha'), beta: $('res_beta'),
+        h: $('res_h'), v1: $('res_v1'), v2: $('res_v2'),
+        len1: $('res_len1'), len2: $('res_len2'), len: $('res_len'),
+        pct: $('pos_pct'), alerts: $('alerts'), summary: $('summaryText')
+    };
+    let state = null;
+
+    function update() {
+        const r = compute(getVal('weight'), getVal('span'), getVal('hDiff'), getVal('sag'), getVal('pos'));
+        state = r;
+        const f = (x, k = 1) => r.valid ? x.toFixed(k) : '—';
+
+        out.t1.textContent = f(r.T1);
+        out.t2.textContent = f(r.T2);
+        out.alpha.textContent = r.alpha.toFixed(1);
+        out.beta.textContent = r.beta.toFixed(1);
+        out.h.textContent = f(r.H);
+        out.v1.textContent = f(r.V1);
+        out.v2.textContent = f(r.V2);
+        out.len1.textContent = r.len1.toFixed(2);
+        out.len2.textContent = r.len2.toFixed(2);
+        out.len.textContent = (r.len1 + r.len2).toFixed(2);
+        out.pct.textContent = (r.a / r.L * 100).toFixed(0);
+
+        // Pull force (both directions)
+        const pl = r.pull;
+        const fmt = x => pl.ok ? x.toFixed(1) : '—';
+        $('res_pr').textContent = fmt(pl.needR);
+        $('res_pl').textContent = fmt(pl.needL);
+        $('res_hold').textContent = !pl.ok ? '—'
+            : Math.abs(pl.hold) < 0.05 ? '0 – בשיווי משקל'
+            : `${Math.abs(pl.hold).toFixed(1)} ק"ג לכיוון ${pl.hold > 0 ? 'ימין' : 'שמאל'}`;
+        $('res_tc').textContent = fmt(pl.Tc);
+        $('res_fl').textContent = fmt(pl.FL);
+        $('res_fr').textContent = fmt(pl.FR);
+        $('res_a0').textContent = isNaN(pl.a0) ? '—'
+            : pl.a0In ? `a = ${pl.a0.toFixed(2)} מ', שקיעה ${pl.d0.toFixed(2)} מ'`
+            : 'המשקולת תגלוש עד העמוד הנמוך';
+        let note = '';
+        if (!pl.ok) note = 'לא ניתן לחשב – המצב הגיאומטרי אינו אפשרי.';
+        else {
+            if (Math.abs(pl.hold) < 0.05) note = 'המשקולת בנקודת שיווי המשקל – ללא חיכוך היא תזוז לכל כיוון בכוח זניח.';
+            else {
+                const uphill = pl.hold > 0 ? 'ימין' : 'שמאל', down = pl.hold > 0 ? 'שמאל' : 'ימין';
+                note = `במיקום הזה המשקולת נוטה לנוע בעצמה לכיוון ${down} (אל נקודת שיווי המשקל). משיכה ל${uphill} דורשת להתגבר על הנטייה הזו; משיכה ל${down} דורשת רק להתגבר על החיכוך.`;
+            }
+            note += pl.fric > 0 ? ` חיכוך הגלגלת חושב בקירוב כתוספת של ${pl.fric.toFixed(1)} ק"ג לכל כיוון.` : ' ללא חיכוך – בפועל מומלץ להוסיף התנגדות גלגלת ומקדם ביטחון.';
+        }
+        $('pull_note').textContent = note;
+
+        // Alerts
+        const alerts = [];
+        if (!r.valid) {
+            alerts.push(['err', 'המשקולת נמצאת על הקו הישר בין נקודות העגינה או מעליו – במצב כזה הכבל אינו יכול לשאת אותה. הגדילו את השקיעה d או הזיזו את המשקולת.']);
+        } else {
+            if (r.v2 < 0) {
+                alerts.push(['warn', 'המשקולת גבוהה מהעגינה הימנית: הכבל הימני עולה מהעגינה אל המשקולת, והעגינה הימנית נמשכת כלפי מעלה (V2 שלילי).']);
+            }
+            const ratio = Math.max(r.T1, r.T2) / (r.W || 1);
+            if (r.W > 0 && ratio > 2) {
+                alerts.push(['warn', `כבל שטוח: המתיחות המרבית גבוהה פי ${ratio.toFixed(1)} ממשקל המשקולת. הגדלת השקיעה תקטין את המתיחות.`]);
+            }
+        }
+        out.alerts.innerHTML = alerts.map(([cls, txt]) => `<div class="alert ${cls}">${txt}</div>`).join('');
+
+        out.summary.value =
+`--- דוח נתוני מכניקת כבלים ---
+[נתוני קלט]:
+משקל המשקולת (W): ${r.W.toFixed(1)} ק"ג
+מרחק אופקי בין העמודים (L): ${r.L.toFixed(1)} מטר
+הפרש גבהים (h, ימין מעל שמאל): ${r.h.toFixed(1)} מטר
+שקיעה מתחת לעגינה השמאלית (d): ${r.d.toFixed(2)} מטר
+מיקום המשקולת מהעמוד השמאלי (a): ${r.a.toFixed(1)} מטר (${(r.a / r.L * 100).toFixed(0)}% מהמפתח)
+
+[תוצאות חישוב]:
+מתיחות בצד שמאל (T1): ${f(r.T1)} ק"ג
+מתיחות בצד ימין (T2): ${f(r.T2)} ק"ג
+זווית נטייה בצד שמאל (α): ${r.alpha.toFixed(1)}°
+זווית נטייה בצד ימין (β): ${r.beta.toFixed(1)}°
+כוח אופקי (H): ${f(r.H)} ק"ג
+רכיב אנכי שמאל (V1): ${f(r.V1)} ק"ג
+רכיב אנכי ימין (V2): ${f(r.V2)} ק"ג
+אורך כבל: שמאל ${r.len1.toFixed(2)} מ', ימין ${r.len2.toFixed(2)} מ', סה"כ ${(r.len1 + r.len2).toFixed(2)} מ'
+
+[כוח משיכה] (גלגלת, ${pl.mode === 'rope' ? 'חבל מראש העמוד לאורך הכבל' : 'משיכה אופקית'}, התנגדות ${getVal('fric')}%):
+משיכה לעמוד ימין: ${fmt(pl.needR)} ק"ג
+משיכה לעמוד שמאל: ${fmt(pl.needL)} ק"ג
+כוח החזקה במקום (ללא חיכוך): ${$('res_hold').textContent}
+מתיחות בכבל הנושא: ${pl.ok ? pl.Tc.toFixed(1) : '—'} ק"ג
+כוח בעגינה שמאל: ${pl.ok ? pl.FL.toFixed(1) : '—'} ק"ג, כוח בעגינה ימין: ${pl.ok ? pl.FR.toFixed(1) : '—'} ק"ג
+מיקום שיווי משקל חופשי: ${$('res_a0').textContent}${r.valid ? '' : '\n*** מצב לא אפשרי – המשקולת מעל הקו בין נקודות העגינה ***'}`;
+
+        draw();
+    }
+
+    // ---------- Canvas ----------
+    const canvas = $('cableCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw = 600, ch = 380;
+    let dragging = false, dragView = null, currentView = null;
+
+    function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        cw = Math.max(280, canvas.clientWidth);
+        ch = Math.round(Math.min(Math.max(cw * 0.65, 300), 520));
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+        canvas.style.height = ch + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function computeView(r) {
+        const padX = cw < 450 ? 55 : 80, padTop = 55, padBot = 75;
+        const yMax = Math.max(0, r.h), yMin = Math.min(0, r.h, -r.d);
+        const availW = cw - 2 * padX, availH = ch - padTop - padBot;
+        const s = Math.min(availW / r.L, availH / ((yMax - yMin) || 1));
+        const ox = (cw - r.L * s) / 2;
+        const oy = padTop + yMax * s + (availH - (yMax - yMin) * s) / 2;
+        return {
+            s, ox, oy,
+            X: x => ox + x * s,
+            Y: y => oy - y * s,
+            invX: px => (px - ox) / s,
+            invY: py => (oy - py) / s
+        };
+    }
+
+    function arrow(x1, y1, x2, y2, color, width = 2) {
+        const ang = Math.atan2(y2 - y1, x2 - x1), hl = 9;
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hl * Math.cos(ang - 0.4), y2 - hl * Math.sin(ang - 0.4));
+        ctx.lineTo(x2 - hl * Math.cos(ang + 0.4), y2 - hl * Math.sin(ang + 0.4));
+        ctx.closePath(); ctx.fill();
+    }
+
+    function tag(text, x, y, color, font = 'bold 13px sans-serif') {
+        ctx.font = font;
+        const w = ctx.measureText(text).width + 10, hgt = 20;
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x - w / 2, y - hgt / 2, w, hgt, 5); else ctx.rect(x - w / 2, y - hgt / 2, w, hgt);
+        ctx.fill();
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y);
+    }
+
+    function dimH(x1, x2, y, text) {
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x1, y); ctx.lineTo(x2, y);
+        ctx.moveTo(x1, y - 5); ctx.lineTo(x1, y + 5);
+        ctx.moveTo(x2, y - 5); ctx.lineTo(x2, y + 5);
+        ctx.stroke();
+        tag(text, (x1 + x2) / 2, y, '#475569', '12px sans-serif');
+    }
+
+    function dimV(x, y1, y2, text, side) {
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, y1); ctx.lineTo(x, y2);
+        ctx.moveTo(x - 5, y1); ctx.lineTo(x + 5, y1);
+        ctx.moveTo(x - 5, y2); ctx.lineTo(x + 5, y2);
+        ctx.stroke();
+        if (Math.abs(y2 - y1) > 14) tag(text, x + side * 26, (y1 + y2) / 2, '#475569', '12px sans-serif');
+    }
+
+    function angleText(text, x, y, align) {
+        ctx.font = '12px sans-serif'; ctx.fillStyle = '#1e293b';
+        ctx.textAlign = align; ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y);
+    }
+
+    function draw() {
+        if (!state) return;
+        const r = state;
+        const v = dragging && dragView ? dragView : computeView(r);
+        currentView = v;
+        ctx.clearRect(0, 0, cw, ch);
+
+        const xL = v.X(0), yL = v.Y(0);
+        const xR = v.X(r.L), yR = v.Y(r.h);
+        const xM = v.X(r.a), yM = v.Y(-r.d);
+        const groundY = ch - 42;
+
+        // ground
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(10, groundY); ctx.lineTo(cw - 10, groundY); ctx.stroke();
+
+        // reference line at left-anchor height + chord between anchors
+        ctx.setLineDash([5, 5]); ctx.lineWidth = 1;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.moveTo(xL, yL); ctx.lineTo(xR, yL); ctx.stroke();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.moveTo(xL, yL); ctx.lineTo(xR, yR); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // poles
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(xL, Math.min(yL, groundY)); ctx.lineTo(xL, groundY);
+        ctx.moveTo(xR, Math.min(yR, groundY)); ctx.lineTo(xR, groundY);
+        ctx.stroke();
+        ctx.lineCap = 'butt';
+
+        // cable
+        ctx.strokeStyle = r.valid ? '#0f172a' : '#dc2626';
+        ctx.lineWidth = 3;
+        if (!r.valid) ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(xL, yL); ctx.lineTo(xM, yM); ctx.lineTo(xR, yR); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // anchors
+        ctx.fillStyle = '#334155';
+        [[xL, yL], [xR, yR]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); });
+
+        // angle arcs
+        ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.5;
+        const angL = Math.atan2(yM - yL, xM - xL);           // relative to +x (right)
+        ctx.beginPath(); ctx.arc(xL, yL, 32, Math.min(0, angL), Math.max(0, angL)); ctx.stroke();
+        let angR = Math.atan2(yM - yR, xM - xR);
+        if (angR < 0) angR += 2 * Math.PI;                    // relative to -x (left) = π
+        ctx.beginPath(); ctx.arc(xR, yR, 32, Math.min(Math.PI, angR), Math.max(Math.PI, angR)); ctx.stroke();
+        angleText(`α = ${r.alpha.toFixed(1)}°`, xL + 50 * Math.cos(angL / 2), yL + 50 * Math.sin(angL / 2), 'left');
+        const midR = (Math.PI + angR) / 2;
+        angleText(`β = ${r.beta.toFixed(1)}°`, xR + 50 * Math.cos(midR), yR + 50 * Math.sin(midR), 'right');
+
+        // tension arrows at the weight
+        if (r.valid && r.W > 0) {
+            const L1 = Math.hypot(xL - xM, yL - yM) || 1, L2 = Math.hypot(xR - xM, yR - yM) || 1;
+            const len = 48;
+            arrow(xM, yM, xM + (xL - xM) / L1 * len, yM + (yL - yM) / L1 * len, '#2563eb', 2.5);
+            arrow(xM, yM, xM + (xR - xM) / L2 * len, yM + (yR - yM) / L2 * len, '#2563eb', 2.5);
+            arrow(xM, yM + 12, xM, yM + 55, '#ef4444', 2.5);
+        }
+
+        // free-equilibrium marker
+        const pl = r.pull;
+        if (pl.a0In) {
+            const xe = v.X(pl.a0), ye = v.Y(-pl.d0);
+            ctx.setLineDash([3, 3]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(xe, ye, 9, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+            ctx.fillText('שיווי משקל', xe, ye - 12);
+        }
+
+        // two pull arrows: toward the right pole and toward the left pole
+        if (pl.ok && r.W > 0) {
+            const off = 9, len = 70;
+            [['R', pl.needR, xR, yR, 1], ['L', pl.needL, xL, yL, -1]].forEach(([side, need, tx, ty, sgn]) => {
+                let ux, uy;
+                if (pl.mode === 'rope') {
+                    const n = Math.hypot(tx - xM, ty - yM) || 1;
+                    ux = (tx - xM) / n; uy = (ty - yM) / n;
+                } else { ux = sgn; uy = 0; }
+                // offset to the lower side of the arrow so it doesn't sit on the cable / tension arrow
+                let qx = -uy, qy = ux;
+                if (qy < 0 || (qy === 0 && qx !== 0)) { qx = -qx; qy = -qy; }
+                if (uy === 0) { qx = 0; qy = 1; }
+                const sx = xM + qx * off, sy = yM + qy * off;
+                const active = need >= 0.05;
+                if (pl.mode === 'rope' && active) {
+                    ctx.setLineDash([2, 4]); ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.2;
+                    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx + qx * off, ty + qy * off); ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+                if (active) arrow(sx, sy, sx + ux * len, sy + uy * len, '#16a34a', 3);
+                else {
+                    ctx.setLineDash([4, 3]);
+                    arrow(sx, sy, sx + ux * len * 0.8, sy + uy * len * 0.8, '#94a3b8', 2);
+                    ctx.setLineDash([]);
+                }
+                const txt = active ? `${side === 'R' ? 'לימין' : 'לשמאל'}: ${need.toFixed(0)} ק"ג` : `${side === 'R' ? 'לימין' : 'לשמאל'}: 0 (נע מעצמו)`;
+                const k = pl.mode === 'rope' ? 0.65 : 1.0;
+                tag(txt, sx + ux * len * k + qx * 28 + (pl.mode === 'horiz' ? sgn * 30 : 0),
+                         sy + uy * len * k + qy * 28 + (pl.mode === 'horiz' ? 6 : 0), active ? '#15803d' : '#64748b');
+            });
+        }
+
+        // tension labels at segment midpoints
+        const unit = 'ק"ג';
+        // place label above the segment, offset perpendicular so it doesn't hide the cable
+        const segLabel = (text, x1, y1, x2, y2) => {
+            const n = Math.hypot(x2 - x1, y2 - y1) || 1;
+            let px = (y2 - y1) / n, py = -(x2 - x1) / n;   // perpendicular
+            if (py > 0) { px = -px; py = -py; }            // always the upper side
+            tag(text, (x1 + x2) / 2 + px * 26, (y1 + y2) / 2 + py * 26, '#2563eb');
+        };
+        segLabel(r.valid ? `T1 = ${r.T1.toFixed(0)} ${unit}` : 'T1 = —', xL, yL, xM, yM);
+        segLabel(r.valid ? `T2 = ${r.T2.toFixed(0)} ${unit}` : 'T2 = —', xM, yM, xR, yR);
+
+        // weight
+        ctx.fillStyle = dragging ? '#b91c1c' : '#ef4444';
+        ctx.beginPath(); ctx.arc(xM, yM, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        tag(`W = ${r.W.toFixed(0)} ${unit}`, xM, yM + 70, '#ef4444');
+
+        // dimensions
+        const dimY = ch - 18;
+        dimH(xL, xM, dimY, `a = ${r.a.toFixed(1)} מ'`);
+        dimH(xM, xR, dimY, `${(r.L - r.a).toFixed(1)} מ'`);
+        ctx.setLineDash([3, 4]); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(xM, yM + 14); ctx.lineTo(xM, dimY); ctx.stroke();
+        ctx.setLineDash([]);
+        dimV(xL - 22, yL, yM, `d = ${r.d.toFixed(2)}`, -1);
+        if (Math.abs(r.h) > 0.05) dimV(xR + 22, yL, yR, `h = ${r.h.toFixed(1)}`, 1);
+
+        // anchor labels
+        ctx.fillStyle = '#475569'; ctx.font = '12px sans-serif'; ctx.textBaseline = 'alphabetic';
+        ctx.textAlign = 'center';
+        ctx.fillText('עגינה שמאל (1)', xL, yL - 14);
+        ctx.fillText('עגינה ימין (2)', xR, yR - 14);
+    }
+
+    // ---------- Drag the weight ----------
+    function pointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+    function nearWeight(p) {
+        if (!currentView || !state) return false;
+        return Math.hypot(p.x - currentView.X(state.a), p.y - currentView.Y(-state.d)) < 24;
+    }
+    canvas.addEventListener('pointerdown', e => {
+        const p = pointerPos(e);
+        if (!nearWeight(p)) return;
+        dragging = true;
+        dragView = currentView;          // freeze the scale while dragging
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+        draw();
+    });
+    canvas.addEventListener('pointermove', e => {
+        const p = pointerPos(e);
+        if (!dragging) {
+            canvas.style.cursor = nearWeight(p) ? 'grab' : 'default';
+            return;
+        }
+        const px = Math.min(cw - 5, Math.max(5, p.x));
+        const py = Math.min(ch - 50, Math.max(5, p.y));
+        setVal('pos', dragView.invX(px));
+        setVal('sag', -dragView.invY(py));
+        update();
+    });
+    const endDrag = () => {
+        if (!dragging) return;
+        dragging = false; dragView = null;
+        canvas.style.cursor = 'grab';
+        update();
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    // ---------- Copy ----------
+    const copyBtn = $('copyBtn');
+    copyBtn.addEventListener('click', async () => {
+        const text = out.summary.value;
+        let ok = false;
+        try {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+        } catch {
+            out.summary.select();
+            try { ok = document.execCommand('copy'); } catch { ok = false; }
+        }
+        const orig = 'העתק נתונים ללוח';
+        copyBtn.textContent = ok ? 'הועתק ✓' : 'ההעתקה נכשלה – סמנו והעתיקו ידנית';
+        setTimeout(() => copyBtn.textContent = orig, 1800);
+    });
+
+    // ---------- Init ----------
+    setPosLimits(getVal('span'));
+    new ResizeObserver(() => { resizeCanvas(); draw(); }).observe(canvas.parentElement);
+    resizeCanvas();
+    update();
+})();
+</script>
+</body>
+</html>
