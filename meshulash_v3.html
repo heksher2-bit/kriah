@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון משולשים (v3)</title>
+<style>
+  :root{color-scheme:light;--primary:#2563eb;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--red:#dc2626;--green:#16a34a;--amber:#d97706}
+  *{box-sizing:border-box;min-width:0}
+  body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:14px;overflow-x:clip}
+  .container{max-width:780px;margin:0 auto}
+  header{text-align:center;margin-bottom:12px}
+  h1{margin:0 0 4px;font-size:1.45rem;color:#0f172a}
+  header p{margin:0;color:var(--muted);font-size:.92rem}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:12px}
+  .stage{position:relative;width:100%;aspect-ratio:600/470;container-type:inline-size}
+  .stage svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
+  .fld{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;z-index:2}
+  .fld b{font-size:clamp(11px,2.3cqw,14px);line-height:1;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.85)}
+  .fld input{width:clamp(56px,14.5cqw,92px);height:clamp(30px,6.5cqw,40px);padding:0;border:2px solid #cbd5e1;border-radius:7px;font-size:clamp(14px,2.8cqw,17px);text-align:center;background:#f1f5f9;color:#334155;font-weight:600;direction:ltr}
+  .fld input:focus{outline:3px solid #93c5fd;outline-offset:1px}
+  .fld.given input{background:#fff;border-color:var(--primary);color:#0f172a;font-weight:800}
+  .fld.h input{border-color:var(--red);color:var(--red);font-weight:800}
+  .fld.h.given input{background:#fff}
+  .c-leg b{color:var(--primary)} .c-hyp b{color:#0f172a} .c-h b{color:var(--red)} .c-pr b{color:var(--green)} .c-ang b{color:var(--amber)}
+  .status{text-align:center;font-size:.95rem;margin:6px 0 2px;min-height:1.4em}
+  .status.err{color:var(--red);font-weight:700}
+  .big{direction:ltr;text-align:center;font-size:1.5rem;font-weight:800;color:var(--red);margin:2px 0}
+  .formula{text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:.82rem;color:var(--muted);direction:ltr}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+  .bar label{font-size:.82rem;font-weight:600;display:flex;flex-direction:column;gap:3px}
+  select,.bar input{padding:8px;border:1px solid var(--border);border-radius:8px;font-size:16px;background:#fff;min-height:44px}
+  .bar .fill{flex:1}
+  button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:.95rem;cursor:pointer;color:var(--text)}
+  button.pri{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
+  .extra{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:.9rem;margin-top:8px}
+  .extra span b{color:#0f172a}
+  .note{font-size:.8rem;color:var(--muted);line-height:1.5;margin-top:8px}
+  .c-s b{color:var(--primary)}
+  .real{display:block;width:100%;height:240px;direction:ltr}
+  h2{font-size:1.05rem;margin:0 0 6px}
+  .two{display:flex;justify-content:center;gap:8px;margin-top:8px}.two[hidden]{display:none}
+  .two button[aria-pressed=true]{background:var(--primary);color:#fff;font-weight:700}
+  dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0}
+  dl div{background:#f1f5f9;border-radius:8px;padding:8px;text-align:center}
+  dt{font-size:.82rem;color:var(--muted)}dd{margin:0;font-weight:800}
+  [hidden]{display:none!important}
+  .mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .mode button{font-size:1.05rem;font-weight:700}
+  .mode button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff}
+</style>
+</head>
+<body>
+<style>.tostart{display:table;margin:10px 12px 6px;padding:9px 16px;border-radius:999px;background:#fff;color:#14213d;border:1.5px solid #14213d33;font:700 16px/1.3 Rubik,Heebo,"Arial Hebrew",Arial,sans-serif;text-decoration:none;box-shadow:0 1px 3px #0002}.tostart:hover{background:#ffd23f}.tostart:focus-visible{outline:3px solid #e4572e;outline-offset:2px}@media print{.tostart{display:none}}</style>
+<a class="tostart" href="start.html">→ לדף הראשי</a>
+
+<div class="container">
+  <header><h1>מחשבון משולשים</h1></header>
+  <div class="mode"><button type="button" id="mR">ישר זווית</button><button type="button" id="mK">כל משולש</button></div>
+  <div class="card"><div class="bar">
+      <label>יחידות
+        <select id="unit"><option value="mm" selected>מ"מ</option><option value="cm">ס"מ</option><option value="m">מטר</option><option value="">ללא</option></select>
+      </label>
+      <label>ספרות אחרי הנקודה
+        <select id="dec"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+      </label>
+      <span class="fill"></span>
+      <button type="button" id="rex" class="onR">דוגמה <bdi dir="ltr">3-4-5</bdi></button>
+      <button type="button" id="rclr" class="pri onR">נקה</button>
+      <button type="button" id="ex" class="onK">דוגמה</button>
+      <button type="button" id="clr" class="pri onK">נקה</button>
+  </div></div>
+  <div class="onR">
+    <div class="card">
+      <div class="note" style="text-align:center;margin:0 0 6px">הקלד <b>שני נתונים כלשהם</b> על השרטוט, וכל השאר יתמלא לבד</div>
+    <div class="stage" id="rstage">
+      <svg id="rsvg" viewBox="0 0 600 470" aria-hidden="true"></svg>
+    </div>
+    <div class="status" id="rstatus" role="status"></div>
+    <div class="big" id="big"></div>
+    <div class="formula" id="formula"></div>
+    </div>
+    <div class="card" id="rres" hidden><h2>תוצאות</h2><dl id="rout"></dl></div>
+    <div class="card note">
+      שדה עם מסגרת כחולה הוא נתון שהזנת. השדות האפורים מחושבים. כשמקלידים נתון שלישי, הוותיק מבין השניים הקודמים הופך למחושב.
+      α היא הזווית מול הניצב a, ו-β מול הניצב b. ‏p ו-q הם ההיטלים של a ושל b על היתר. השרטוט סכמטי.
+    </div>
+  </div>
+  <div class="onK">
+    <div class="card">
+      <div class="note" style="text-align:center;margin:0 0 6px">הקלד <b>שלושה נתונים</b> על השרטוט, לפחות אחד מהם צלע, וכל השאר יתמלא לבד</div>
+    <div class="stage" id="stage" style="aspect-ratio:600/430">
+      <svg viewBox="0 0 600 430" aria-hidden="true">
+        <polygon points="120,320 480,320 270,95" fill="#eff6ff" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>
+        <g fill="none" stroke="#d97706" stroke-width="2.5"><path d="M156 320A36 36 0 0 0 140 290"/><path d="M444 320A36 36 0 0 1 455.500 293.700"/><path d="M249 124.500A36 36 0 0 0 294.500 121.300"/></g>
+      </svg>
+    </div>
+    <div class="status" id="status" role="status"></div>
+    <div class="two" id="two" hidden><button type="button" id="s0">פתרון 1</button><button type="button" id="s1">פתרון 2</button></div>
+  </div>
+  <div class="card" id="res" hidden>
+    <h2>המשולש בפרופורציה אמיתית</h2>
+    <svg class="real" id="real" viewBox="0 0 600 240" role="img" aria-label="המשולש המחושב"></svg>
+    <dl id="out"></dl>
+  </div>
+  <div class="card note">
+    שדה עם מסגרת כחולה הוא נתון שהזנת. השדות האפורים מחושבים. כשמקלידים נתון רביעי, הוותיק מבין הקודמים הופך למחושב.
+    כל צלע נמצאת מול הזווית בעלת אותה אות: a מול α, ‏b מול β, ‏c מול γ.
+    החישוב לפי משפט הסינוסים ומשפט הקוסינוסים. השרטוט העליון סכמטי.
+  </div>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+// every quantity as function of hypotenuse c and angle α (radians): value = c^k * f(α)
+const Q={
+  a:{n:'ניצב a',cls:'c-leg',k:1,f:t=>Math.sin(t)},
+  b:{n:'ניצב b',cls:'c-leg',k:1,f:t=>Math.cos(t)},
+  c:{n:'יתר c',cls:'c-hyp',k:1,f:t=>1},
+  h:{n:'גובה h',cls:'c-h h',k:1,f:t=>Math.sin(t)*Math.cos(t)},
+  p:{n:'היטל p',cls:'c-pr',k:1,f:t=>Math.sin(t)**2},
+  q:{n:'היטל q',cls:'c-pr',k:1,f:t=>Math.cos(t)**2},
+  S:{n:'שטח S',cls:'c-h',k:2,f:t=>Math.sin(t)*Math.cos(t)/2},
+  P:{n:'היקף P',cls:'c-h',k:1,f:t=>1+Math.sin(t)+Math.cos(t)},
+  al:{n:'α°',cls:'c-ang',ang:1},
+  be:{n:'β°',cls:'c-ang',ang:1},
+};
+const IDS=Object.keys(Q);
+let given=[]; // up to two ids, oldest first
+
+// build fields
+$('rstage').insertAdjacentHTML('beforeend',IDS.map(id=>`<div class="fld ${Q[id].cls}" id="rw_${id}"><b>${Q[id].n}</b><input id="rf_${id}" type="number" inputmode="decimal" step="any" min="0" aria-label="${Q[id].n}"></div>`).join(''));
+
+function solve(){
+  const [i1,i2]=given, v1=+$('rf_'+i1).value, v2=+$('rf_'+i2).value;
+  if(!(v1>0)||!(v2>0)) throw 'יש להזין ערכים חיוביים.';
+  const A=Q[i1].ang, B=Q[i2].ang;
+  if(A&&B) throw 'שתי זוויות לא מספיקות: צריך גם אורך אחד לפחות.';
+  if(A||B){
+    const [ai,av,li,lv]=A?[i1,v1,i2,v2]:[i2,v2,i1,v1];
+    if(av>=90) throw 'זווית חדה חייבת להיות קטנה מ-90°.';
+    const t=rad(ai==='al'?av:90-av), q=Q[li];
+    return {c:Math.pow(lv/q.f(t),1/q.k), t};
+  }
+  // two non-angle values: eliminate c, solve for α
+  const q1=Q[i1], q2=Q[i2];
+  const g=t=>Math.log(q1.f(t))/q1.k-Math.log(q2.f(t))/q2.k-(Math.log(v1)/q1.k-Math.log(v2)/q2.k);
+  const N=2000, roots=[]; let prev=g(1e-6);
+  for(let i=1;i<=N;i++){
+    const t=(Math.PI/2)*i/N-(i===N?1e-6:0), cur=g(t);
+    if(isFinite(prev)&&isFinite(cur)&&(prev===0||prev*cur<0)){
+      let lo=(Math.PI/2)*(i-1)/N||1e-6, hi=t;
+      for(let j=0;j<80;j++){const m=(lo+hi)/2; (g(lo)*g(m)<=0)?hi=m:lo=m;}
+      roots.push((lo+hi)/2);
+    }
+    prev=cur;
+  }
+  if(!roots.length&&Math.abs(g(Math.PI/4))<1e-4) roots.push(Math.PI/4); // שווה שוקיים
+  if(!roots.length){
+    if(i1===i2) throw '';
+    throw 'אין משולש ישר זווית עם הנתונים האלה. בדוק שהניצב וההיטל קצרים מהיתר, ושהגובה, השטח וההיקף אפשריים.';
+  }
+  const t=Math.max(...roots);
+  return {c:Math.pow(v1/q1.f(t),1/q1.k), t};
+}
+
+const fmt=v=>{const d=+$('dec').value;return (+v).toFixed(d).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')||'0';};
+const units=()=>{const u=$('unit').value;return u?[' '+{mm:'מ"מ',cm:'ס"מ',m:'מ\''}[u],' '+{mm:'ממ"ר',cm:'סמ"ר',m:'מ"ר'}[u]]:['',''];};
+
+function vals(c,t){const o={};for(const id of IDS){if(Q[id].ang)continue;o[id]=c**Q[id].k*Q[id].f(t);}o.al=deg(t);o.be=90-o.al;return o;}
+
+function update(){
+  for(const id of IDS) $('rw_'+id).classList.toggle('given',given.includes(id));
+  const st=$('rstatus'); st.className='status';
+  let r=null;
+  if(given.length<2){
+    for(const id of IDS) if(!given.includes(id)) $('rf_'+id).value='';
+    st.textContent=given.length?'הזן עוד נתון אחד':'הקלד שני נתונים כלשהם על השרטוט';
+    $('big').textContent='';$('formula').textContent='';
+    $('rres').hidden=true; draw(null); return;
+  }
+  try{ r=solve(); }catch(e){
+    for(const id of IDS) if(!given.includes(id)) $('rf_'+id).value='';
+    st.textContent=e; st.className='status err';
+    $('big').textContent='';$('formula').textContent='';
+    $('rres').hidden=true; draw(null); return;
+  }
+  const v=vals(r.c,r.t), [U,U2]=units();
+  for(const id of IDS) if(!given.includes(id)) $('rf_'+id).value=fmt(v[id]);
+  st.textContent='הגובה ליתר:';
+  $('big').textContent='h = '+fmt(v.h)+U;
+  $('formula').textContent=`h = a·b / c = ${fmt(v.a)} · ${fmt(v.b)} / ${fmt(v.c)}`;
+  $('rout').innerHTML=[['שטח',fmt(v.S)+U2],['היקף',fmt(v.P)+U],['גובה ליתר',fmt(v.h)+U],['תיכון ליתר',fmt(v.c/2)+U],['רדיוס מעגל חסום',fmt((v.a+v.b-v.c)/2)+U],['רדיוס מעגל חוסם',fmt(v.c/2)+U]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('rres').hidden=false;
+  draw(v);
+}
+
+const W=600; let H=470;
+function place(id,x,y){const w=$('rw_'+id);w.style.left=(x/W*100)+'%';w.style.top=(y/H*100)+'%';}
+
+function draw(v){
+  // schematic shape: real angle clamped so the fields stay readable
+  const t=rad(Math.min(62,Math.max(28,v?v.al:36.87)));
+  const c=1, a=Math.sin(t), b=Math.cos(t), h=a*b, q=b*b;
+  const mx=105, top=30, maxH=300;
+  const sc=Math.min((W-2*mx)/c,maxH/h);
+  const ox=(W-c*sc)/2, oy=top+h*sc;
+  H=Math.round(oy+150); $('rsvg').setAttribute('viewBox',`0 0 ${W} ${H}`); $('rstage').style.aspectRatio=`${W}/${H}`;
+  const A=[ox,oy],B=[ox+c*sc,oy],F=[ox+q*sc,oy],C=[F[0],oy-h*sc];
+  const L=(P,R,col,w,d)=>`<line x1="${P[0]}" y1="${P[1]}" x2="${R[0]}" y2="${R[1]}" stroke="${col}" stroke-width="${w}" ${d?'stroke-dasharray="7 6"':''} stroke-linecap="round"/>`;
+  const u=(P,R)=>{const dx=R[0]-P[0],dy=R[1]-P[1],l=Math.hypot(dx,dy);return[dx/l,dy/l];};
+  const s=14, ua=u(C,A), ub=u(C,B);
+  const r1=[C[0]+ua[0]*s,C[1]+ua[1]*s], r3=[C[0]+ub[0]*s,C[1]+ub[1]*s], r2=[r1[0]+ub[0]*s,r1[1]+ub[1]*s];
+  let g=`<polygon points="${A} ${B} ${C}" fill="#eff6ff"/>`;
+  g+=L(A,C,'#2563eb',4)+L(B,C,'#2563eb',4)+L(A,B,'#0f172a',4)+L(C,F,'#dc2626',3,1);
+  g+=`<polyline points="${r1} ${r2} ${r3}" fill="none" stroke="#475569" stroke-width="2"/>`;
+  g+=`<polyline points="${F[0]},${F[1]-11} ${F[0]+11},${F[1]-11} ${F[0]+11},${F[1]}" fill="none" stroke="#dc2626" stroke-width="1.5"/>`;
+  // angle arcs
+  const arc=(P,a0,a1,rr)=>{const x0=P[0]+rr*Math.cos(a0),y0=P[1]-rr*Math.sin(a0),x1=P[0]+rr*Math.cos(a1),y1=P[1]-rr*Math.sin(a1);return `<path d="M${x0} ${y0} A${rr} ${rr} 0 0 0 ${x1} ${y1}" fill="none" stroke="#d97706" stroke-width="2.5"/>`;};
+  g+=arc(A,0,t,34)+arc(B,Math.PI/2+t,Math.PI,34);
+  g+=`<line x1="${F[0]}" y1="${oy+4}" x2="${F[0]}" y2="${oy+26}" stroke="#16a34a" stroke-width="1.5"/>`;
+  $('rsvg').innerHTML=g;
+  const mid=(P,R)=>[(P[0]+R[0])/2,(P[1]+R[1])/2];
+  const out=(P,R,d)=>{const M=mid(P,R),[dx,dy]=u(P,R);return [M[0]+dy*d,M[1]-dx*d];};
+  const pb=out(A,C,62), pa=out(C,B,58);
+  place('b',pb[0],pb[1]); place('a',pa[0],pa[1]);
+  place('h',C[0]+(C[0]<W/2?62:-62),(C[1]+oy)/2+30);
+  place('q',(A[0]+F[0])/2,oy+44); place('p',(F[0]+B[0])/2,oy+44);
+  place('c',W/2,oy+112);
+  place('al',A[0]-50,oy-34); place('be',B[0]+50,oy-34);
+  place('S',84,oy+112); place('P',W-84,oy+112);
+}
+
+function setGiven(id,val){
+  given=given.filter(x=>x!==id);
+  if(val!=='' && val!=null){given.push(id); if(given.length>2) given.shift();}
+}
+for(const id of IDS){
+  $('rf_'+id).addEventListener('input',e=>{setGiven(id,e.target.value);update();});
+}
+$('unit').addEventListener('change',update); $('dec').addEventListener('change',update);
+$('rclr').addEventListener('click',()=>{given=[];for(const id of IDS)$('rf_'+id).value='';update();});
+$('rex').addEventListener('click',()=>{given=[];for(const id of IDS)$('rf_'+id).value='';$('rf_a').value=3;$('rf_b').value=4;given=['a','b'];update();});
+
+$('rex').click();
+}
+{
+const $=id=>document.getElementById(id);
+const R=Math.PI/180;
+const F=[['a','צלע a','c-s',430,190],['b','צלע b','c-s',138,190],['c','צלע c','c-s',300,362],['al','α°','c-ang',62,335],['be','β°','c-ang',538,335],['ga','γ°','c-ang',270,45]];
+const S=['a','b','c'],G=['al','be','ga'],IDS=[...S,...G];
+let given=[],pick=0; // הוותיק ראשון
+$('stage').insertAdjacentHTML('beforeend',F.map(([id,n,c,x,y])=>`<div class="fld ${c}" id="w_${id}" style="left:${x/6}%;top:${y/4.3}%"><b>${n}</b><input id="f_${id}" type="number" inputmode="decimal" step="any" min="0" aria-label="${n}"></div>`).join(''));
+
+// מחזיר מערך פתרונות {s:[a,b,c],g:[α,β,γ]} במעלות
+function solve(v){
+  const s=S.map(k=>v[k]),g=G.map(k=>v[k]);
+  const ks=[0,1,2].filter(i=>s[i]!=null),kg=[0,1,2].filter(i=>g[i]!=null);
+  if([...s,...g].some(x=>x!=null&&!(x>0)))throw 'יש להזין ערכים חיוביים.';
+  if(g.some(x=>x>=180))throw 'זווית במשולש חייבת להיות קטנה מ-180°.';
+  const law=(b,c,a)=>Math.acos(Math.max(-1,Math.min(1,(b*b+c*c-a*a)/(2*b*c))))/R;
+  if(kg.length===2){
+    const m=3-kg[0]-kg[1];g[m]=180-g[kg[0]]-g[kg[1]];
+    if(g[m]<1e-9)throw 'סכום שתי הזוויות חייב להיות קטן מ-180°.';
+    const k=s[ks[0]]/Math.sin(g[ks[0]]*R);
+    return [{s:g.map(x=>k*Math.sin(x*R)),g}];
+  }
+  if(ks.length===2){
+    const i=kg[0];
+    if(!ks.includes(i)){ // שתי צלעות והזווית ביניהן
+      const [p,q]=ks;s[i]=Math.sqrt((s[p]-s[q])**2+4*s[p]*s[q]*Math.sin(g[i]*R/2)**2);
+    }else{ // שתי צלעות וזווית מול אחת מהן: ייתכנו שני פתרונות
+      const j=ks.find(x=>x!==i),m=3-i-j;let x=s[j]*Math.sin(g[i]*R)/s[i];
+      if(x>1+1e-9)throw 'אין משולש כזה: הצלע שמול הזווית קצרה מדי.';
+      x=Math.min(1,x);const t=Math.asin(x)/R,o=[];
+      for(const u of t>90-1e-3?[t]:[t,180-t]){
+        const w=180-g[i]-u;if(w<1e-7)continue;
+        const gg=[],ss=[];gg[i]=g[i];gg[j]=u;gg[m]=w;ss[i]=s[i];ss[j]=s[j];ss[m]=s[i]*Math.sin(w*R)/Math.sin(g[i]*R);
+        o.push({s:ss,g:gg});
+      }
+      if(!o.length)throw 'אין משולש כזה: הצלע שמול הזווית צריכה להיות הארוכה מבין השתיים.';
+      return o;
+    }
+  }
+  const [a,b,c]=s;
+  if(a+b<=c||a+c<=b||b+c<=a)throw 'אין משולש כזה: כל צלע חייבת להיות קצרה מסכום שתי האחרות.';
+  return [{s,g:[law(b,c,a),law(a,c,b),law(a,b,c)]}];
+}
+const fmt=v=>{const t=v.toFixed(+$('dec').value);return t.includes('.')?t.replace(/\.?0+$/,''):t;};
+function update(){
+  for(const id of IDS)$('w_'+id).classList.toggle('given',given.includes(id));
+  const st=$('status');st.className='status';$('two').hidden=true;$('res').hidden=true;
+  const wipe=()=>{for(const id of IDS)if(!given.includes(id))$('f_'+id).value='';};
+  if(given.length<3){
+    wipe();const n=3-given.length,ang=given.length===2&&given.every(x=>G.includes(x));
+    st.textContent=ang?'הזן עוד צלע אחת':n===3?'הקלד שלושה נתונים על השרטוט':n===2?'הזן עוד שני נתונים':'הזן עוד נתון אחד';return;
+  }
+  let o;const v={};for(const id of given)v[id]=+$('f_'+id).value;
+  try{o=solve(v);}catch(e){if(typeof e!=='string')throw e;wipe();st.textContent=e;st.className='status err';return;}
+  if(pick>=o.length)pick=0;
+  const {s,g}=o[pick];
+  [...s,...g].forEach((x,i)=>{if(!given.includes(IDS[i]))$('f_'+IDS[i]).value=fmt(x);});
+  st.textContent=o.length>1?'לנתונים האלה מתאימים שני משולשים. בחר איזה מהם להציג:':'המשולש חושב';
+  $('two').hidden=o.length<2;[0,1].forEach(i=>$('s'+i).setAttribute('aria-pressed',i===pick));
+  const u=$('unit').value,U=u?' '+{mm:'מ"מ',cm:'ס"מ',m:"מ'"}[u]:'',U2=u?' '+{mm:'ממ"ר',cm:'סמ"ר',m:'מ"ר'}[u]:'';
+  const area=s[0]*s[1]*Math.sin(g[2]*R)/2,mx=Math.max(...g),d=[s[0]-s[1],s[1]-s[2],s[0]-s[2]].filter(x=>Math.abs(x)<1e-6*Math.max(...s)).length;
+  const kind=(d>1?'שווה צלעות':(Math.abs(mx-90)<1e-4?'ישר זווית':mx>90?'קהה זווית':'חד זווית')+(d?', שווה שוקיים':''));
+  $('out').innerHTML=[['סוג',kind],['שטח',fmt(area)+U2],['היקף',fmt(s[0]+s[1]+s[2])+U],...S.map((k,i)=>['גובה לצלע '+k,fmt(2*area/s[i])+U]),['רדיוס מעגל חסום',fmt(2*area/(s[0]+s[1]+s[2]))+U],['רדיוס מעגל חוסם',fmt(s[0]/(2*Math.sin(g[0]*R)))+U]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('res').hidden=false;
+  // A בראשית, B על הציר, C למעלה
+  const cx=s[1]*Math.cos(g[0]*R),cy=s[1]*Math.sin(g[0]*R),x0=Math.min(0,cx),w=Math.max(s[2],cx)-x0,k=Math.min(460/w,160/cy);
+  const ox=300-w*k/2-x0*k,oy=120+cy*k/2,P=[[ox,oy],[ox+s[2]*k,oy],[ox+cx*k,oy-cy*k]],m=[0,1].map(i=>(P[0][i]+P[1][i]+P[2][i])/3);
+  const tx=(p,q,t,c)=>{const dx=p[0]-q[0],dy=p[1]-q[1],l=Math.hypot(dx,dy)||1;return `<text x="${p[0]+dx/l*18}" y="${p[1]+dy/l*18+6}" text-anchor="middle" font-size="18" font-weight="700" fill="${c}">${t}</text>`;};
+  $('real').innerHTML=`<polygon points="${P.join(' ')}" fill="#eff6ff" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>`+P.map((p,i)=>tx(p,m,'αβγ'[i],'#b45309')).join('');
+}
+function set(id,val){
+  given=given.filter(x=>x!==id);pick=0;
+  if(val!==''){
+    if(G.includes(id)){const o=given.filter(x=>G.includes(x));if(o.length>1)given=given.filter(x=>x!==o[0]);}
+    given.push(id);if(given.length>3)given.shift();
+    if(given.length===3&&given.every(x=>G.includes(x)))given.shift();
+  }
+  update();
+}
+for(const id of IDS)$('f_'+id).addEventListener('input',e=>set(id,e.target.value));
+for(const i of [0,1])$('s'+i).addEventListener('click',()=>{pick=i;update();});
+$('unit').addEventListener('change',update);$('dec').addEventListener('change',update);
+const load=o=>{given=[];pick=0;for(const id of IDS)$('f_'+id).value='';for(const k in o){$('f_'+k).value=o[k];given.push(k);}update();};
+$('clr').addEventListener('click',()=>load({}));
+$('ex').addEventListener('click',()=>load({b:80,c:100,al:50}));
+load({b:80,c:100,al:50});
+}
+{
+const $=id=>document.getElementById(id);
+const mode=k=>{document.querySelectorAll('.onR').forEach(e=>e.hidden=k);document.querySelectorAll('.onK').forEach(e=>e.hidden=!k);$('mR').setAttribute('aria-pressed',!k);$('mK').setAttribute('aria-pressed',k);};
+const go=k=>{mode(k);try{history.replaceState(null,'',k?'#klali':'#yashar');}catch(e){}};
+$('mR').onclick=()=>go(false);$('mK').onclick=()=>go(true);
+const read=()=>mode(location.hash==='#klali');
+addEventListener('hashchange',read);read();
+}
+</script>
+</body>
+</html>

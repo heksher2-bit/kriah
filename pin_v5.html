@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בחירת פין קפיצי (Roll Pin) – מחשבון הנדסי (v5)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1b1f24;--mute:#6a737d;--line:#dde1e6;--acc:#1f5fbf;--ok:#1a7f4b;--bad:#c62828;--warn:#b26a00;--okbg:#e7f5ee;--badbg:#fdecec;--warnbg:#fff4e0}
+@media (prefers-color-scheme:dark){:root{--bg:#14171b;--card:#1d2127;--ink:#e8eaed;--mute:#9aa3ad;--line:#323840;--acc:#6ea8ff;--ok:#4cc38a;--bad:#ff6b6b;--warn:#ffb648;--okbg:#17302a;--badbg:#3a1f22;--warnbg:#3a2e17}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Heebo,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+header{padding:18px 16px 6px;max-width:1100px;margin:auto}
+h1{font-size:22px;margin:0}
+header p{margin:4px 0 0;color:var(--mute);font-size:13px}
+main{max-width:1100px;margin:auto;padding:10px 12px 40px;display:grid;gap:14px;grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
+.sec+.sec{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+select,input{width:100%;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint{font-size:12px;color:var(--mute);margin-top:3px}
+.mono{font-family:"JetBrains Mono",monospace;direction:ltr;unicode-bidi:isolate}
+.hide{display:none!important}
+.big{font-size:clamp(20px,5.5vw,28px);font-weight:700;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:500}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-bad{background:var(--badbg);color:var(--bad)}.b-warn{background:var(--warnbg);color:var(--warn)}
+.result{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}
+.spec div{background:var(--bg);border-radius:8px;padding:7px 9px}
+.spec b{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.chk-item{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.chk-item:last-child{border-bottom:0}
+.chk-item .t{font-weight:500}.chk-item .f{font-size:12px;color:var(--mute);grid-column:1/-1}
+.bar{grid-column:1/-1;height:7px;background:var(--bg);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%}
+.pct{text-align:left;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{color:var(--mute);font-weight:500}
+tr.sel td{background:var(--okbg);font-weight:700}
+tbody tr{cursor:pointer}
+.tw{overflow-x:auto}
+.notes{font-size:12.5px;color:var(--mute);padding-right:18px;margin:6px 0 0}
+.warns div{padding:7px 10px;border-radius:8px;margin-top:6px;font-size:13px;background:var(--warnbg);color:var(--warn)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:80px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;font-size:14px}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.tcard{border:1.5px solid var(--line);border-radius:10px;padding:6px 4px;cursor:pointer;background:var(--bg);text-align:center}
+.tcard.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 20%,transparent)}
+.tcard b{display:block;font-size:13px}.tcard span{display:block;font-size:11px;color:var(--mute);line-height:1.3}
+.tcard svg{width:100%;max-width:62px;height:auto;display:block;margin:2px auto}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mgrid .tcard{position:relative;padding:6px}
+.mgrid .tcard svg{max-width:230px}
+.pop{display:table;margin:0 auto 2px;font-style:normal;font-size:11px;background:var(--acc);color:#fff;border-radius:10px;padding:1px 9px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.leg{display:flex;flex-wrap:wrap;gap:3px 10px;justify-content:center;font-size:11.5px;color:var(--ink);margin-top:3px}
+.leg i{display:inline-block;width:15px;height:15px;border-radius:50%;background:#1f5fbf;color:#fff;font-style:normal;font-size:10px;font-weight:700;text-align:center;line-height:15px;margin-left:3px}
+.gal figure{margin:0;background:var(--bg);border-radius:10px;padding:10px}
+.gal svg{width:100%;max-width:340px;display:block;margin:auto}
+.gal figcaption{font-size:12.5px;color:var(--mute);margin-top:6px}
+.gal figcaption b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
+.typeinfo{margin-top:8px;font-size:12.5px;background:var(--bg);border-radius:8px;padding:8px 10px}
+.draw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:18px;align-items:start}
+@media (max-width:620px){.draw{grid-template-columns:minmax(0,1fr)}}
+.draw svg{width:100%;height:auto;display:block}
+.draw h3{font-size:13px;margin:0 0 4px;color:var(--mute);font-weight:500}
+svg text{font-family:Heebo,sans-serif;direction:ltr}
+#drawMain .dt{font-size:15px}#drawMain .ld{font-size:15px}#drawMain .ft{font-size:16px}#drawPin .dt,#drawPin .ld{font-size:13px}
+.shaft{fill:url(#h1);stroke:var(--ink);stroke-width:1.1}
+.hous{fill:url(#h3);stroke:var(--ink);stroke-width:1.1}
+.part{fill:url(#h2);stroke:var(--ink);stroke-width:1.1}
+.pin{fill:#7d8a99;stroke:var(--ink);stroke-width:1.1}
+.pinS{fill:none;stroke:#7d8a99;stroke-linecap:round}
+.hole{fill:var(--card);stroke:var(--ink);stroke-width:1}
+.cl{stroke:var(--mute);stroke-width:.8;stroke-dasharray:10 3 2 3;fill:none}
+.ghost{stroke:var(--mute);stroke-width:.8;stroke-dasharray:4 3;fill:none}
+.shr{stroke:var(--bad);stroke-width:1.4;stroke-dasharray:5 3;fill:none}
+.dl{stroke:var(--acc);stroke-width:.9;fill:none}.dh{fill:var(--acc)}
+.dt{fill:var(--acc);font-size:11.5px;font-weight:500}
+.ld{fill:var(--ink);font-size:11px}
+.fa{stroke:var(--bad);stroke-width:2;fill:none}.fh{fill:var(--bad)}.ft{fill:var(--bad);font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<style>.tostart{display:table;margin:10px 12px 6px;padding:9px 16px;border-radius:999px;background:#fff;color:#14213d;border:1.5px solid #14213d33;font:700 16px/1.3 Rubik,Heebo,"Arial Hebrew",Arial,sans-serif;text-decoration:none;box-shadow:0 1px 3px #0002}.tostart:hover{background:#ffd23f}.tostart:focus-visible{outline:3px solid #e4572e;outline-offset:2px}@media print{.tostart{display:none}}</style>
+<a class="tostart" href="start.html">→ לדף הראשי</a>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<pattern id="h1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#c9d6ea"/><line x1="0" y1="0" x2="0" y2="7" stroke="#5a6f8f" stroke-width="1"/></pattern>
+<pattern id="h2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="#e3d6c4"/><line x1="0" y1="0" x2="0" y2="7" stroke="#8a6d47" stroke-width="1"/></pattern>
+<pattern id="h3" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="9" height="9" fill="#d9ddd3"/><line x1="0" y1="0" x2="0" y2="9" stroke="#66705c" stroke-width="1"/></pattern>
+<linearGradient id="gH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a97"/><stop offset=".32" stop-color="#eef1f4"/><stop offset=".7" stop-color="#a6b0bb"/><stop offset="1" stop-color="#626d79"/></linearGradient>
+<linearGradient id="gV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a97"/><stop offset=".32" stop-color="#eef1f4"/><stop offset=".7" stop-color="#a6b0bb"/><stop offset="1" stop-color="#626d79"/></linearGradient>
+<linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55606c"/><stop offset=".3" stop-color="#b9c2cb"/><stop offset=".7" stop-color="#6f7a86"/><stop offset="1" stop-color="#46505a"/></linearGradient>
+<linearGradient id="gP" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6a2a"/><stop offset=".35" stop-color="#f1d58e"/><stop offset=".7" stop-color="#c39a45"/><stop offset="1" stop-color="#7a5a20"/></linearGradient>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+<marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1f5fbf"/></marker>
+</defs></svg>
+<header>
+<h1>📌 בחירת פין קפיצי (Roll Pin / Spring Pin)</h1>
+<p style="font-weight:500">גרסה 5 · 17.11.2026 · פין מחורץ ופין ספירלי · מטרי ואינץ׳ · 5 שימושים נפוצים</p>
+<p>ISO 8752 · ISO 13337 · ISO 8750 · ISO 8748 · ISO 8751 · ASME B18.8.2 · מידות במ״מ, עומסים ב-kN, מומנט ב-N·m</p>
+</header>
+<main>
+<section class="card" id="inputs">
+  <div class="sec">
+    <h2>1. סוג / תקן</h2>
+    <div class="seg" id="unitSeg"><button data-v="mm" class="on">מטרי (ISO)</button><button data-v="in">אינץ׳ (ASME)</button></div>
+    <div class="tgrid" id="tgrid"></div>
+    <div class="typeinfo" id="typeinfo"></div>
+  </div>
+  <div class="sec">
+    <h2>2. שימוש / שיטת חיבור</h2>
+    <div class="mgrid" id="mgrid"></div>
+    <div class="typeinfo" id="mhint"></div>
+  </div>
+  <div class="sec">
+    <h2>3. מידות ועומס</h2>
+    <div id="boxG">
+      <div class="row">
+        <div><label for="D">קוטר הציר D [מ״מ]</label><input id="D" type="number" value="25" min="1" step="0.5"></div>
+        <div><label for="DN">קוטר חיצוני של צוואר הגלגל DN [מ״מ]</label><input id="DN" type="number" value="40" min="1" step="0.5"></div>
+      </div>
+      <div class="row">
+        <div><label for="A">אורך צוואר הגלגל A [מ״מ]</label><input id="A" type="number" value="30" min="1" step="0.5"></div>
+        <div><label for="B">מרכז הפין מפני הגלגל B [מ״מ]</label><input id="B" type="number" placeholder="ריק = A/2" min="0" step="0.5"></div>
+      </div>
+      <label for="T">מומנט להעברה T [N·m]</label><input id="T" type="number" value="50" min="0" step="1">
+    </div>
+    <div id="boxE" class="hide">
+      <div class="row">
+        <div><label for="De">קוטר הציר D [מ״מ]</label><input id="De" type="number" value="20" min="1" step="0.5"></div>
+        <div><label for="ee">מרכז הקדח מקצה הציר e [מ״מ]</label><input id="ee" type="number" value="8" min="0.5" step="0.5"></div>
+      </div>
+      <div class="row">
+        <div><label for="Fe">עומס צירי על החלק F [kN]</label><input id="Fe" type="number" value="5" min="0" step="0.1"></div>
+        <div><label for="Dw">קוטר חיצוני של הדיסקית / החלק</label><input id="Dw" type="number" value="40" min="0" step="0.5"></div>
+      </div>
+      <div class="hint">e נמדד ממרכז הקדח עד פני הקצה של הציר.</div>
+    </div>
+    <div id="boxA" class="hide">
+      <div class="row">
+        <div><label for="Fa">כוח רוחבי בין החלקים F [kN]</label><input id="Fa" type="number" value="6" min="0" step="0.1"></div>
+        <div><label for="na">מספר פינים n</label><input id="na" type="number" value="2" min="1" step="1"></div>
+      </div>
+      <div class="row">
+        <div><label for="e1">עומק בחלק התחתון e1 [מ״מ]</label><input id="e1" type="number" value="12" min="0.5" step="0.5"></div>
+        <div><label for="e2">עומק בחלק העליון e2 [מ״מ]</label><input id="e2" type="number" value="12" min="0.5" step="0.5"></div>
+      </div>
+    </div>
+    <div id="boxL" class="hide">
+      <label for="Fc">כוח רדיאלי על הפין F [kN]</label><input id="Fc" type="number" value="3" min="0" step="0.1">
+      <div class="row">
+        <div><label for="t1" id="t1Lbl">עובי החלק האמצעי t1 [מ״מ]</label><input id="t1" type="number" value="10" min="0.5" step="0.5"></div>
+        <div><label for="t2" id="t2Lbl">עובי כל לחי t2 [מ״מ]</label><input id="t2" type="number" value="6" min="0.5" step="0.5"></div>
+      </div>
+    </div>
+    <div class="row">
+      <div><label for="sf">מקדם ביטחון (על כוח השבר)</label><input id="sf" type="number" value="2" min="1" step="0.1"></div>
+      <div><label for="lt">סוג העומס</label>
+        <select id="lt"><option value="1">סטטי</option><option value="0.7">פועם (0→מרבי)</option><option value="0.5">מתחלף / הלם / רטט</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="size">קוטר הפין</label><select id="size"></select></div>
+      <div><label for="Lman">אורך הפין L</label><input id="Lman" type="number" placeholder="ריק = אוטומטי" min="1" step="1"></div>
+    </div>
+    <div class="hint" id="sizeHint"></div>
+  </div>
+  <div class="sec">
+    <h2>4. חומרים</h2>
+    <label for="pm">חומר הפין</label>
+    <select id="pm">
+      <option value="1">פלדת קפיצים מוקשית (St) – תקני</option>
+      <option value="1">נירוסטה מרטנזיטית 420 / 1.4034 (C)</option>
+      <option value="0.75">נירוסטה אוסטניטית 302/304 / 1.4310 (A)</option>
+    </select>
+    <div class="hint">באוסטניטית כושר הגזירה נמוך בכ-25% – מוכפל ב-0.75.</div>
+    <label for="mm1" id="mm1Lbl">חומר הציר</label><select id="mm1"></select>
+    <label for="mm2" id="mm2Lbl">חומר הגלגל</label><select id="mm2"></select>
+  </div>
+</section>
+
+<section style="display:grid;gap:14px;align-content:start;grid-template-columns:minmax(0,1fr)">
+  <div class="card" id="res"></div>
+  <div class="card"><h2>שרטוטים</h2>
+    <div class="draw">
+      <div><h3 id="drawTtl">חתך החיבור</h3><div id="drawMain"></div></div>
+      <div><h3>חתך הפין</h3><div id="drawPin"></div></div>
+    </div>
+    <div class="hint">שרטוט סכמטי בקנה מידה. קו אדום מקווקו = מישור גזירה.</div>
+  </div>
+  <div class="card"><h2>בדיקות</h2><div id="checks"></div><div class="warns" id="warns"></div></div>
+  <div class="card"><h2>טבלת מידות – <span id="tblTtl"></span></h2><div class="tw"><table id="tbl"></table></div>
+    <div class="hint">לחיצה על שורה בוחרת את הקוטר. ניצול = העומס ביחס למותר (כולל מקדם ביטחון, סוג עומס וחומר).</div></div>
+  <div class="card"><h2>השימושים הנפוצים – המחשה</h2><div class="gal" id="gal"></div></div>
+  <div class="card"><h2>הנחות וגבולות</h2>
+    <ul class="notes">
+      <li>כוח הגזירה בטבלה הוא כוח השבר המינימלי בגזירה כפולה לפי התקן (פלדה / נירוסטה מרטנזיטית). המותר = כוח שבר × חומר × סוג עומס ÷ מקדם ביטחון. בגזירה יחידה – מחצית.</li>
+      <li>ערכי האינץ׳ (ASME B18.8.2) ועובי הדופן של הפינים הספירליים לקוחים מקטלוגי יצרנים ומקורבים. קוטר הפין לפני הרכבה וטולרנס הקדח – הערכה. לפני ייצור – לאמת מול קטלוג היצרן.</li>
+      <li>נעילת גלגל שיניים לציר: כוח בכל מישור גזירה F = T/D ⇒ סה״כ בגזירה כפולה 2T/D. לחץ מגע בציר p = 6T/(d·D²), בצוואר הגלגל p = 4T/(d·(DN²−D²)) (Roloff/Matek). יחס מומלץ d ≈ (0.2–0.3)·D, ומרכז הקדח לפחות 1.5·d מפני הגלגל.</li>
+      <li>נעילת חלק בקצה ציר: גזירה כפולה F מול מותר. לחץ מגע של הפין בקדח p = F/(d·D). קריעת קצה הציר: שני מישורי גזירה באורך (e − d/2) ובעומק ממוצע π·D/4, τ מותר = 0.58·Re ÷ מקדם הביטחון. מומלץ e ≥ 1.5·d, ובליטה של הפין מכל צד ≥ 0.75·d.</li>
+      <li>פין מיקום: כל פין בגזירה יחידה במישור המגע, הכוח מתחלק שווה בין n פינים. עומק מומלץ בכל חלק ≥ 1.5·d. דיוק המיקום מוגבל לטולרנס הקדח; לדיוק גבוה – פין דיוק ISO 8734 / ISO 2338.</li>
+      <li>מוט–מזלג וציר מפרק: גזירה כפולה. בציר מפרק הפין לחוץ בפרקים החיצוניים בלבד, והפרק האמצעי מסתובב עליו בחור עם מרווח – לחץ המגע המותר בו מוכפל ב-0.5 (החלקה ושחיקה). כפיפת הפין לא נבדקת.</li>
+      <li>לחץ מגע מותר (סטטי, מקורב): S235 – 100, C45/S355 – 140, פלדה מוקשית – 200, GJL – 70, GJS – 100, אלומיניום – 50 N/mm². מוכפל בגורם סוג העומס.</li>
+      <li>חור לפין מחורץ: H12. לפין ספירלי: H11 (מקורב). אין לקדוח לפין קפיצי חור מדויק כמו לפין דיוק – הפין צריך מקום להתכווץ.</li>
+      <li>פין מחורץ בדופן עבה: אפשר להכניס פין ISO 8752 קטן יותר בתוך פין גדול (חריצים מנוגדים ב-180°) – כושר הגזירה ≈ סכום שניהם. לא מחושב כאן.</li>
+      <li>לא נבדקים: עייפות, החלשת הציר בפיתול בגלל הקדח, ושחיקה בתנועה.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const IN=25.4, LBF=0.0044482;
+// ---------- data ----------
+// metric: d [mm], s wall [mm], F min double shear [kN]
+const RAW={
+ i8752:{u:'mm',fam:'slot',std:'ISO 8752',alt:'DIN 1481',nm:'מחורץ – דופן עבה',sub:'Heavy duty slotted',
+  d:[1,1.5,2,2.5,3,3.5,4,4.5,5,6,8,10,12,13,14,16,18,20,21,25,28,30,32,35,38,40,45,50],
+  s:[0.2,0.3,0.4,0.5,0.6,0.75,0.8,1,1,1.2,1.5,2,2.5,2.5,3,3,3.5,4,4,5,5.5,6,6,7,7.5,7.5,8.5,9.5],
+  F:[0.7,1.58,2.82,4.38,6.32,9.06,11.24,15.36,17.54,26.04,42.76,70.16,104.1,115.1,144.7,171,222.5,280.6,298.2,438.5,542.6,631.4,684,859,1003,1068,1360,1685],
+  info:'הפין הנפוץ ביותר. דופן עבה, כוח גזירה גבוה. מתאים לנעילת רכזות, גלגלי שיניים, ידיות ומזלגות.'},
+ i13337:{u:'mm',fam:'slot',std:'ISO 13337',alt:'DIN 7346',nm:'מחורץ – דופן דקה',thin:true,sub:'Light duty slotted',
+  d:[2,2.5,3,3.5,4,4.5,5,6,7,8,10,11,12,13,14,16,18,20,21,25,28,30,35,40,45,50],
+  s:[0.2,0.25,0.3,0.35,0.5,0.5,0.5,0.75,0.8,0.8,1,1,1,1.2,1.5,1.5,1.7,2,2,2,2.5,2.5,3.5,4,4,5],
+  F:[1.5,2.4,3.5,4.6,8,8.8,10.4,18,24,24,40,40,48,66,84,98,126,158,168,202,280,302,490,634,720,1000],
+  info:'דופן דקה – כוח הכנסה נמוך, מתאים לחלקים רכים / דקים (אלומיניום, פלסטיק, פח). כושר גזירה נמוך מ-ISO 8752.'},
+ i8750:{u:'mm',fam:'coil',std:'ISO 8750',alt:'DIN 7343',nm:'ספירלי – רגיל',sub:'Coiled standard duty',
+  d:[0.8,1,1.2,1.5,2,2.5,3,3.5,4,5,6,8,10,12,14,16,20],
+  F:[0.4,0.6,0.9,1.45,2.5,3.9,5.5,7.5,9.6,15,22,39,62,89,120,155,250],sr:0.083,
+  info:'פין מגולגל ב-2¼ ליפופים. חלוקת מתח אחידה, בולם זעזועים, עמיד בעייפות ולא רגיש לכיוון העומס. האיזון הטוב בין חוזק לגמישות.'},
+ i8748:{u:'mm',fam:'coil',std:'ISO 8748',alt:'DIN 7344',nm:'ספירלי – דופן עבה',sub:'Coiled heavy duty',
+  d:[1.5,2,2.5,3,3.5,4,5,6,8,10,12,14,16,20],
+  F:[1.9,3.5,5.5,7.6,10,13.5,20,30,53,84,120,165,210,340],sr:0.11,
+  info:'ספירלי עם רצועה עבה (Heavy duty) – לעומסים גבוהים בחלקים מפלדה. כוח הכנסה גבוה; לא מומלץ לחומרים רכים.'},
+ i8751:{u:'mm',fam:'coil',std:'ISO 8751',alt:'',nm:'ספירלי – דופן דקה',sub:'Coiled light duty',
+  d:[1.5,2,2.5,3,3.5,4,5,6,8],
+  F:[0.8,1.5,2.3,3.3,4.5,5.7,9,13,23],sr:0.055,
+  info:'ספירלי גמיש מאוד – לפלסטיק, אלומיניום רך ודפנות דקות, ולחורים עם טולרנס רחב.'},
+ aSlot:{u:'in',fam:'slot',std:'ASME B18.8.2',alt:'Slotted',nm:'מחורץ – אינץ׳',sub:'Slotted spring pin',
+  lab:['1/16','5/64','3/32','1/8','9/64','5/32','3/16','7/32','1/4','5/16','3/8','7/16','1/2','5/8','3/4'],
+  s:[.012,.018,.022,.028,.028,.032,.040,.048,.048,.062,.077,.077,.094,.125,.150],
+  F:[425,650,1000,2100,2200,3000,4400,5700,7700,11500,17600,20000,25800,46000,66000],
+  info:'פין מחורץ בתקן אינץ׳ (כולל NASM16562 בתעופה). המקבילה של ISO 8752.'},
+ aCoilS:{u:'in',fam:'coil',std:'ASME B18.8.2',alt:'Coiled std',nm:'ספירלי רגיל – אינץ׳',sub:'Coiled standard duty',
+  lab:['1/32','3/64','1/16','5/64','3/32','7/64','1/8','5/32','3/16','7/32','1/4','5/16','3/8','7/16','1/2','5/8','3/4'],
+  F:[90,190,375,600,800,1150,1500,2400,3500,4600,6100,9300,13800,18400,24600,38500,55000],sr:0.083,
+  info:'ספירלי רגיל בתקן אינץ׳.'},
+ aCoilH:{u:'in',fam:'coil',std:'ASME B18.8.2',alt:'Coiled heavy',nm:'ספירלי דופן עבה – אינץ׳',sub:'Coiled heavy duty',
+  lab:['1/16','5/64','3/32','7/64','1/8','5/32','3/16','7/32','1/4','5/16','3/8','7/16','1/2','5/8','3/4'],
+  F:[525,800,1250,1700,2200,3500,5000,6900,9000,14000,20000,28000,36000,56000,81000],sr:0.11,
+  info:'ספירלי בדופן עבה בתקן אינץ׳ – לעומסים גבוהים בפלדה.'}
+};
+const frac=s=>{const[a,b]=s.split('/');return +a/+b};
+function rows(k){
+  const T=RAW[k];const out=[];
+  const n=T.u==='mm'?T.d.length:T.lab.length;
+  for(let i=0;i<n;i++){
+    const d=T.u==='mm'?T.d[i]:frac(T.lab[i])*IN;
+    const s=T.s?(T.u==='mm'?T.s[i]:T.s[i]*IN):d*T.sr;
+    const F=T.u==='mm'?T.F[i]:T.F[i]*LBF;
+    const lab=T.u==='mm'?String(T.d[i]):T.lab[i]+'″';
+    out.push({lab,d,s,F,dmax:dBefore(T.fam,d),tol:holeTol(T.fam,d)});
+  }
+  return out;
+}
+function dBefore(fam,d){ // max diameter before assembly (approx.)
+  if(fam==='slot') return d+(d<=2.5?0.4:d<=3.5?0.5:d<=5?0.6:d<=6?0.7:d<=16?0.8:0.9);
+  return d+(d<=2?0.13:d<=4?0.25:d<=8?0.4:d<=12?0.5:0.6);
+}
+function holeTol(fam,d){
+  const it12=[[3,.10],[6,.12],[10,.15],[18,.18],[30,.21],[50,.25]];
+  const it11=[[3,.06],[6,.075],[10,.09],[18,.11],[30,.13],[50,.16]];
+  const t=fam==='slot'?it12:it11; for(const[a,v]of t) if(d<=a) return v; return t[t.length-1][1];
+}
+const LMM=[4,5,6,8,10,12,14,16,18,20,22,24,26,28,30,32,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,140,160,180,200];
+const LIN=['1/8','3/16','1/4','5/16','3/8','7/16','1/2','9/16','5/8','3/4','7/8','1','1-1/8','1-1/4','1-3/8','1-1/2','1-3/4','2','2-1/4','2-1/2','2-3/4','3','3-1/2','4','4-1/2','5','6'];
+const inVal=s=>{const p=s.split('-');return p.length>1?+p[0]+frac(p[1]):(s.includes('/')?frac(s):+s)};
+const MATS=[['S235 / פלדה רכה',100,235],['C45 / S355',140,340],['פלדה מוקשית / מושבחת',200,600],['יציקת ברזל GJL',70,150],['יציקת ברזל נודולרית GJS',100,250],['אלומיניום',50,150]];
+const ReOf=p=>(MATS.find(m=>m[1]==p)||[0,0,235])[2];
+const METH={
+ G:{nm:'גלגל שיניים / גלגלת על ציר',sub:'פין רוחבי – העברת מומנט',top:'הנפוץ ביותר',
+    hint:'<b>השימוש הנפוץ ביותר.</b> הפין עובר בקדח משותף דרך צוואר הגלגל (גלגל שיניים, גלגלת, צווארון, ידית) והציר, מונע החלקה ומעביר מומנט. גזירה כפולה בפני הציר. A = אורך צוואר הגלגל, B = מרחק מרכז הפין מפני הגלגל.'},
+ E:{nm:'נעילת חלק בקצה ציר',sub:'פין בקצה ציר / סרן – עומס צירי',top:'נפוץ מאוד',
+    hint:'הפין עובר בקדח רוחבי ליד קצה הציר (או פין עגול / סרן) ובולט משני צדיו, ומונע מדיסקית, גלגל, זרוע או חלק אחר להחליק מהקצה – כמו בברז הכיבוי בתמונה (1 פין, 2 דיסקית, 3 ציר). העומס הצירי F עובר מהחלק לפין, שעובד בגזירה כפולה בפני הציר.<br><b>מרחק הקדח מקצה הציר e</b> (עד מרכז הקדח): החומר שבין הקדח לקצה נדחף החוצה על ידי הפין ועלול להיקרע. מינימום <span class="mono">e = d</span>, מומלץ <span class="mono">e ≥ 1.5·d</span>, ובעומס כבד או בחומר רך <span class="mono">e ≥ 2·d</span>. הצד השני של הקדח נקבע לפי עובי החלק: מפני החלק עד מרכז הקדח <span class="mono">≈ d/2 + 0.2…0.5 mm</span> מרווח, כדי שהחלק לא ישקשק צירית.'},
+ A:{nm:'מיקום ויישור בין חלקים',sub:'Dowel – גזירה יחידה',
+    hint:'פינים לחוצים בשני חלקים (בלוקים, מכסים, תבניות, בית ומכסה) כדי לקבע את המיקום ביניהם ולשאת כוח רוחבי. הפין הקפיצי סופג סטיות קלות בין הקדחים ומתפרק בקלות. גזירה יחידה במישור המגע.'},
+ L:{nm:'מוט–מזלג תחת רטט',sub:'מנגנון / רכב – גזירה כפולה',
+    hint:'חיבור מוט למזלג או לידית במנגנונים (ידית הילוכים, מוטות בקרה, מכונות חקלאיות). הפין הקפיצי שומר על הידוק רדיאלי ולא משתחרר ברטט. גזירה כפולה. t1 = עובי לשון המוט, t2 = עובי כל לחי של המזלג.'},
+ H:{nm:'ציר למפרק / ציר צירייה',sub:'Hinge / Pivot – גזירה כפולה',
+    hint:'הפין משמש כציר קבוע: לחוץ בפרקים החיצוניים, והפרק האמצעי מסתובב סביבו בחור עם מרווח (צירים, דלתות, מכסים, זרועות). t1 = אורך הפרק המסתובב, t2 = אורך כל פרק חיצוני.'}
+};
+let UNIT='mm', TYPE='i8752', M='G', manualIdx=null;
+
+// ---------- svg helpers ----------
+function pinEnd(cx,cy,R,s,fam){
+  if(fam==='slot'){
+    const r=R-s, gap=Math.max(R*0.28,s*0.9), ga=Math.asin(Math.min(gap/2/R,0.9)), gi=Math.asin(Math.min(gap/2/r,0.95));
+    const P=(rad,a)=>[(cx+rad*Math.cos(a)).toFixed(1),(cy+rad*Math.sin(a)).toFixed(1)].join(',');
+    const a0=-Math.PI/2+ga,a1=-Math.PI/2-ga+2*Math.PI,b0=-Math.PI/2+gi,b1=-Math.PI/2-gi+2*Math.PI;
+    return `<path class="pin" d="M${P(R,a0)} A${R.toFixed(1)},${R.toFixed(1)} 0 1 1 ${P(R,a1)} L${P(r,b1)} A${r.toFixed(1)},${r.toFixed(1)} 0 1 0 ${P(r,b0)} Z"/>`;
+  }
+  const pts=[];const N=180, turns=2.25;
+  for(let i=0;i<=N;i++){const th=i/N*turns*2*Math.PI;const rr=R-s/2-s*th/(2*Math.PI);pts.push((cx+rr*Math.cos(th-Math.PI/2)).toFixed(1)+','+(cy+rr*Math.sin(th-Math.PI/2)).toFixed(1));}
+  return `<polyline points="${pts.join(' ')}" style="fill:none;stroke:var(--ink);stroke-width:${(s+1.6).toFixed(1)}"/><polyline points="${pts.join(' ')}" style="fill:none;stroke:#7d8a99;stroke-width:${Math.max(s-0.4,0.6).toFixed(1)}"/>`;
+}
+function dimH(x1,x2,y,txt,ext){
+  let o=`<line class="dl" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" marker-start="url(#ad)" marker-end="url(#ad)"/>`;
+  if(ext) o+=`<line class="dl" x1="${x1}" y1="${ext[0]}" x2="${x1}" y2="${y+4}" style="stroke-width:.5"/><line class="dl" x1="${x2}" y1="${ext[1]}" x2="${x2}" y2="${y+4}" style="stroke-width:.5"/>`;
+  return o+`<text class="dt" x="${(x1+x2)/2}" y="${y-5}" text-anchor="middle">${txt}</text>`;
+}
+function dimV(x,y1,y2,txt,ext,side){
+  let o=`<line class="dl" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" marker-start="url(#ad)" marker-end="url(#ad)"/>`;
+  if(ext) o+=`<line class="dl" x1="${ext[0]}" y1="${y1}" x2="${x+4*side}" y2="${y1}" style="stroke-width:.5"/><line class="dl" x1="${ext[1]}" y1="${y2}" x2="${x+4*side}" y2="${y2}" style="stroke-width:.5"/>`;
+  return o+`<text class="dt" x="${x+6*side}" y="${(y1+y2)/2+5}" text-anchor="${side>0?'start':'end'}">${txt}</text>`;
+}
+const f1=v=>(Math.round(v*10)/10).toString(), f2=v=>(+v).toFixed(2).replace(/\.?0+$/,'');
+
+// ---------- pictorial illustrations of the uses ----------
+const S='stroke="#2b3138" stroke-width=".9"';
+function cylH(x1,x2,cy,r,e,fill,end){return `<rect x="${x1}" y="${cy-r}" width="${x2-x1}" height="${2*r}" fill="${fill}" ${S}/><ellipse cx="${x2}" cy="${cy}" rx="${e}" ry="${r}" fill="${end}" ${S}/>`}
+function cylV(cx,y1,y2,r,e,fill,end,noBot){return `${noBot?'':`<ellipse cx="${cx}" cy="${y2}" rx="${r}" ry="${e}" fill="${fill}" ${S}/>`}<rect x="${cx-r}" y="${y1}" width="${2*r}" height="${y2-y1}" fill="${fill}" stroke="none"/><line x1="${cx-r}" y1="${y1}" x2="${cx-r}" y2="${y2}" ${S}/><line x1="${cx+r}" y1="${y1}" x2="${cx+r}" y2="${y2}" ${S}/><ellipse cx="${cx}" cy="${y1}" rx="${r}" ry="${e}" fill="${end}" ${S}/>`}
+function box(x,y,w,h,dx,dy,c){return `<polygon points="${x},${y} ${x+dx},${y-dy} ${x+w+dx},${y-dy} ${x+w},${y}" fill="${c[0]}" ${S}/><polygon points="${x+w},${y} ${x+w+dx},${y-dy} ${x+w+dx},${y+h-dy} ${x+w},${y+h}" fill="${c[2]}" ${S}/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c[1]}" ${S}/>`}
+function cylR(x1,x2,cy,r,e,fill){return `<path d="M${x1},${cy-r} L${x2},${cy-r} A${e},${r} 0 0 1 ${x2},${cy+r} L${x1},${cy+r} Z" fill="${fill}"/><path d="M${x1},${cy-r} L${x2},${cy-r} A${e},${r} 0 0 1 ${x2},${cy+r} L${x1},${cy+r}" fill="none" ${S}/>`}
+function cylL(x1,x2,cy,r,e,fill){return `<rect x="${x1}" y="${cy-r}" width="${x2-x1}" height="${2*r}" fill="${fill}"/><path d="M${x1},${cy-r} L${x2},${cy-r} M${x1},${cy+r} L${x2},${cy+r}" ${S}/>`}
+function gearBody(x1,x2,cy,R,r,n){
+  let o=`<path d="M${x1},${cy-R} L${x2},${cy-R} A${0.3*R},${R} 0 0 1 ${x2},${cy+R} L${x1},${cy+R} Z" fill="url(#gD)" ${S}/>`;
+  for(let i=0;i<n;i++){const a=(i+0.25)/n*2*Math.PI+0.1, y=cy+R*Math.sin(a);if(Math.cos(a)>0.15) continue;
+    o+=`<line x1="${x1}" y1="${y.toFixed(1)}" x2="${x2}" y2="${y.toFixed(1)}" stroke="#2b3138" stroke-width=".6" opacity=".7"/>`;}
+  return o;
+}
+function gearFace(cx,cy,R,r,n,sx,fill){const p=[];for(let i=0;i<n*4;i++){const a=i/(n*4)*2*Math.PI+0.1;const rad=(i%4<2)?R:r;p.push((cx+rad*Math.cos(a)*sx).toFixed(1)+','+(cy+rad*Math.sin(a)).toFixed(1));}return `<polygon points="${p.join(' ')}" fill="${fill}" ${S}/>`}
+// numbered callout: dot on the part, leader, number bubble, and caption
+let LEG=[];
+function tag(px,py,bx,by,n,txt){
+  LEG.push([n,txt]);
+  return `<line x1="${px}" y1="${py}" x2="${bx}" y2="${by}" stroke="#1f5fbf" stroke-width="1"/><circle cx="${px}" cy="${py}" r="1.8" fill="#1f5fbf"/><circle cx="${bx}" cy="${by}" r="8" fill="#1f5fbf"/><text x="${bx}" y="${by+3.8}" text-anchor="middle" style="fill:#fff;font-size:10.5px;font-weight:700">${n}</text>`;
+}
+function illHTML(k){const s=ill(k);const l=LEG.sort((a,b)=>a[0]-b[0]).map(([n,x])=>`<span><i>${n}</i>${x}</span>`).join('');return s+`<div class="leg">${l}</div>`;}
+const STEEL=['#e6eaee','#c3cbd3','#9aa5b1'], BRASS=['#efe2cb','#d8c29f','#b49d78'], SECT=['#e6eaee','url(#h3)','#9aa5b1'], SECT2=['#efe2cb','url(#h2)','#b49d78'];
+const HOLE='fill="#fff" stroke="#2b3138" stroke-width=".9"';
+function ill(k){
+  let o='';LEG=[];
+  if(k==='G'){ // side view, all parts coaxial on one axis (cy). Viewer slightly to the left: left faces visible.
+    const cy=80;
+    o+=cylR(126,228,cy,10,3.5,'url(#gH)');                 // shaft, right part
+    o+=cylR(86,132,cy,24,7,'url(#gD)');                    // gear collar (boss)
+    o+=gearBody(68,86,cy,46,40,18);                         // gear rim with tooth lines
+    o+=gearFace(68,cy,46,40,18,0.3,'#8d99a5');              // gear front face
+    o+=`<ellipse cx="68" cy="${cy}" rx="${0.3*28}" ry="28" fill="#a7b2bd" ${S}/>`;
+    o+=`<path d="M8,${cy-10} L68,${cy-10} M8,${cy+10} L68,${cy+10}" ${S}/><rect x="8" y="${cy-10}" width="60" height="20" fill="url(#gH)"/><path d="M8,${cy-10} L68,${cy-10} M8,${cy+10} L68,${cy+10}" ${S}/>`;
+    o+=`<ellipse cx="8" cy="${cy}" rx="3.5" ry="10" fill="#dfe4e9" ${S}/>`;
+    o+=`<rect x="105" y="${cy-24}" width="10" height="48" fill="none" stroke="#8a6a2a" stroke-width="1" stroke-dasharray="3 2"/>`;
+    o+=cylV(110,cy-31,cy-23,5,2,'url(#gP)','#f3dfa6',true);
+    o+=`<rect x="105" y="${cy+23}" width="10" height="7" fill="url(#gP)" ${S}/>`;
+    o+=`<path d="M232,${cy-16} A6,16 0 0 1 232,${cy+16}" fill="none" stroke="#c62828" stroke-width="2" marker-end="url(#ar)"/>`;
+    o+=tag(110,cy-30,140,22,1,'פין קפיצי');
+    o+=tag(124,cy+12,150,128,2,'צוואר הגלגל');
+    o+=tag(56,cy-36,34,18,3,'גלגל שיניים');
+    o+=tag(190,cy+4,204,122,4,'ציר');
+  } else if(k==='E'){ // shaft end, viewer slightly to the right: right faces visible (like the photo)
+    const cy=78;
+    o+=`<polygon points="14,6 32,12 32,140 14,144" fill="#a8352b" ${S}/><rect x="32" y="12" width="6" height="128" fill="#c64a3f" ${S}/>`;
+    o+=cylL(38,138,cy,16,6,'url(#gD)');                    // shaft from body to washer
+    o+=`<rect x="132" y="${cy-36}" width="6" height="72" fill="#8f9aa6" ${S}/>`;
+    o+=`<ellipse cx="138" cy="${cy}" rx="10" ry="36" fill="#c9d1d9" ${S}/>`;       // washer face
+    o+=cylL(138,178,cy,16,6,'url(#gD)',true);              // shaft beyond washer
+    o+=`<ellipse cx="178" cy="${cy}" rx="6" ry="16" fill="#b9c2cb" ${S}/>`;       // shaft end face
+    o+=`<rect x="145" y="${cy-16}" width="11" height="32" fill="none" stroke="#8a6a2a" stroke-width="1" stroke-dasharray="3 2"/>`;
+    o+=cylV(150.5,cy-44,cy-15,5.5,2.2,'url(#gP)','#f3dfa6',true);
+    o+=`<line x1="149.3" y1="${cy-44}" x2="149.3" y2="${cy-15}" stroke="#6b4f1a" stroke-width="1"/>`;
+    o+=`<rect x="145" y="${cy+15}" width="11" height="29" fill="url(#gP)" ${S}/><line x1="149.3" y1="${cy+15}" x2="149.3" y2="${cy+44}" stroke="#6b4f1a" stroke-width="1"/>`;
+    o+=`<line x1="150.5" y1="${cy+48}" x2="150.5" y2="${cy+64}" stroke="#1f5fbf" stroke-width=".7"/><line x1="178" y1="${cy+20}" x2="178" y2="${cy+64}" stroke="#1f5fbf" stroke-width=".7"/><line x1="150.5" y1="${cy+60}" x2="178" y2="${cy+60}" stroke="#1f5fbf" stroke-width="1" marker-start="url(#ad)" marker-end="url(#ad)"/><text x="164" y="${cy+56}" text-anchor="middle" style="fill:#1f5fbf;font-size:12px;font-weight:700">e</text>`;
+    o+=tag(152,cy-42,184,18,1,'פין קפיצי');
+    o+=tag(136,cy-30,104,16,2,'דיסקית / החלק הננעל');
+    o+=tag(166,cy+6,214,96,3,'ציר / סרן');
+    o+=`<path d="M70,${cy+50} L124,${cy+50}" fill="none" stroke="#c62828" stroke-width="2" marker-end="url(#ar)"/><text x="66" y="${cy+54}" text-anchor="end" style="fill:#c62828;font-size:12px;font-weight:700">F</text>`;
+  } else if(k==='A'){ // two blocks, front face cut, pins pressed in lower block entering upper block
+    o+=box(30,86,140,40,28,16,SECT);
+    o+=`<rect x="70" y="62" width="11" height="44" fill="url(#gV)" ${S}/><rect x="128" y="62" width="11" height="44" fill="url(#gV)" ${S}/>`;
+    o+=`<ellipse cx="75.5" cy="62" rx="5.5" ry="2" fill="#f3dfa6" ${S}/><ellipse cx="133.5" cy="62" rx="5.5" ry="2" fill="#f3dfa6" ${S}/>`;
+    o+=box(30,30,140,22,28,16,SECT2);
+    o+=`<rect x="69" y="34" width="13" height="18" ${HOLE}/><rect x="127" y="34" width="13" height="18" ${HOLE}/>`;
+    o+=`<line x1="75.5" y1="54" x2="75.5" y2="60" stroke="#c62828" stroke-dasharray="2 2"/><line x1="133.5" y1="54" x2="133.5" y2="60" stroke="#c62828" stroke-dasharray="2 2"/>`;
+    o+=`<path d="M204,22 L204,48" fill="none" stroke="#c62828" stroke-width="2" marker-end="url(#ar)"/>`;
+    o+=tag(139,72,185,72,1,'פין קפיצי');
+    o+=tag(48,40,20,12,2,'חלק עליון');
+    o+=tag(48,110,20,134,3,'חלק תחתון');
+  } else if(k==='L'){ // clevis: fork on the left rod, tongue on the right rod, all on one axis
+    const cy=82, dx=12, dy=8, ry=cy-dy/2;                   // rods run along the mid-depth of the plates
+    o+=box(84,cy+12,66,9,dx,dy,STEEL);                      // lower fork tab
+    o+=box(102,cy-7,70,14,dx,dy,BRASS);                     // tongue (between the tabs)
+    o+=cylR(176,232,ry,8,3,'url(#gH)');                     // right rod
+    o+=box(84,cy-21,66,9,dx,dy,STEEL);                      // upper fork tab
+    o+=box(64,cy-21,22,42,dx,dy,STEEL);                     // fork yoke joining the tabs
+    o+=`<rect x="8" y="${ry-8}" width="56" height="16" fill="url(#gH)"/><path d="M8,${ry-8} L64,${ry-8} M8,${ry+8} L64,${ry+8}" ${S}/><ellipse cx="8" cy="${ry}" rx="3" ry="8" fill="#dfe4e9" ${S}/>`;
+    const px=124, pt=cy-21-dy/2;
+    o+=`<rect x="${px-5}" y="${pt}" width="10" height="${cy+21-pt}" fill="none" stroke="#8a6a2a" stroke-width="1" stroke-dasharray="3 2"/>`;
+    o+=cylV(px,pt-8,pt,5,2.1,'url(#gP)','#f3dfa6',true);
+    o+=`<rect x="${px-5}" y="${cy+21}" width="10" height="7" fill="url(#gP)" ${S}/>`;
+    o+=`<path d="M176,122 l6,-6 l6,6 l6,-6 l6,6 l6,-6" fill="none" stroke="#c62828" stroke-width="1.8"/><path d="M12,48 l6,-6 l6,6 l6,-6 l6,6" fill="none" stroke="#c62828" stroke-width="1.8"/>`;
+    o+=tag(px,pt-7,156,22,1,'פין קפיצי');
+    o+=tag(76,cy-14,64,24,2,'מזלג');
+    o+=tag(160,cy+2,204,116,3,'לשון המוט');
+  } else { // hinge
+    o+=`<polygon points="20,30 90,22 90,124 20,132" fill="#cfd6dd" ${S}/>`;
+    o+=`<polygon points="102,22 196,36 196,136 102,124" fill="#e9dcc6" ${S}/>`;
+    for(const [x,y] of [[46,52],[46,104],[156,58],[156,108]]) o+=`<ellipse cx="${x}" cy="${y}" rx="5.5" ry="6" fill="#fff" ${S}/>`;
+    o+=cylV(96,90,124,10,3.6,'url(#gV)','#cfd6dd');
+    o+=cylV(96,56,90,10,3.6,'url(#gV)','#e9dcc6');
+    o+=cylV(96,22,56,10,3.6,'url(#gV)','#cfd6dd');
+    o+=cylV(96,10,22,4.5,1.8,'url(#gP)','#f3dfa6',true);
+    o+=`<path d="M206,64 A40,40 0 0 1 206,112" fill="none" stroke="#c62828" stroke-width="2" marker-end="url(#ar)"/>`;
+    o+=tag(98,12,140,10,1,'פין קפיצי');
+    o+=tag(104,74,140,84,2,'פרק מסתובב – חור עם מרווח');
+    o+=tag(88,38,52,14,3,'פרק חיצוני – הפין לחוץ בו');
+  }
+  return `<svg viewBox="0 0 240 145">${o}</svg>`;
+}
+
+// ---------- UI build ----------
+function buildTypes(){
+  const keys=Object.keys(RAW).filter(k=>RAW[k].u===UNIT);
+  if(!keys.includes(TYPE)) TYPE=keys[0];
+  const sIcon=k=>{const t=RAW[k];return t.fam==='slot'?(t.thin?3:6):(t.sr>0.1?4.2:t.sr<0.06?2.2:3.2)};
+  $('tgrid').innerHTML=keys.map(k=>{const t=RAW[k];return `<div class="tcard${k===TYPE?' on':''}" data-k="${k}"><svg viewBox="0 0 60 60">${pinEnd(30,30,24,sIcon(k),t.fam)}</svg><b>${t.nm}</b><span class="mono">${t.std}</span>${t.alt?`<span class="mono">${t.alt}</span>`:''}</div>`}).join('');
+  [...$('tgrid').children].forEach(c=>c.onclick=()=>{TYPE=c.dataset.k;manualIdx=null;buildTypes();calc();});
+  const t=RAW[TYPE], R=rows(TYPE);
+  $('typeinfo').innerHTML=`<b>${t.std}${t.alt?' ('+t.alt+')':''} – ${t.sub}</b><br>${t.info}<br><span style="color:var(--mute)">טווח קטרים: <span class="mono">${R[0].lab} – ${R[R.length-1].lab}${t.u==='mm'?' mm':''}</span></span>`;
+  $('size').innerHTML='<option value="">אוטומטי – הקטן העומד בבדיקות</option>'+R.map((r,i)=>`<option value="${i}">${r.lab}${t.u==='in'?' ('+f2(r.d)+' מ״מ)':' מ״מ'}</option>`).join('');
+  $('size').value=manualIdx==null?'':manualIdx;
+}
+function buildMeth(){
+  $('mgrid').innerHTML=Object.keys(METH).map(k=>`<div class="tcard${k===M?' on':''}" data-k="${k}">${METH[k].top?`<em class="pop">${METH[k].top}</em>`:''}${illHTML(k)}<b>${METH[k].nm}</b><span>${METH[k].sub}</span></div>`).join('');
+  [...$('mgrid').children].forEach(c=>c.onclick=()=>{M=c.dataset.k;buildMeth();calc();});
+  $('mhint').innerHTML=METH[M].hint;
+  ['G','E','A','L'].forEach(b=>$('box'+b).classList.toggle('hide',!(M===b||(b==='L'&&M==='H'))));
+$('mm2').classList.toggle('hide',M==='E');$('mm2Lbl').classList.toggle('hide',M==='E');
+  const lb={G:['חומר הציר','חומר הגלגל'],E:['חומר הציר',''],A:['חומר החלק התחתון','חומר החלק העליון'],L:['חומר לשון המוט','חומר המזלג'],H:['חומר הפרק המסתובב (אמצעי)','חומר הפרקים החיצוניים']}[M];
+  $('mm1Lbl').textContent=lb[0];$('mm2Lbl').textContent=lb[1];
+  $('t1Lbl').textContent=M==='H'?'אורך הפרק המסתובב t1 [מ״מ]':'עובי לשון המוט t1 [מ״מ]';
+  $('t2Lbl').textContent=M==='H'?'אורך כל פרק חיצוני t2 [מ״מ]':'עובי כל לחי של המזלג t2 [מ״מ]';
+}
+function buildMats(){
+  const h=MATS.map(m=>`<option value="${m[1]}">${m[0]} – ${m[1]} N/mm²</option>`).join('');
+  $('mm1').innerHTML=h;$('mm2').innerHTML=h;$('mm1').value=140;$('mm2').value=100;
+}
+function buildGallery(){
+  $('gal').innerHTML=Object.keys(METH).map(k=>`<figure>${illHTML(k)}<figcaption><b>${METH[k].nm}</b>${METH[k].hint.replace(/<b>.*?<\/b>\s*/,'')}</figcaption></figure>`).join('');
+}
+
+// ---------- calculation ----------
+function evalRow(r,I){
+  const lf=I.lt, cap=r.F*I.pm*lf, aD=cap/I.sf, aS=aD/2, d=r.d, C=[];
+  const capTxt=`שבר ${f2(r.F)} kN${I.pm<1?' ×'+I.pm:''}${lf<1?' ×'+lf:''} ÷ ${I.sf}`;
+  if(M==='G'){
+    const Fp=2*I.T/I.D;
+    C.push({t:'גזירה כפולה בפין',u:Fp/aD,f:`F = 2T/D = ${f2(Fp)} kN · מותר ${f2(aD)} kN (${capTxt})`});
+    const pW=6000*I.T/(d*I.D*I.D), pN=4000*I.T/(d*(I.DN*I.DN-I.D*I.D));
+    C.push({t:'לחץ מגע בציר',u:pW/(I.m1*lf),f:`p = 6T/(d·D²) = ${f1(pW)} N/mm² · מותר ${f1(I.m1*lf)}`});
+    C.push({t:'לחץ מגע בצוואר הגלגל',u:I.DN>I.D?pN/(I.m2*lf):9,f:I.DN>I.D?`p = 4T/(d·(DN²−D²)) = ${f1(pN)} N/mm² · מותר ${f1(I.m2*lf)}`:'DN חייב להיות גדול מ-D'});
+    C.push({t:'יחס d/D (החלשת הציר)',u:(d/I.D)/0.3,f:`d/D = ${(d/I.D).toFixed(2)} · מומלץ 0.2–0.3`,soft:true});
+    const B=I.Bv;
+    C.push({t:'מרחק הקדח מפני הגלגל B',u:B>0?1.5*d/B:9,f:`B = ${f1(B)} מ״מ · מומלץ ≥ 1.5·d = ${f1(1.5*d)} מ״מ${B-d/2<A_MIN?'':''}`,soft:true});
+  } else if(M==='E'){
+    C.push({t:'גזירה כפולה בפין',u:I.Fe/aD,f:`F = ${f2(I.Fe)} kN · מותר ${f2(aD)} kN (${capTxt})`});
+    const p=I.Fe*1000/(d*I.De);
+    C.push({t:'לחץ מגע של הפין בציר',u:p/(I.m1*lf),f:`p = F/(d·D) = ${f1(p)} N/mm² · מותר ${f1(I.m1*lf)}`});
+    const ln=I.ee-d/2, Ash=2*Math.max(ln,0)*Math.PI*I.De/4, tau=0.58*ReOf(I.m1)*lf/I.sf, Fto=Ash*tau/1000;
+    C.push({t:'קריעת קצה הציר',u:ln>0?I.Fe/Fto:9,f:ln>0?`A = 2·(e − d/2)·πD/4 = ${f1(Ash)} mm² · כוח מותר ${f2(Fto)} kN (τ = 0.58·Re = ${f1(0.58*ReOf(I.m1))} N/mm²${lf<1?' ×'+lf:''} ÷ ${I.sf})`:'הקדח חורג מקצה הציר'});
+    C.push({t:'מרחק הקדח מהקצה e',u:1.5*d/Math.max(I.ee,0.01),f:`e = ${f1(I.ee)} מ״מ · מינימום d = ${f1(d)}, מומלץ ≥ 1.5·d = ${f1(1.5*d)} מ״מ`,soft:true});
+    C.push({t:'d/D (החלשת הציר)',u:(d/I.De)/0.4,f:`d/D = ${(d/I.De).toFixed(2)} · מקובל עד ≈ 0.4 בקצה ציר (אין בו מומנט)`,soft:true});
+  } else if(M==='A'){
+    const Fp=I.Fa/I.na;
+    C.push({t:'גזירה יחידה במישור המגע (לפין)',u:Fp/aS,f:`F/n = ${f2(Fp)} kN · מותר ${f2(aS)} kN (חצי מ${capTxt})`});
+    const p1=Fp*1000/(d*I.e1), p2=Fp*1000/(d*I.e2);
+    C.push({t:'לחץ מגע בחלק התחתון',u:p1/(I.m1*lf),f:`p = F/(n·d·e1) = ${f1(p1)} N/mm² · מותר ${f1(I.m1*lf)}`});
+    C.push({t:'לחץ מגע בחלק העליון',u:p2/(I.m2*lf),f:`p = F/(n·d·e2) = ${f1(p2)} N/mm² · מותר ${f1(I.m2*lf)}`});
+    const e=Math.min(I.e1,I.e2);
+    C.push({t:'עומק הכנסה בכל חלק',u:1.5*d/e,f:`e min = ${f1(e)} מ״מ · מומלץ ≥ 1.5·d = ${f1(1.5*d)} מ״מ`,soft:true});
+  } else {
+    C.push({t:'גזירה כפולה בפין',u:I.Fc/aD,f:`F = ${f2(I.Fc)} kN · מותר ${f2(aD)} kN (${capTxt})`});
+    const kh=M==='H'?0.5:1;
+    const p1=I.Fc*1000/(d*I.t1), p2=I.Fc*1000/(2*d*I.t2);
+    C.push({t:M==='H'?'לחץ מגע בפרק המסתובב':'לחץ מגע בלשון המוט',u:p1/(I.m1*lf*kh),f:`p = F/(d·t1) = ${f1(p1)} N/mm² · מותר ${f1(I.m1*lf*kh)}${kh<1?' (×0.5 – החלקה)':''}`});
+    C.push({t:M==='H'?'לחץ מגע בפרקים החיצוניים':'לחץ מגע בלחיי המזלג',u:p2/(I.m2*lf),f:`p = F/(2·d·t2) = ${f1(p2)} N/mm² · מותר ${f1(I.m2*lf)}`});
+  }
+  return {C,hard:C.filter(c=>!c.soft).every(c=>c.u<=1),all:C.every(c=>c.u<=1)};
+}
+const A_MIN=0;
+function inputs(){
+  const v=id=>{const x=parseFloat($(id).value);return isFinite(x)?x:0};
+  const A=v('A'), Bin=parseFloat($('B').value);
+  return {De:v('De'),ee:v('ee'),Fe:v('Fe'),Dw:v('Dw'),D:v('D'),DN:v('DN'),T:v('T'),A,Bv:isFinite(Bin)&&Bin>0?Bin:A/2,Fa:v('Fa'),na:Math.max(1,Math.round(v('na'))),e1:v('e1'),e2:v('e2'),
+    Fc:v('Fc'),t1:v('t1'),t2:v('t2'),sf:Math.max(v('sf'),1),lt:+$('lt').value,pm:+$('pm').value,m1:+$('mm1').value,m2:+$('mm2').value};
+}
+function pickLength(I,isIn,r){
+  const man=parseFloat($('Lman').value);
+  const list=isIn?LIN.map(s=>({lab:s+'″',v:inVal(s)*IN})):LMM.map(x=>({lab:String(x),v:x}));
+  const need=M==='G'?I.DN:M==='E'?I.De+2*r.d:M==='A'?I.e1+I.e2:I.t1+2*I.t2;
+  const mode=(M==='L'||M==='E')?'ge':'le';
+  if(isFinite(man)&&man>0) return {L:man,lab:isIn?f2(man/IN)+'″':String(man),need,man:true};
+  const c=mode==='le'?([...list].reverse().find(x=>x.v<=need+0.01)||list[0]):(list.find(x=>x.v>=need-0.01)||list[list.length-1]);
+  return {L:c.v,lab:c.lab,need,man:false};
+}
+function calc(){
+  const I=inputs(), t=RAW[TYPE], R=rows(TYPE), isIn=t.u==='in';
+  const ev=R.map(r=>evalRow(r,I));
+  let idx;
+  if(manualIdx!=null) idx=manualIdx;
+  else{
+    const minD=M==='G'?0.2*I.D:M==='E'?0.15*I.De:0;
+    idx=R.findIndex((r,i)=>ev[i].hard&&r.d>=minD-1e-6);
+    if(idx<0) idx=R.findIndex((r,i)=>ev[i].hard);
+    if(idx<0) idx=R.length-1;
+  }
+  const r=R[idx], E=ev[idx], Lp=pickLength(I,isIn,r);
+  const mat=['St','C','A'][$('pm').selectedIndex];
+  const des=isIn?`${t.sub} ${r.lab} × ${Lp.lab} – ${t.std}`:`${t.std} – ${r.lab} × ${Lp.lab} – ${mat}`;
+  const status=E.all?['b-ok','עומד בכל הבדיקות']:E.hard?['b-warn','עומד בחוזק – ראה הערות']:['b-bad','לא עומד'];
+  const maxU=Math.max(...E.C.filter(c=>!c.soft).map(c=>c.u));
+  const nP=M==='A'?I.na:1, allow=r.F*I.pm*I.lt/I.sf/(M==='A'?2:1);
+  let extra='';
+  if(M==='G') extra=`<div><b>מומנט מרבי מותר</b><span class="mono">${f1(Math.min(allow*I.D/2, I.m1*I.lt*r.d*I.D*I.D/6000, I.DN>I.D?I.m2*I.lt*r.d*(I.DN*I.DN-I.D*I.D)/4000:Infinity))} N·m</span></div>`;
+  if(M==='E') extra=`<div><b>מפני החלק למרכז הקדח</b><span class="mono">≈ ${f2(r.d/2+0.3)} mm</span></div><div><b>בליטה מכל צד</b><span class="mono">${f1((Lp.L-I.De)/2)} mm</span></div>`;
+  if(M==='A') extra=`<div><b>כוח רוחבי מותר (כל הפינים)</b><span class="mono">${f2(allow*nP)} kN</span></div>`;
+  $('res').innerHTML=`<h2>הפין שנבחר${manualIdx==null?' (אוטומטי)':' (ידני)'} · ${METH[M].nm}</h2>
+   <div class="result"><div class="big mono">${M==='A'&&nP>1?nP+' × ':''}${des}</div><span class="badge ${status[0]}">${status[1]}</span></div>
+   <div class="spec">
+    <div><b>קוטר נומינלי d</b><span class="mono">${isIn?r.lab+' = '+f2(r.d)+' mm':f2(r.d)+' mm'}</span></div>
+    <div><b>עובי דופן s${t.fam==='coil'?' (רצועה, ≈)':''}</b><span class="mono">${f2(r.s)} mm</span></div>
+    <div><b>קוטר לפני הרכבה (≈ max)</b><span class="mono">${f2(r.dmax)} mm</span></div>
+    <div><b>קדח ${t.fam==='slot'?'H12':'H11 (≈)'}</b><span class="mono">${f2(r.d)} +${r.tol.toFixed(2)}/0</span></div>
+    ${M==='H'?`<div><b>חור בפרק המסתובב (מרווח)</b><span class="mono">${f2(r.dmax+0.1)} – ${f2(r.dmax+0.25)}</span></div>`:''}
+    <div><b>אורך L</b><span class="mono">${isIn?Lp.lab+' = '+f1(Lp.L)+' mm':Lp.lab+' mm'}</span></div>
+    <div><b>שבר בגזירה כפולה</b><span class="mono">${f2(r.F)} kN</span></div>
+    <div><b>מותר (${M==='A'?'יחידה, לפין':'כפולה'})</b><span class="mono">${f2(allow)} kN</span></div>
+    <div><b>ניצול מרבי</b><span class="mono" style="color:${maxU>1?'var(--bad)':maxU>0.85?'var(--warn)':'var(--ok)'}">${Math.round(maxU*100)}%</span></div>
+    ${extra}
+   </div>`;
+  $('checks').innerHTML=E.C.map(c=>{const p=Math.round(c.u*100), col=c.u>1?(c.soft?'var(--warn)':'var(--bad)'):c.u>0.85?'var(--warn)':'var(--ok)';
+    return `<div class="chk-item"><span class="t">${c.t}${c.soft?' <small style="color:var(--mute)">(המלצה)</small>':''}</span><span class="pct" style="color:${col}">${p}%</span><div class="bar"><i style="width:${Math.min(p,100)}%;background:${col}"></i></div><span class="f">${c.f}</span></div>`}).join('');
+  const W=[], soft=I.m1<=50||I.m2<=50;
+  if(M==='G'){
+    if(r.d<0.2*I.D) W.push('הפין דק מ-0.2·D – מקובל להגדיל לטובת עמידות בזעזועים ובשחיקה.');
+    if(r.d>0.3*I.D) W.push('d/D > 0.3 – הקדח מחליש את הציר משמעותית. שקלו ציר עבה יותר, שני פינים בניצב, או חיבור אחר (שגם).');
+    if(I.Bv<1.5*r.d) W.push('הקדח קרוב מדי לפני הגלגל – הדופן עלולה להיסדק בהכנסת הפין. הגדילו את A או את B.');
+    if(I.Bv>I.A) W.push('B גדול מאורך צוואר הגלגל – הקדח מחוץ לגלגל.');
+    if(!Lp.man&&Lp.L<I.D+2*r.d) W.push('האורך שנבחר קצר – הפין כמעט לא נכנס לגלגל. הגדילו את DN.');
+    if(Lp.L>I.DN+0.01) W.push('הפין ארוך מקוטר צוואר הגלגל – יבלוט משני הצדדים.');
+  }
+  if(M==='E'){
+    if(I.ee<r.d) W.push('e קטן מ-d – קצה הציר ייקרע בהכנסת הפין או תחת עומס. הרחיקו את הקדח מהקצה.');
+    if((Lp.L-I.De)/2<0.75*r.d) W.push('הפין בולט מעט מדי מהציר – הדיסקית עלולה לגלוש מעליו. בחרו פין ארוך יותר.');
+    if(I.Dw>0&&Lp.L>I.Dw+0.01) W.push(`הפין ארוך מקוטר הדיסקית (${f1(I.Dw)} מ״מ) – הקצוות יבלטו מעבר לה.`);
+    if(I.Dw>0&&I.Dw<I.De+2*r.d) W.push('קוטר הדיסקית קטן – הפין כמעט לא נשען עליה.');
+  }
+  if(M==='A'){
+    W.push('דיוק המיקום מוגבל לטולרנס הקדח. לדיוק גבוה (מיקום חוזר, תבניות) – פין דיוק ISO 8734 / ISO 2338 או שרוול מיקום.');
+    if(Lp.L<Lp.need-r.d) W.push(`הפין קצר מסכום העומקים ב-${f1(Lp.need-Lp.L)} מ״מ – וודאו שהוא נכנס מספיק לכל חלק.`);
+    if(I.na<2) W.push('לקיבוע מיקום בשני כיוונים ובסיבוב נדרשים לפחות 2 פינים, רחוקים זה מזה ככל האפשר.');
+  }
+  if(M==='L'&&t.fam==='slot') W.push('תחת רטט מתמשך מומלץ פין ספירלי – מחלק את המתח באופן אחיד, בולם זעזועים ועמיד יותר בעייפות מפין מחורץ.');
+  if(M==='L'&&Lp.L>Lp.need+0.6*r.d) W.push(`הפין בולט ${f1(Lp.L-Lp.need)} מ״מ מעבר לחבילה.`);
+  if(M==='H'){
+    W.push('בפרק המסתובב: חור עם מרווח, והפין לחוץ רק בפרקים החיצוניים. ודאו ש-L נשאר בתוך הפרקים החיצוניים בשני הצדדים.');
+    if(t.fam==='slot') W.push('בציר מסתובב עדיף פין ספירלי – אין חריץ שגורד את החור בסיבוב.');
+    if(Lp.L<I.t1+1.5*I.t2&&!Lp.man) W.push('הפין קצר – הוא לא נכנס מספיק לאחד הפרקים החיצוניים.');
+  }
+  if(Lp.L>16*r.d) W.push('L/d > 16 – אורך חריג לקוטר הזה; לבדוק זמינות אצל הספק.');
+  if(t.fam==='slot'&&soft&&!t.thin) W.push('חלק מאלומיניום: פין מחורץ בדופן עבה דורש כוח הכנסה גבוה ועלול לגרוס את החור. שקלו ISO 13337 (דופן דקה) או פין ספירלי.');
+  if(t.fam==='coil'&&t.sr>0.1&&soft) W.push('ספירלי בדופן עבה לא מומלץ בחומרים רכים – עדיף ספירלי רגיל או בדופן דקה.');
+  if(!E.hard) W.push(manualIdx==null?'אף קוטר בתקן הזה לא עומד בעומס – בחרו סוג בדופן עבה, יותר פינים או חלקים גדולים יותר.':'הקוטר שנבחר ידנית לא עומד בעומס.');
+  if(I.lt<1&&t.fam==='slot'&&M!=='L') W.push('בעומס מתחלף / רטט עדיף פין ספירלי – עמיד יותר בעייפות מפין מחורץ.');
+  $('warns').innerHTML=W.map(w=>`<div>⚠️ ${w}</div>`).join('');
+  $('sizeHint').textContent={G:'אוטומטי: הקוטר הקטן ביותר העומד בגזירה ובלחץ המגע, ולא פחות מ-0.2·D. אורך אוטומטי: הארוך ביותר שאינו בולט מצוואר הגלגל.',
+    E:'אורך אוטומטי: הקצר ביותר שבולט מהציר לפחות d מכל צד.',A:'אורך אוטומטי: הארוך ביותר שאינו עולה על e1+e2.',L:'אורך אוטומטי: הקצר ביותר שמכסה t1+2·t2.',H:'אורך אוטומטי: הארוך ביותר שאינו בולט מ-t1+2·t2.'}[M];
+  $('tblTtl').textContent=`${t.std}${t.alt?' / '+t.alt:''} – ${t.nm}`;
+  $('tbl').innerHTML=`<thead><tr><th>d</th>${isIn?'<th>d [mm]</th>':''}<th>s</th><th>לפני הרכבה</th><th>קדח</th><th>שבר כפול [kN]</th><th>ניצול</th><th></th></tr></thead><tbody>`+
+    R.map((x,i)=>{const e=ev[i],u=Math.max(...e.C.filter(c=>!c.soft).map(c=>c.u));
+      return `<tr data-i="${i}" class="${i===idx?'sel':''}"><td class="mono">${x.lab}</td>${isIn?`<td class="mono">${f2(x.d)}</td>`:''}<td class="mono">${f2(x.s)}</td><td class="mono">${f2(x.dmax)}</td><td class="mono">${f2(x.d)}+${x.tol.toFixed(2)}</td><td class="mono">${f2(x.F)}</td><td class="mono" style="color:${u>1?'var(--bad)':u>0.85?'var(--warn)':'var(--ok)'}">${Math.round(u*100)}%</td><td>${e.hard?'✓':'✗'}</td></tr>`}).join('')+'</tbody>';
+  [...$('tbl').querySelectorAll('tbody tr')].forEach(tr=>tr.onclick=()=>{manualIdx=+tr.dataset.i;$('size').value=manualIdx;calc();});
+  $('size').value=manualIdx==null?'':manualIdx;
+  draw(r,I,Lp,t);
+}
+
+// ---------- engineering drawings ----------
+function draw(r,I,Lp,t){
+  let o='', W=600, H=380;
+  const d=r.d, L=Lp.L, Llab='L '+(t.u==='in'?Lp.lab:f1(L)), slotLine=(x,y1,y2)=>t.fam==='slot'?`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" style="stroke:var(--ink);stroke-width:.8"/>`:'';
+  if(M==='G'){
+    W=780;$('drawTtl').textContent='שני חתכים – ניצב לציר ולאורך הציר';
+    const ext=Math.max(I.DN,L), k=Math.min(250/ext, 330/(I.A*1.9)), cx=170, cy=190;
+    const RN=I.DN/2*k, RD=I.D/2*k, pw=Math.max(d*k,3), ph=L*k;
+    o+=`<circle cx="${cx}" cy="${cy}" r="${RN}" class="hous"/><circle cx="${cx}" cy="${cy}" r="${RD}" class="shaft"/>`;
+    o+=`<rect x="${cx-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" class="pin"/>`+slotLine(cx+pw*0.18,cy-ph/2,cy+ph/2);
+    o+=`<line class="cl" x1="${cx-RN-16}" y1="${cy}" x2="${cx+RN+16}" y2="${cy}"/><line class="cl" x1="${cx}" y1="${cy-Math.max(RN,ph/2)-12}" x2="${cx}" y2="${cy+Math.max(RN,ph/2)+12}"/>`;
+    o+=`<line class="shr" x1="${cx-pw/2-10}" y1="${cy-RD}" x2="${cx+pw/2+10}" y2="${cy-RD}"/><line class="shr" x1="${cx-pw/2-10}" y1="${cy+RD}" x2="${cx+pw/2+10}" y2="${cy+RD}"/>`;
+    const ra=RD*0.62;o+=`<path class="fa" d="M${cx+ra*0.71},${cy-ra*0.71} A${ra},${ra} 0 0 0 ${cx-ra*0.71},${cy-ra*0.71}" marker-end="url(#ar)"/><text class="ft" x="${cx-ra-4}" y="${cy-ra+2}" text-anchor="end">T</text>`;
+    o+=dimH(cx-RN,cx+RN,cy+Math.max(RN,ph/2)+28,'DN '+f1(I.DN),[cy+4,cy+4]);
+    o+=dimH(cx-RD,cx+RD,cy+RD*0.5+14,'D '+f1(I.D));
+    o+=dimV(cx+Math.max(RN,pw)+26,cy-ph/2,cy+ph/2,Llab,[cx+pw/2,cx+pw/2],1);
+    o+=dimH(cx-pw/2,cx+pw/2,cy-Math.max(RN,ph/2)-16,'d '+f2(d),[cy-ph/2,cy-ph/2]);
+    // longitudinal section
+    const cx2=560, aw=I.A*k, hx0=cx2-aw/2, sx0=hx0-0.45*aw, sx1=hx0+aw+0.45*aw, px=hx0+Math.min(I.Bv,I.A)*k;
+    o+=`<rect x="${hx0}" y="${cy-RN}" width="${aw}" height="${RN-RD}" class="hous"/><rect x="${hx0}" y="${cy+RD}" width="${aw}" height="${RN-RD}" class="hous"/>`;
+    o+=`<rect x="${sx0}" y="${cy-RD}" width="${sx1-sx0}" height="${2*RD}" class="shaft"/>`;
+    o+=`<rect x="${px-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" class="pin"/>`;
+    o+=`<line class="cl" x1="${sx0-12}" y1="${cy}" x2="${sx1+12}" y2="${cy}"/><line class="cl" x1="${px}" y1="${cy-ph/2-10}" x2="${px}" y2="${cy+ph/2+10}"/>`;
+    o+=`<line class="shr" x1="${px-pw/2-8}" y1="${cy-RD}" x2="${px+pw/2+8}" y2="${cy-RD}"/><line class="shr" x1="${px-pw/2-8}" y1="${cy+RD}" x2="${px+pw/2+8}" y2="${cy+RD}"/>`;
+    o+=dimH(hx0,hx0+aw,cy+Math.max(RN,ph/2)+28,'A '+f1(I.A),[cy+RN,cy+RN]);
+    o+=dimH(hx0,px,cy-Math.max(RN,ph/2)-16,'B '+f1(I.Bv),[cy-RN,cy-ph/2]);
+    o+=`<text class="ld" x="${hx0+aw+6}" y="${cy-RN+14}">צוואר הגלגל</text><text class="ld" x="${sx1-4}" y="${cy+RD+16}" text-anchor="end">ציר</text>`;
+  } else if(M==='E'){
+    $('drawTtl').textContent='חתך לאורך הציר – פין בקצה הציר';
+    const Dw=I.Dw>I.De?I.Dw:Math.max(1.6*I.De,I.De+3*d), tw=Math.max(2,0.15*I.De), gap=0.3;
+    const lenS=I.ee+d/2+gap+tw+0.9*I.De, k=Math.min(240/Math.max(Dw,L), 470/(lenS+0.25*I.De)), cy=185;
+    const xe=80+(lenS+0.25*I.De)*k, xp=xe-I.ee*k, pw=Math.max(d*k,3), RD=I.De/2*k, ph=L*k;
+    const xwR=xp-(d/2+gap)*k, xwL=xwR-tw*k, x0=xe-lenS*k;
+    o+=`<rect x="${x0-0.25*I.De*k}" y="${cy-Dw/2*k-20}" width="${0.25*I.De*k}" height="${Dw*k+40}" class="part"/>`;
+    o+=`<rect x="${x0}" y="${cy-RD}" width="${xe-x0}" height="${2*RD}" class="shaft"/>`;
+    o+=`<rect x="${xwL}" y="${cy-Dw/2*k}" width="${tw*k}" height="${Dw/2*k-RD}" class="hous"/><rect x="${xwL}" y="${cy+RD}" width="${tw*k}" height="${Dw/2*k-RD}" class="hous"/>`;
+    o+=`<rect x="${xp-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" class="pin"/>`+slotLine(xp+pw*0.18,cy-ph/2,cy+ph/2);
+    o+=`<rect x="${xp+pw/2}" y="${cy-pw/2}" width="${Math.max(xe-xp-pw/2,0)}" height="${pw}" fill="rgba(198,40,40,.12)" class="shr"/>`;
+    o+=`<line class="cl" x1="${x0-0.25*I.De*k-10}" y1="${cy}" x2="${xe+16}" y2="${cy}"/><line class="cl" x1="${xp}" y1="${cy-ph/2-10}" x2="${xp}" y2="${cy+ph/2+10}"/>`;
+    o+=`<line class="shr" x1="${xp-pw/2-8}" y1="${cy-RD}" x2="${xp+pw/2+8}" y2="${cy-RD}"/><line class="shr" x1="${xp-pw/2-8}" y1="${cy+RD}" x2="${xp+pw/2+8}" y2="${cy+RD}"/>`;
+    o+=`<path class="fa" d="M${xwL-46},${cy-Dw/4*k-RD/2} L${xwL-4},${cy-Dw/4*k-RD/2}" marker-end="url(#ar)"/><text class="ft" x="${xwL-50}" y="${cy-Dw/4*k-RD/2+5}" text-anchor="end">F</text>`;
+    const top=cy-Math.max(Dw/2*k,ph/2);
+    o+=dimH(xp,xe,top-14,'e '+f1(I.ee),[cy-ph/2,cy-RD]);
+    o+=dimH(xp-pw/2,xp+pw/2,top-46,'d '+f2(d),[cy-ph/2,cy-ph/2]);
+    o+=dimV(xe+30,cy-RD,cy+RD,'D '+f1(I.De),[xe,xe],1);
+    o+=dimV(xe+86,cy-ph/2,cy+ph/2,Llab,[xp+pw/2,xp+pw/2],1);
+    o+=`<text class="ld" x="${xwL-4}" y="${cy+Dw/2*k+18}" text-anchor="middle">דיסקית / חלק</text><text class="ld" x="${x0+8}" y="${cy+RD+16}">ציר</text><line x1="${(xp+xe)/2+pw/4}" y1="${cy+pw/2}" x2="${xe+20}" y2="${cy+RD+26}" stroke="#c62828" stroke-width=".8"/><text class="ld" x="${xe+22}" y="${cy+RD+38}" text-anchor="middle" style="fill:#c62828">אזור קריעה</text>`;
+    W=Math.max(600,xe+150);
+  } else if(M==='A'){
+    $('drawTtl').textContent='חתך – פין מיקום בין שני חלקים';
+    const pl1=I.e1+Math.max(0.5*d,3), pl2=I.e2+Math.max(0.5*d,3), wP=Math.max(8*d,1.6*(pl1+pl2));
+    const k=Math.min(300/(pl1+pl2), 420/wP), cx=300, yi=40+pl2*k, wpx=wP*k, pw=Math.max(d*k,3);
+    const eS=L*I.e1/(I.e1+I.e2);
+    o+=`<rect x="${cx-wpx/2+14}" y="${yi-pl2*k}" width="${wpx}" height="${pl2*k}" class="part"/>`;
+    o+=`<rect x="${cx-wpx/2}" y="${yi}" width="${wpx}" height="${pl1*k}" class="hous"/>`;
+    o+=`<rect x="${cx-pw/2}" y="${yi-(L-eS)*k}" width="${pw}" height="${L*k}" class="pin"/>`+slotLine(cx+pw*0.18,yi-(L-eS)*k,yi+eS*k);
+    o+=`<line class="cl" x1="${cx}" y1="${yi-pl2*k-10}" x2="${cx}" y2="${yi+pl1*k+10}"/>`;
+    o+=`<line class="shr" x1="${cx-pw/2-16}" y1="${yi}" x2="${cx+pw/2+16}" y2="${yi}"/>`;
+    o+=`<path class="fa" d="M${cx+wpx/2+20},${yi-pl2*k/2} L${cx+wpx/2+60},${yi-pl2*k/2}" marker-end="url(#ar)"/><text class="ft" x="${cx+wpx/2+40}" y="${yi-pl2*k/2-7}" text-anchor="middle">F</text>`;
+    o+=`<path class="fa" d="M${cx-wpx/2-8},${yi+pl1*k/2} L${cx-wpx/2-48},${yi+pl1*k/2}" marker-end="url(#ar)"/><text class="ft" x="${cx-wpx/2-28}" y="${yi+pl1*k/2-7}" text-anchor="middle">F</text>`;
+    o+=dimV(cx+pw/2+30,yi,yi+I.e1*k,'e1 '+f1(I.e1),[cx+pw/2,cx+pw/2],1);
+    o+=dimV(cx+pw/2+30,yi-I.e2*k,yi,'e2 '+f1(I.e2),[cx+pw/2,cx+pw/2],1);
+    o+=dimV(cx-pw/2-60,yi-(L-eS)*k,yi+eS*k,Llab,[cx-pw/2,cx-pw/2],-1);
+    o+=`<text class="ld" x="${cx-wpx/2+20}" y="${yi-8}">חלק עליון</text><text class="ld" x="${cx-wpx/2+6}" y="${yi+pl1*k-8}">חלק תחתון</text>`;
+    H=Math.max(yi+pl1*k+30,260);
+  } else {
+    const hinge=M==='H';
+    $('drawTtl').textContent=hinge?'חתך לאורך הציר – פרקי הצירייה':'חתך לאורך הפין – מזלג ולשון המוט';
+    const g=Math.max(0.5,0.05*I.t1), tot=I.t1+2*I.t2+2*g, ext=Math.max(tot,L);
+    const k=Math.min(420/ext, 200/(5*d)), hP=Math.min(Math.max(5*d*k,60),170), pw=Math.max(d*k,3), cx=300, cy=190;
+    const x0=cx-tot*k/2, xs=[x0, x0+(I.t2+g)*k, x0+(I.t2+g+I.t1+g)*k];
+    o+=`<rect x="${xs[0]}" y="${cy-hP/2-16}" width="${I.t2*k}" height="${hP}" class="part"/><rect x="${xs[2]}" y="${cy-hP/2-16}" width="${I.t2*k}" height="${hP}" class="part"/>`;
+    o+=`<rect x="${xs[1]}" y="${cy-hP/2+16}" width="${I.t1*k}" height="${hP}" class="hous"/>`;
+    if(hinge){const cl=Math.max(2,(r.dmax+0.15-d)*k+2);o+=`<rect x="${xs[1]}" y="${cy-pw/2-cl/2}" width="${I.t1*k}" height="${pw+cl}" class="hole"/>`;}
+    o+=`<rect x="${cx-L*k/2}" y="${cy-pw/2}" width="${L*k}" height="${pw}" class="pin"/>`;
+    o+=`<line class="cl" x1="${cx-L*k/2-18}" y1="${cy}" x2="${cx+L*k/2+18}" y2="${cy}"/>`;
+    const sp1=xs[1]-g*k/2, sp2=xs[2]-g*k/2;
+    o+=`<line class="shr" x1="${sp1}" y1="${cy-pw/2-12}" x2="${sp1}" y2="${cy+pw/2+12}"/><line class="shr" x1="${sp2}" y1="${cy-pw/2-12}" x2="${sp2}" y2="${cy+pw/2+12}"/>`;
+    o+=`<path class="fa" d="M${cx},${cy+hP/2+20} L${cx},${cy+hP/2+50}" marker-end="url(#ar)"/><text class="ft" x="${cx+8}" y="${cy+hP/2+46}">F</text>`;
+    o+=`<path class="fa" d="M${xs[0]+I.t2*k/2},${cy-hP/2-20} L${xs[0]+I.t2*k/2},${cy-hP/2-44}" marker-end="url(#ar)"/><path class="fa" d="M${xs[2]+I.t2*k/2},${cy-hP/2-20} L${xs[2]+I.t2*k/2},${cy-hP/2-44}" marker-end="url(#ar)"/><text class="ft" x="${xs[2]+I.t2*k+6}" y="${cy-hP/2-30}">F/2</text>`;
+    if(hinge) o+=`<text class="ft" x="${xs[1]+I.t1*k/2}" y="${cy+hP/2-2}" text-anchor="middle">↻</text>`;
+    o+=dimH(xs[1],xs[1]+I.t1*k,cy+hP/2+30,'t1 '+f1(I.t1));
+    o+=dimH(xs[2],xs[2]+I.t2*k,cy-hP/2-62,'t2 '+f1(I.t2));
+    o+=dimH(cx-L*k/2,cx+L*k/2,cy+hP/2+70,Llab,[cy+pw/2,cy+pw/2]);
+    o+=`<text class="ld" x="${xs[0]-6}" y="${cy-hP/2}" text-anchor="end">${hinge?'פרק חיצוני':'מזלג'}</text><text class="ld" x="${xs[0]-6}" y="${cy+hP/2+8}" text-anchor="end">${hinge?'פרק מסתובב':'לשון המוט'}</text>`;
+  }
+  $('drawMain').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${o}</svg>`;
+  const R0=80, k2=R0/(r.dmax/2), s2=Math.max(r.s*k2,2.5);
+  let p=`<circle cx="110" cy="105" r="${(r.d/2*k2).toFixed(1)}" class="ghost"/>`+pinEnd(110,105,R0,s2,t.fam);
+  p+=`<line class="cl" x1="16" y1="105" x2="204" y2="105"/><line class="cl" x1="110" y1="12" x2="110" y2="198"/>`;
+  p+=dimH(110-R0,110+R0,212,'≈'+f2(r.dmax)+' לפני הרכבה',[105,105]);
+  p+=`<text class="dt" x="110" y="236" text-anchor="middle">s = ${f2(r.s)} mm</text>`;
+  p+=`<text class="ld" x="110" y="254" text-anchor="middle">${t.fam==='slot'?'פין מחורץ – C':'פין ספירלי – 2¼ ליפופים'}</text>`;
+  $('drawPin').innerHTML=`<svg viewBox="0 0 220 262">${p}</svg>`;
+}
+
+// ---------- wiring ----------
+[...$('unitSeg').children].forEach(b=>b.onclick=()=>{UNIT=b.dataset.v;[...$('unitSeg').children].forEach(x=>x.classList.toggle('on',x===b));manualIdx=null;buildTypes();calc();});
+$('size').onchange=()=>{manualIdx=$('size').value===''?null:+$('size').value;calc();};
+['De','ee','Fe','Dw','D','DN','A','B','T','Fa','na','e1','e2','Fc','t1','t2','sf','lt','pm','mm1','mm2','Lman'].forEach(id=>{$(id).addEventListener('input',calc);$(id).addEventListener('change',calc);});
+buildMats();buildMeth();buildTypes();buildGallery();calc();
+</script>
+</body>
+</html>
