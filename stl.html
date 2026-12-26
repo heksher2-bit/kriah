@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מ-STL לחלק אמיתי: מקרו ל-SolidWorks (v1.4)</title>
+<meta name="description" content="מקרו ל-SolidWorks שממיר רשת משולשים של STL לחלק מוצק עם משטחים אמיתיים. עובד ללא רשת.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#14213d;font:18px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Secular One",Arial,sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}.in{max-width:1000px;margin:auto;padding-inline:20px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 18px;border:1.5px solid #14213d55;border-radius:22px;color:inherit;font-weight:700;text-decoration:none}
+.top{padding-block:22px 34px}
+h1{font-size:clamp(34px,7vw,56px)}
+.top p{max-width:36em;margin-top:12px;font-size:20px}
+.band{background:#1b4b9b;color:#fff;padding-block:30px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+figure{margin:0;background:#fff;color:#14213d;border-radius:18px;padding:16px 16px 12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{margin-top:8px;text-align:center}
+figcaption b{font:400 24px/1.2 "Secular One",Arial,sans-serif;display:block}
+.get{padding-block:34px;display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:58px;padding:0 28px;border-radius:29px;background:#ffd23f;color:#14213d;font:400 23px "Secular One",Arial,sans-serif;text-decoration:none}
+.btn:hover{background:#ffc400}
+.get span{max-width:30em}
+h2{font-size:clamp(26px,5vw,34px);margin-bottom:14px}
+section.steps{padding-block:6px 34px}
+ol,ul{margin:0;padding-inline-start:1.3em;max-width:42em}li{margin-block:7px}li::marker{font-weight:700;color:#1b4b9b}
+bdi{font-weight:600}
+.lim{background:#ffe3da;padding-block:30px}
+.foot{padding-block:22px 34px;font-size:15px}
+:focus-visible{outline:3px solid #e4572e;outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="in"><a class="back" href="start.html">→ לדף הראשי</a></div>
+<header class="in top"><h1>מ-<bdi>STL</bdi> לחלק אמיתי</h1>
+<p>מקרו ל-<bdi>SolidWorks</bdi> שהופך רשת של אלפי משולשים לחלק מוצק עם מישורים, קדחים ופילטים שאפשר למדוד ולעבוד עליהם. עובד ללא רשת.</p></header>
+<div class="band"><div class="in pair">
+<figure><img src="stl-before.webp" width="607" height="460" alt="אוגן כקובץ STL, כולו משולשים"><figcaption><b>2,616 משולשים</b>קובץ ה-<bdi>STL</bdi></figcaption></figure>
+<figure><img src="stl-after.webp" width="607" height="460" alt="אותו אוגן אחרי ההמרה, כל משטח בצבע אחר"><figcaption><b>14 משטחים</b>אחרי ההמרה</figcaption></figure>
+</div></div>
+<div class="in get"><a class="btn" href="downloads/STL-to-Solid_v1.4.zip" download>הורדת המקרו (<bdi dir="ltr" style="font-weight:inherit;margin-inline:4px">71 MB</bdi>)</a><span>גרסה 1.4 ל-<bdi>Windows</bdi> ול-<bdi>SolidWorks</bdi> 2019 ומעלה. הקובץ כולל את כל מה שצריך, ואחרי ההורדה אין צורך ברשת.</span></div>
+<section class="in steps"><h2>התקנה, פעם אחת בכל מחשב</h2><ol>
+<li>חלצו את כל קובץ ה-<bdi>ZIP</bdi> לתיקייה רגילה.</li>
+<li>לחצו פעמיים על <bdi>setup_offline_v1.0.bat</bdi> והמתינו להודעה הירוקה.</li>
+<li>ב-<bdi>SolidWorks</bdi> פתחו <bdi dir="ltr">Tools &gt; Macro &gt; New</bdi> ושמרו את המקרו באותה תיקייה.</li>
+<li>הדביקו בחלון הקוד את כל התוכן של <bdi>STL_to_Solid_v1.4.bas</bdi>, במקום מה שכתוב שם, ושמרו.</li>
+</ol></section>
+<section class="in steps"><h2>המרת קובץ</h2><ol>
+<li>הפעילו את המקרו דרך <bdi dir="ltr">Tools &gt; Macro &gt; Run</bdi> ובחרו קובץ <bdi>STL</bdi>.</li>
+<li>בחלון הסבולת השאירו ריק ולחצו <bdi>OK</bdi>.</li>
+<li>החלק נפתח ונשמר ליד קובץ ה-<bdi>STL</bdi>, גם כ-<bdi>SLDPRT</bdi> וגם כ-<bdi>STEP</bdi>.</li>
+</ol></section>
+<section class="lim"><div class="in"><h2>מה מומר ומה לא</h2><ul>
+<li>מישורים, גלילים, קונוסים, כדורים, פילטים עגולים וגלילים אליפטיים הופכים למשטח אחד כל אחד.</li>
+<li>משטח חופשי שאי אפשר לאחד נשאר עם המשולשים המקוריים. שאר החלק מאוחד כרגיל.</li>
+<li>מתאים לקבצים שיוצאו מתוכנת תכנון. סריקות תלת-ממד לא יאוחדו.</li>
+<li>בדקו מידות קריטיות לפני ייצור.</li>
+</ul></div></section>
+<div class="in foot">הקובץ כולל את <bdi>Python</bdi>, <bdi>NumPy</bdi> ו-<bdi>OpenCascade</bdi> ברישיונות הקוד הפתוח שלהם. לא קשור ל-<bdi>Dassault Systèmes</bdi>.</div>
+</body>
+</html>
