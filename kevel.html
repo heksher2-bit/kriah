@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>מחשבון מכניקת כבלים מתקדם – V10</title>
+<title>מחשבון מכניקת כבלים מתקדם – V11</title>
 <style>
     :root {
         --primary: #2563eb;
@@ -95,6 +95,9 @@
         font-size: 1rem; font-weight: 600; border-radius: 8px; cursor: pointer;
         width: 100%; margin-top: 10px; transition: background 0.2s;
     }
+    input.bad { border-color: var(--err-border); background: var(--err-bg); }
+    .range-msg { font-size: 0.78rem; color: #b91c1c; margin-top: 4px; min-height: 0; }
+    .range-msg:empty { display: none; }
     .btn:hover { background: var(--primary-hover); }
 </style>
 </head>
@@ -120,26 +123,42 @@
             </div>
 
             <div class="input-group">
+                <label for="cw_num">משקל הכבל למטר (w) <span class="hint">[ק"ג/מ', 0 = כבל חסר משקל]</span></label>
+                <div class="input-control">
+                    <input type="range" id="cw_slider" min="0" max="10" step="0.01" value="0">
+                    <input type="number" id="cw_num" min="0" max="10" step="0.01" value="0">
+                </div>
+                <div class="pos-extra">
+                    <span>כבל פלדה: 6 מ"מ≈0.15, 10 מ"מ≈0.4, 16 מ"מ≈1.0</span>
+                    <div class="mini-btns">
+                        <button class="mini-btn" data-cw="0">0</button>
+                        <button class="mini-btn" data-cw="0.4">0.4</button>
+                        <button class="mini-btn" data-cw="1">1.0</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
                 <label for="span_num">מרחק אופקי בין העמודים (L) <span class="hint">[מטר]</span></label>
                 <div class="input-control">
-                    <input type="range" id="span_slider" min="2" max="50" step="0.5" value="20">
-                    <input type="number" id="span_num" min="2" max="50" step="0.5" value="20">
+                    <input type="range" id="span_slider" min="2" max="300" step="0.5" value="20">
+                    <input type="number" id="span_num" min="2" max="300" step="0.5" value="20">
                 </div>
             </div>
 
             <div class="input-group">
                 <label for="hDiff_num">הפרש גבהים (h) <span class="hint">[מטר, חיובי = הימני גבוה]</span></label>
                 <div class="input-control">
-                    <input type="range" id="hDiff_slider" min="-10" max="10" step="0.1" value="2">
-                    <input type="number" id="hDiff_num" min="-10" max="10" step="0.1" value="2">
+                    <input type="range" id="hDiff_slider" min="-60" max="60" step="0.1" value="2">
+                    <input type="number" id="hDiff_num" min="-60" max="60" step="0.1" value="2">
                 </div>
             </div>
 
             <div class="input-group">
                 <label for="sag_num">גובה המשקולת מתחת לעגינה השמאלית (d) <span class="hint">[מטר, שלילי = מעל העגינה]</span></label>
                 <div class="input-control">
-                    <input type="range" id="sag_slider" min="0.1" max="10" step="0.05" value="3">
-                    <input type="number" id="sag_num" min="0.1" max="10" step="0.05" value="3">
+                    <input type="range" id="sag_slider" min="0.1" max="60" step="0.05" value="3">
+                    <input type="number" id="sag_num" min="0.1" max="60" step="0.05" value="3">
                 </div>
             </div>
 
@@ -173,7 +192,8 @@
                     <div class="divider"></div>
                     <div class="result-item">אורך כבל שמאל: <span id="res_len1" class="result-val">0</span> מ'</div>
                     <div class="result-item">אורך כבל ימין: <span id="res_len2" class="result-val">0</span> מ'</div>
-                    <div class="result-item full">אורך כבל כולל: <span id="res_len" class="result-val">0</span> מ'</div>
+                    <div class="result-item">אורך כבל כולל: <span id="res_len" class="result-val">0</span> מ'</div>
+                    <div class="result-item">משקל הכבל: <span id="res_cw" class="result-val">0</span> ק"ג</div>
                 </div>
             </div>
             <div class="results-box pull-box">
@@ -225,7 +245,7 @@
     const DEG = 180 / Math.PI;
 
     // ---------- Inputs ----------
-    const params = ['weight', 'span', 'hDiff', 'sag', 'pos', 'fric'];
+    const params = ['weight', 'cw', 'span', 'hDiff', 'sag', 'pos', 'fric'];
     const el = {};
     params.forEach(p => el[p] = { s: $(p + '_slider'), n: $(p + '_num') });
 
@@ -247,10 +267,10 @@
     const GAP = 0.05;   // smallest distance below that line [m]
     function setSagLimits() {
         const line = -getVal('hDiff') * getVal('pos') / getVal('span');   // d of the straight line at the weight
-        const min = Math.ceil((line + GAP) / 0.05 - 1e-6) * 0.05, max = Math.max(10, Math.ceil(min) + 5);
+        const min = Math.ceil((line + GAP) / 0.05 - 1e-6) * 0.05, max = Math.max(60, Math.ceil(min) + 5);
         const cur = parseFloat(el.sag.s.value);
         [el.sag.s, el.sag.n].forEach(i => { i.min = min.toFixed(2); i.max = max.toFixed(2); });
-        if (cur < min - 1e-9 || cur > max) setVal('sag', cur); else el.sag.s.value = cur;
+        if (cur < min - 1e-9 || cur > max) { setVal('sag', cur); el.sag.clearMsg && el.sag.clearMsg(); } else el.sag.s.value = cur;
     }
 
     let lastL = getVal('span');
@@ -271,14 +291,26 @@
 
     params.forEach(p => {
         const { s, n } = el[p];
+        const msg = document.createElement('div');
+        msg.className = 'range-msg';
+        n.closest('.input-group').appendChild(msg);
+        let msgTimer = null;
+        const showMsg = (t, ms) => { clearTimeout(msgTimer); msg.textContent = t; if (ms) msgTimer = setTimeout(() => msg.textContent = '', ms); };
+        el[p].clearMsg = () => { clearTimeout(msgTimer); msg.textContent = ''; n.classList.remove('bad'); };
         s.addEventListener('input', () => {
-            n.value = s.value;
+            n.value = s.value; n.classList.remove('bad'); showMsg('');
             if (p === 'span') onSpanChanged();
             update();
         });
         n.addEventListener('input', () => {
             const v = parseFloat(n.value);
-            if (isNaN(v) || v < +s.min || v > +s.max) return; // wait until value is valid
+            if (isNaN(v)) return;
+            if (v < +s.min || v > +s.max) {   // out of range: say so instead of silently keeping old results
+                n.classList.add('bad');
+                showMsg(`מחוץ לטווח (${s.min} עד ${s.max}) – התוצאות אינן מעודכנות`);
+                return;
+            }
+            n.classList.remove('bad'); showMsg('');
             s.value = v;
             if (p === 'span') onSpanChanged();
             update();
@@ -286,6 +318,9 @@
         n.addEventListener('change', () => {
             const v = parseFloat(n.value);
             setVal(p, isNaN(v) ? getVal(p) : v);
+            n.classList.remove('bad');
+            if (!isNaN(v) && (v < +s.min || v > +s.max)) showMsg(`הערך הוגבל ל־${n.value} (טווח מותר ${s.min} עד ${s.max})`, 5000);
+            else showMsg('');
             if (p === 'span') onSpanChanged();
             update();
         });
@@ -298,38 +333,83 @@
         });
     });
 
+    document.querySelectorAll('.mini-btn[data-cw]').forEach(btn => {
+        btn.addEventListener('click', () => { setVal('cw', parseFloat(btn.dataset.cw)); update(); });
+    });
+
     $('pull_mode').addEventListener('change', () => update());
 
     // ---------- Physics ----------
-    function compute(W, L, h, d, a) {
+    // One cable segment between two points with horizontal tension H and self-weight w [kg/m].
+    // w = 0 → straight line; otherwise a catenary y = y1 + c(cosh(u1 + (x-x1)/c) - cosh(u1)), c = H/w.
+    function segment(x1, y1, x2, y2, H, w) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const c = w > 0 ? H / w : Infinity;
+        if (!(c < 1e7)) {
+            const k = dy / dx;
+            return { s1: k, s2: k, len: Math.hypot(dx, dy), yMin: Math.min(y1, y2), y: x => y1 + k * (x - x1) };
+        }
+        const m = c * Math.asinh(dy / (2 * c * Math.sinh(dx / (2 * c))));
+        const u1 = (m - dx / 2) / c, u2 = (m + dx / 2) / c;
+        const yMin = (u1 < 0 && u2 > 0) ? y1 + c * (1 - Math.cosh(u1)) : Math.min(y1, y2);
+        return {
+            s1: Math.sinh(u1), s2: Math.sinh(u2), len: c * (Math.sinh(u2) - Math.sinh(u1)), yMin,
+            y: x => y1 + c * (Math.cosh(u1 + (x - x1) / c) - Math.cosh(u1))
+        };
+    }
+
+    // Both segments share H. Vertical balance at the weight: H·(slope right − slope left) = W.
+    function solveH(W, w, L, h, d, a) {
+        const f = H => {
+            const sL = segment(0, 0, a, -d, H, w), sR = segment(a, -d, L, h, H, w);
+            return H * (sR.s1 - sL.s2) - W;
+        };
+        let lo = 1e-6, hi = Math.max(1, W + w * L);
+        while (f(hi) <= 0 && hi < 1e12) hi *= 2;
+        if (!(f(hi) > 0)) return NaN;
+        for (let i = 0; i < 200; i++) {
+            const mid = Math.sqrt(lo * hi);
+            if (f(mid) > 0) hi = mid; else lo = mid;
+            if (hi / lo < 1 + 1e-12) break;
+        }
+        return hi;
+    }
+
+    function compute(W, w, L, h, d, a) {
         const a1 = a, a2 = L - a;        // horizontal projections
         const v1 = d, v2 = d + h;        // vertical drop from each anchor to the weight
         const tanA = v1 / a1, tanB = v2 / a2;
         const sumTan = tanA + tanB;
-        const valid = sumTan > 1e-6;     // weight must be below the chord between anchors
-        let H = 0, V1 = 0, V2 = 0, T1 = 0, T2 = 0;
-        if (valid && W > 0) {
-            H = W / sumTan;
-            V1 = H * tanA;
-            V2 = H * tanB;
-            T1 = Math.hypot(H, V1);
-            T2 = Math.hypot(H, V2);
+        const loaded = W > 0 || w > 0;
+        let H = (sumTan > 1e-6 && loaded) ? solveH(W, w, L, h, d, a) : 0;
+        const valid = sumTan > 1e-6 && (!loaded || isFinite(H));   // weight must be below the chord between anchors
+        if (!isFinite(H)) H = 0;
+        const segL = segment(0, 0, a, -d, H || 1, H ? w : 0);
+        const segR = segment(a, -d, L, h, H || 1, H ? w : 0);
+        let V1 = 0, V2 = 0, T1 = 0, T2 = 0, T1w = 0, T2w = 0;
+        if (valid && H > 0) {
+            V1 = -H * segL.s1;  V2 = H * segR.s2;                 // at the anchors
+            T1 = H * Math.hypot(1, segL.s1); T2 = H * Math.hypot(1, segR.s2);
+            T1w = H * Math.hypot(1, segL.s2); T2w = H * Math.hypot(1, segR.s1);   // at the weight
         }
-        const alphaR = Math.atan(tanA), betaR = Math.atan(tanB);
-        const len1 = Math.hypot(a1, v1), len2 = Math.hypot(a2, v2);
+        const alphaR = Math.atan(-segL.s1), betaR = Math.atan(segR.s2);          // at the anchors
+        const alphaWR = Math.atan(-segL.s2), betaWR = Math.atan(segR.s1);        // at the weight
+        const len1 = segL.len, len2 = segR.len;
+        const cableW = w * (len1 + len2);
         return {
-            W, L, h, d, a, a1, a2, v1, v2, valid, H, V1, V2, T1, T2,
-            alphaR, betaR,
+            W, w, L, h, d, a, a1, a2, v1, v2, valid, H, V1, V2, T1, T2, T1w, T2w,
+            alphaR, betaR, segL, segR, cableW,
             alpha: alphaR * DEG,
             beta: betaR * DEG,
             len1, len2,
-            pull: computePull({ W, L, h, valid, T1, T2, alphaR, betaR, S: len1 + len2 })
+            pull: computePull({ W, L, h, valid, T1: T1w, T2: T2w, FL0: T1, FR0: T2, alphaR: alphaWR, betaR: betaWR,
+                                S: Math.hypot(a1, v1) + Math.hypot(a2, v2) })
         };
     }
 
     // Weight hangs on a pulley that rolls on the cable (one continuous cable of length S).
     // For each direction: force needed to move the weight toward that pole.
-    function computePull({ W, L, h, valid, T1, T2, alphaR, betaR, S }) {
+    function computePull({ W, L, h, valid, T1, T2, FL0, FR0, alphaR, betaR, S }) {
         const mode = $('pull_mode').value;
         const fric = getVal('fric') / 100 * W;   // approximate pulley resistance
         let hold = NaN, Tc = NaN, FL = NaN, FR = NaN, ok = false;   // hold > 0 → held toward the right
@@ -341,7 +421,7 @@
                 ok = true;
                 Tc = Math.min(T1, T2);
                 hold = T2 - T1;
-                FL = T1; FR = T2;
+                FL = FL0; FR = FR0;   // anchor forces include the cable's own weight
             }
         } else {
             // Horizontal pull: equal tension T on both sides of the pulley.
@@ -377,7 +457,7 @@
 
     function update() {
         setSagLimits();
-        const r = compute(getVal('weight'), getVal('span'), getVal('hDiff'), getVal('sag'), getVal('pos'));
+        const r = compute(getVal('weight'), getVal('cw'), getVal('span'), getVal('hDiff'), getVal('sag'), getVal('pos'));
         state = r;
         const f = (x, k = 1) => r.valid ? x.toFixed(k) : '—';
 
@@ -391,6 +471,7 @@
         out.len1.textContent = r.len1.toFixed(2);
         out.len2.textContent = r.len2.toFixed(2);
         out.len.textContent = (r.len1 + r.len2).toFixed(2);
+        $('res_cw').textContent = r.cableW.toFixed(1);
         out.pct.textContent = (r.a / r.L * 100).toFixed(0);
 
         // Pull force (both directions)
@@ -415,6 +496,7 @@
                 const uphill = pl.hold > 0 ? 'ימין' : 'שמאל', down = pl.hold > 0 ? 'שמאל' : 'ימין';
                 note = `במיקום הזה המשקולת נוטה לנוע בעצמה לכיוון ${down} (אל נקודת שיווי המשקל). משיכה ל${uphill} דורשת להתגבר על הנטייה הזו; משיכה ל${down} דורשת רק להתגבר על החיכוך.`;
             }
+            if (r.w > 0) note += ' עם משקל כבל, כוח המשיכה מחושב לפי המתיחות והזוויות בנקודת המשקולת, ומיקום שיווי המשקל החופשי מחושב בקירוב לכבל ישר.';
             note += pl.fric > 0 ? ` חיכוך הגלגלת חושב בקירוב כתוספת של ${pl.fric.toFixed(1)} ק"ג לכל כיוון.` : ' ללא חיכוך – בפועל מומלץ להוסיף התנגדות גלגלת ומקדם ביטחון.';
         }
         $('pull_note').textContent = note;
@@ -430,9 +512,10 @@
             if (r.v2 < 0) {
                 alerts.push(['warn', 'המשקולת גבוהה מהעגינה הימנית: הכבל הימני עולה מהעגינה אל המשקולת, והעגינה הימנית נמשכת כלפי מעלה (V2 שלילי).']);
             }
-            const ratio = Math.max(r.T1, r.T2) / (r.W || 1);
-            if (r.W > 0 && ratio > 2) {
-                alerts.push(['warn', `כבל שטוח: המתיחות המרבית גבוהה פי ${ratio.toFixed(1)} ממשקל המשקולת. הגדלת השקיעה תקטין את המתיחות.`]);
+            const load = r.W + r.cableW;
+            const ratio = Math.max(r.T1, r.T2) / (load || 1);
+            if (load > 0 && ratio > 2) {
+                alerts.push(['warn', `כבל שטוח: המתיחות המרבית גבוהה פי ${ratio.toFixed(1)} מהעומס (משקולת${r.cableW > 0 ? ' + משקל הכבל' : ''}). הגדלת השקיעה תקטין את המתיחות.`]);
             }
         }
         out.alerts.innerHTML = alerts.map(([cls, txt]) => `<div class="alert ${cls}">${txt}</div>`).join('');
@@ -441,6 +524,7 @@
 `--- דוח נתוני מכניקת כבלים ---
 [נתוני קלט]:
 משקל המשקולת (W): ${r.W.toFixed(1)} ק"ג
+משקל הכבל למטר (w): ${r.w.toFixed(2)} ק"ג/מ'
 מרחק אופקי בין העמודים (L): ${r.L.toFixed(1)} מטר
 הפרש גבהים (h, ימין מעל שמאל): ${r.h.toFixed(1)} מטר
 גובה מתחת לעגינה השמאלית (d, שלילי = מעל): ${r.d.toFixed(2)} מטר
@@ -455,6 +539,7 @@
 רכיב אנכי שמאל (V1): ${f(r.V1)} ק"ג
 רכיב אנכי ימין (V2): ${f(r.V2)} ק"ג
 אורך כבל: שמאל ${r.len1.toFixed(2)} מ', ימין ${r.len2.toFixed(2)} מ', סה"כ ${(r.len1 + r.len2).toFixed(2)} מ'
+משקל הכבל: ${r.cableW.toFixed(1)} ק"ג${r.w > 0 ? '\n(המתיחות, הזוויות והרכיבים – בנקודות העגינה, כולל משקל הכבל)' : ''}
 
 [כוח משיכה] (גלגלת, ${pl.mode === 'rope' ? 'חבל מראש העמוד לאורך הכבל' : 'משיכה אופקית'}, התנגדות ${getVal('fric')}%):
 משיכה לעמוד ימין: ${fmt(pl.needR)} ק"ג
@@ -485,7 +570,7 @@
 
     function computeView(r) {
         const padX = cw < 450 ? 55 : 80, padTop = 55, padBot = 75;
-        const yMax = Math.max(0, r.h), yMin = Math.min(0, r.h, -r.d);
+        const yMax = Math.max(0, r.h), yMin = Math.min(0, r.h, -r.d, r.segL.yMin, r.segR.yMin);
         const availW = cw - 2 * padX, availH = ch - padTop - padBot;
         const s = Math.min(availW / r.L, availH / ((yMax - yMin) || 1));
         const ox = (cw - r.L * s) / 2;
@@ -584,7 +669,13 @@
         ctx.strokeStyle = r.valid ? '#0f172a' : '#dc2626';
         ctx.lineWidth = 3;
         if (!r.valid) ctx.setLineDash([8, 6]);
-        ctx.beginPath(); ctx.moveTo(xL, yL); ctx.lineTo(xM, yM); ctx.lineTo(xR, yR); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(xL, yL);
+        if (r.valid && r.w > 0) {
+            const N = 60;
+            for (let i = 1; i <= N; i++) { const x = r.a * i / N; ctx.lineTo(v.X(x), v.Y(r.segL.y(x))); }
+            for (let i = 1; i <= N; i++) { const x = r.a + (r.L - r.a) * i / N; ctx.lineTo(v.X(x), v.Y(r.segR.y(x))); }
+        } else { ctx.lineTo(xM, yM); ctx.lineTo(xR, yR); }
+        ctx.stroke();
         ctx.setLineDash([]);
 
         // anchors
@@ -604,10 +695,12 @@
 
         // tension arrows at the weight
         if (r.valid && r.W > 0) {
-            const L1 = Math.hypot(xL - xM, yL - yM) || 1, L2 = Math.hypot(xR - xM, yR - yM) || 1;
+            // directions of the cable at the weight (tangents; equal to the chords when w = 0)
+            const dLx = -1, dLy = r.segL.s2, dRx = 1, dRy = -r.segR.s1;   // canvas y points down
+            const L1 = Math.hypot(dLx, dLy) || 1, L2 = Math.hypot(dRx, dRy) || 1;
             const len = 48;
-            arrow(xM, yM, xM + (xL - xM) / L1 * len, yM + (yL - yM) / L1 * len, '#2563eb', 2.5);
-            arrow(xM, yM, xM + (xR - xM) / L2 * len, yM + (yR - yM) / L2 * len, '#2563eb', 2.5);
+            arrow(xM, yM, xM + dLx / L1 * len, yM + dLy / L1 * len, '#2563eb', 2.5);
+            arrow(xM, yM, xM + dRx / L2 * len, yM + dRy / L2 * len, '#2563eb', 2.5);
             arrow(xM, yM + 12, xM, yM + 55, '#ef4444', 2.5);
         }
 
