@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>מחשבון מכניקת כבלים מתקדם – V11</title>
+<title>מחשבון מכניקת כבלים מתקדם – V12</title>
 <style>
     :root {
         --primary: #2563eb;
@@ -98,6 +98,20 @@
     input.bad { border-color: var(--err-border); background: var(--err-bg); }
     .range-msg { font-size: 0.78rem; color: #b91c1c; margin-top: 4px; min-height: 0; }
     .range-msg:empty { display: none; }
+    .lock { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 600; color: var(--muted); white-space: nowrap; cursor: pointer; margin: 0; user-select: none; }
+    .lock input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+    .lock.on { color: var(--primary); }
+    .input-group.locked input[type="range"], .input-group.locked input[type="number"] { opacity: 0.55; }
+    .input-group.locked input[type="number"] { background: #eff6ff; border-color: #93c5fd; }
+    .result-item.lockable { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .result-item.lockable.on { background: #eff6ff; border-radius: 6px; padding: 2px 6px; }
+    .lock-help { background: #eff6ff; border-right: 4px solid var(--primary); border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; line-height: 1.5; margin-bottom: 14px; }
+    .lock-help details p:first-of-type { margin-top: 6px; }
+    .lock-help summary { font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .lock-help p { margin: 6px 0 0; }
+    .lock-state { margin-top: 6px; font-weight: 600; }
+    .lock-note { margin-top: 4px; color: #b45309; font-weight: 600; }
+    .lock-note:empty { display: none; }
     .btn:hover { background: var(--primary-hover); }
 </style>
 </head>
@@ -113,6 +127,18 @@
     <div class="grid">
         <div class="card">
             <p class="section-title">נתוני קלט</p>
+
+            <div class="lock-help">
+            <details>
+                <summary>קיבוע נתונים (✓ קבוע) – לחצו להסבר</summary>
+                <p>סמנו ✓ <b>קבוע</b> ליד נתון כדי שלא ישתנה. נתון קלט קבוע ננעל לעריכה, וגם גרירת המשקולת בשרטוט מכבדת אותו.</p>
+                <p>אפשר לקבע גם את <b>אורך הכבל</b> או את <b>המתיחות המרבית</b> (בתיבת התוצאות). אז כשמשנים נתון אחר, המחשבון משנה בעצמו נתון קלט פנוי כדי לשמור עליהם: קודם את גובה המשקולת d. אם d קבוע, לאורך כבל הוא משנה את a, אחר כך את h ואת L, ולמתיחות את W, אחר כך את a, את L ואת h.</p>
+                <p>לדוגמה: קבעו את אורך הכבל וגררו את המשקולת, והיא תנוע כמו גלגלת על כבל באורך קבוע. או קבעו מתיחות מרבית ושנו את המרחק L, והשקיעה תתעדכן כך שהמתיחות לא תעבור את הערך.</p>
+                <p>אפשר לקבע תוצאה אחת בכל פעם, ולכל תוצאה קבועה צריכים להישאר לפחות שני נתוני קלט פנויים מהרשימה שלה. כשמסמנים יותר מדי, <b>הנתון שקובע ראשון משתחרר אוטומטית</b>.</p>
+            </details>
+                <div class="lock-state" id="lock_state"></div>
+                <div class="lock-note" id="lock_note"></div>
+            </div>
 
             <div class="input-group">
                 <label for="weight_num">משקל המשקולת (W) <span class="hint">[ק"ג]</span></label>
@@ -192,8 +218,9 @@
                     <div class="divider"></div>
                     <div class="result-item">אורך כבל שמאל: <span id="res_len1" class="result-val">0</span> מ'</div>
                     <div class="result-item">אורך כבל ימין: <span id="res_len2" class="result-val">0</span> מ'</div>
-                    <div class="result-item">אורך כבל כולל: <span id="res_len" class="result-val">0</span> מ'</div>
                     <div class="result-item">משקל הכבל: <span id="res_cw" class="result-val">0</span> ק"ג</div>
+                    <div class="result-item full lockable" id="row_S"><span>אורך כבל כולל: <span id="res_len" class="result-val">0</span> מ'</span></div>
+                    <div class="result-item full lockable" id="row_T"><span>מתיחות מרבית: <span id="res_tmax" class="result-val">0</span> ק"ג</span></div>
                 </div>
             </div>
             <div class="results-box pull-box">
@@ -260,15 +287,25 @@
         const str = v.toFixed(decimals(s.step));
         s.value = str;
         n.value = str;
+        delete exact[p];
     }
-    const getVal = p => parseFloat(el[p].s.value);
+    // Values found by the lock solver are kept exactly (a range input would round them to its step).
+    const exact = {};
+    const getVal = p => (p in exact) ? exact[p] : parseFloat(el[p].s.value);
+    function setExact(p, v) {
+        const { s, n } = el[p];
+        v = Math.min(+s.max, Math.max(+s.min, v));
+        exact[p] = v;
+        s.value = v;
+        n.value = (+v.toFixed(decimals(s.step) + 1)).toString();
+    }
 
     // The weight can rise up to the straight line between the anchors, also above the lower anchor.
     const GAP = 0.05;   // smallest distance below that line [m]
     function setSagLimits() {
         const line = -getVal('hDiff') * getVal('pos') / getVal('span');   // d of the straight line at the weight
         const min = Math.ceil((line + GAP) / 0.05 - 1e-6) * 0.05, max = Math.max(60, Math.ceil(min) + 5);
-        const cur = parseFloat(el.sag.s.value);
+        const cur = getVal('sag');
         [el.sag.s, el.sag.n].forEach(i => { i.min = min.toFixed(2); i.max = max.toFixed(2); });
         if (cur < min - 1e-9 || cur > max) { setVal('sag', cur); el.sag.clearMsg && el.sag.clearMsg(); } else el.sag.s.value = cur;
     }
@@ -285,7 +322,8 @@
         const L = getVal('span');
         const ratio = getVal('pos') / lastL;
         setPosLimits(L);
-        setVal('pos', ratio * L);   // keep the weight at the same relative position
+        if (!isLocked('pos')) setVal('pos', ratio * L);   // keep the weight at the same relative position
+        else if (getVal('pos') > L - 0.1) setVal('pos', L - 0.1);
         lastL = L;
     }
 
@@ -298,9 +336,9 @@
         const showMsg = (t, ms) => { clearTimeout(msgTimer); msg.textContent = t; if (ms) msgTimer = setTimeout(() => msg.textContent = '', ms); };
         el[p].clearMsg = () => { clearTimeout(msgTimer); msg.textContent = ''; n.classList.remove('bad'); };
         s.addEventListener('input', () => {
+            delete exact[p];
             n.value = s.value; n.classList.remove('bad'); showMsg('');
-            if (p === 'span') onSpanChanged();
-            update();
+            changed(p);
         });
         n.addEventListener('input', () => {
             const v = parseFloat(n.value);
@@ -311,9 +349,8 @@
                 return;
             }
             n.classList.remove('bad'); showMsg('');
-            s.value = v;
-            if (p === 'span') onSpanChanged();
-            update();
+            s.value = v; delete exact[p];
+            changed(p);
         });
         n.addEventListener('change', () => {
             const v = parseFloat(n.value);
@@ -321,21 +358,155 @@
             n.classList.remove('bad');
             if (!isNaN(v) && (v < +s.min || v > +s.max)) showMsg(`הערך הוגבל ל־${n.value} (טווח מותר ${s.min} עד ${s.max})`, 5000);
             else showMsg('');
-            if (p === 'span') onSpanChanged();
-            update();
+            changed(p);
         });
     });
 
     document.querySelectorAll('.mini-btn[data-frac]').forEach(btn => {
         btn.addEventListener('click', () => {
             setVal('pos', getVal('span') * parseFloat(btn.dataset.frac));
-            update();
+            changed('pos');
         });
     });
 
     document.querySelectorAll('.mini-btn[data-cw]').forEach(btn => {
-        btn.addEventListener('click', () => { setVal('cw', parseFloat(btn.dataset.cw)); update(); });
+        btn.addEventListener('click', () => { setVal('cw', parseFloat(btn.dataset.cw)); changed('cw'); });
     });
+
+    // ---------- Locks ----------
+    const LOCK_NAMES = { weight: 'משקל W', cw: 'משקל כבל w', span: 'מרחק L', hDiff: 'הפרש גבהים h', sag: 'גובה המשקולת d', pos: 'מיקום a', S: 'אורך הכבל', T: 'המתיחות המרבית' };
+    const SOLVE = { S: ['sag', 'pos', 'hDiff', 'span'], T: ['sag', 'weight', 'pos', 'span', 'hDiff'] };   // inputs the solver may move, in order
+    const isResult = k => k === 'S' || k === 'T';
+    const lockOrder = [];          // locked items, oldest first
+    const target = {};             // locked result values
+    const lockBoxes = {};
+    let lockFail = '', noteTimer = null;
+    const isLocked = k => lockOrder.includes(k);
+    const metric = (k, r) => k === 'S' ? r.len1 + r.len2 : Math.max(r.T1, r.T2);
+
+    function lockValid() {
+        const res = lockOrder.filter(isResult);
+        if (res.length > 1) return false;
+        return res.every(k => SOLVE[k].filter(p => !isLocked(p)).length >= 2);
+    }
+
+    function makeLock(k, host) {
+        const lab = document.createElement('label');
+        lab.className = 'lock';
+        lab.innerHTML = '<input type="checkbox"> קבוע';
+        const cb = lab.querySelector('input');
+        cb.setAttribute('aria-label', 'קבע את ' + LOCK_NAMES[k]);
+        cb.addEventListener('change', () => toggleLock(k, cb.checked));
+        host.appendChild(lab);
+        lockBoxes[k] = cb;
+    }
+    ['weight', 'cw', 'span', 'hDiff', 'sag', 'pos'].forEach(p => makeLock(p, el[p].n.parentElement));
+    makeLock('S', $('row_S'));
+    makeLock('T', $('row_T'));
+
+    function toggleLock(k, on) {
+        const i = lockOrder.indexOf(k);
+        if (i >= 0) lockOrder.splice(i, 1);
+        let note = '';
+        if (on) {
+            if (isResult(k)) {
+                if (!state || !state.valid || (k === 'T' && !(state.T1 > 0))) {
+                    showNote('אי אפשר לקבע את ' + LOCK_NAMES[k] + ' כשהמצב אינו אפשרי.');
+                    refreshLocks(); return;
+                }
+                target[k] = metric(k, state);
+            }
+            lockOrder.push(k);
+            const released = [];
+            while (!lockValid()) {
+                const old = lockOrder.find(x => x !== k);
+                lockOrder.splice(lockOrder.indexOf(old), 1);
+                released.push(LOCK_NAMES[old]);
+            }
+            if (released.length) note = 'יותר מדי נתונים קבועים, ולכן שוחרר מה שקובע ראשון: ' + released.join(', ') + '.';
+        }
+        refreshLocks();
+        showNote(note);
+        update();
+    }
+
+    function showNote(t) {
+        clearTimeout(noteTimer);
+        $('lock_note').textContent = t;
+        if (t) noteTimer = setTimeout(() => $('lock_note').textContent = '', 8000);
+    }
+
+    function refreshLocks() {
+        Object.entries(lockBoxes).forEach(([k, cb]) => {
+            const on = isLocked(k);
+            cb.checked = on;
+            cb.parentElement.classList.toggle('on', on);
+            if (isResult(k)) $('row_' + k).classList.toggle('on', on);
+            else {
+                const g = el[k].n.closest('.input-group');
+                g.classList.toggle('locked', on);
+                el[k].s.disabled = on; el[k].n.disabled = on;
+                g.querySelectorAll('.mini-btn').forEach(b => b.disabled = on);
+            }
+        });
+        $('lock_state').textContent = lockOrder.length
+            ? 'קבועים כעת (לפי סדר הקיבוע): ' + lockOrder.map(k => LOCK_NAMES[k] + (isResult(k) ? ` = ${target[k].toFixed(k === 'S' ? 2 : 1)}` : '')).join(' ← ')
+            : 'אין נתונים קבועים.';
+    }
+
+    const current = () => ({ weight: getVal('weight'), cw: getVal('cw'), span: getVal('span'), hDiff: getVal('hDiff'), sag: getVal('sag'), pos: getVal('pos') });
+    const run = v => compute(v.weight, v.cw, v.span, v.hDiff, v.sag, v.pos);
+
+    // Move input p so that result k equals its locked value. Returns true on success.
+    function solveFor(p, k) {
+        const base = current();
+        let lo = +el[p].s.min, hi = +el[p].s.max;
+        if (p === 'pos') hi = base.span - 0.1;
+        if (p === 'span') { lo = Math.max(lo, base.pos + 0.1); }
+        const g = x => {
+            const r = run({ ...base, [p]: x });
+            if (!r.valid || (k === 'T' && !(r.T1 > 0))) return NaN;
+            return metric(k, r) - target[k];
+        };
+        const N = 160, xs = [], ys = [];
+        for (let i = 0; i <= N; i++) { const x = lo + (hi - lo) * i / N; xs.push(x); ys.push(g(x)); }
+        let best = null;
+        for (let i = 0; i < N; i++) {
+            const y0 = ys[i], y1 = ys[i + 1];
+            if (isNaN(y0) || isNaN(y1) || (y0 > 0) === (y1 > 0) && y0 !== 0) continue;
+            const mid = (xs[i] + xs[i + 1]) / 2;
+            if (!best || Math.abs(mid - base[p]) < Math.abs((best[0] + best[1]) / 2 - base[p])) best = [xs[i], xs[i + 1], y0];
+        }
+        if (!best) return false;
+        let [a, b, ya] = best;
+        for (let i = 0; i < 60; i++) {
+            const m = (a + b) / 2, ym = g(m);
+            if (isNaN(ym)) break;
+            if ((ym > 0) === (ya > 0)) { a = m; ya = ym; } else b = m;
+        }
+        const x = (a + b) / 2;
+        setExact(p, x);
+        if (p === 'span') { setPosLimits(x); lastL = x; }
+        return true;
+    }
+
+    function applyLocks(edited) {
+        lockFail = '';
+        const k = lockOrder.find(isResult);
+        if (!k) return;
+        setSagLimits();
+        const cands = SOLVE[k].filter(p => !isLocked(p) && p !== edited);
+        for (const p of cands) {
+            if (solveFor(p, k)) return;
+        }
+        lockFail = `לא ניתן לשמור את ${LOCK_NAMES[k]} על ${target[k].toFixed(k === 'S' ? 2 : 1)}: אין ערך מתאים ל${cands.map(p => LOCK_NAMES[p]).join(' / ') || 'אף נתון פנוי'} בטווח המותר. שחררו נתון או החזירו את השינוי.`;
+    }
+
+    function changed(p) {
+        if (p === 'span') onSpanChanged();
+        applyLocks(p);
+        update();
+    }
 
     $('pull_mode').addEventListener('change', () => update());
 
@@ -472,6 +643,8 @@
         out.len2.textContent = r.len2.toFixed(2);
         out.len.textContent = (r.len1 + r.len2).toFixed(2);
         $('res_cw').textContent = r.cableW.toFixed(1);
+        $('res_tmax').textContent = f(Math.max(r.T1, r.T2));
+        refreshLocks();
         out.pct.textContent = (r.a / r.L * 100).toFixed(0);
 
         // Pull force (both directions)
@@ -503,6 +676,7 @@
 
         // Alerts
         const alerts = [];
+        if (lockFail) alerts.push(['err', lockFail]);
         if (!r.valid) {
             alerts.push(['err', 'המשקולת נמצאת על הקו הישר בין נקודות העגינה או מעליו – במצב כזה הכבל אינו יכול לשאת אותה. הגדילו את השקיעה d או הזיזו את המשקולת.']);
         } else {
@@ -522,7 +696,7 @@
 
         out.summary.value =
 `--- דוח נתוני מכניקת כבלים ---
-[נתוני קלט]:
+[נתוני קלט]:${lockOrder.length ? '\nנתונים קבועים: ' + lockOrder.map(k => LOCK_NAMES[k]).join(', ') : ''}
 משקל המשקולת (W): ${r.W.toFixed(1)} ק"ג
 משקל הכבל למטר (w): ${r.w.toFixed(2)} ק"ג/מ'
 מרחק אופקי בין העמודים (L): ${r.L.toFixed(1)} מטר
@@ -791,6 +965,7 @@
     }
     function nearWeight(p) {
         if (!currentView || !state) return false;
+        if (isLocked('pos') && (isLocked('sag') || lockOrder.some(isResult))) return false;   // nothing the drag may move
         return Math.hypot(p.x - currentView.X(state.a), p.y - currentView.Y(-state.d)) < 24;
     }
     canvas.addEventListener('pointerdown', e => {
@@ -810,10 +985,11 @@
         }
         const px = Math.min(cw - 5, Math.max(5, p.x));
         const py = Math.min(ch - 50, Math.max(5, p.y));
-        setVal('pos', dragView.invX(px));
+        const resLocked = lockOrder.some(isResult);
+        if (!isLocked('pos')) setVal('pos', dragView.invX(px));
         setSagLimits();
-        setVal('sag', -dragView.invY(py));
-        update();
+        if (!isLocked('sag') && !resLocked) setVal('sag', -dragView.invY(py));
+        changed(isLocked('pos') ? 'sag' : 'pos');
     });
     const endDrag = () => {
         if (!dragging) return;
