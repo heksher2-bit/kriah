@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>בדיקת איכות הסוואה – V1</title>
+<title>בדיקת איכות הסוואה – V2</title>
 <style>
 :root{--primary:#2563eb;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#5b6b82;--border:#dbe2ea;--good:#15803d;--mid:#b45309;--bad:#b91c1c}
 *{box-sizing:border-box}
@@ -445,7 +445,7 @@ $('go').onclick=async()=>{const id=++webN,q=$('q').value.trim();if(!q)return;$('
    im.crossOrigin='anonymous';im.src=I.thumburl;im.alt='';b.append(im,nm.slice(0,45));
    b.onclick=async()=>{try{await im.decode();useImage(im,nm,`${nm} | ${txt('Artist')||'יוצר לא ידוע'} | ${txt('LicenseShortName')||'רישיון לא ידוע'} | Wikimedia Commons`)}catch{$('webmsg').textContent='התמונה לא נטענה. אפשר לנסות תמונה אחרת.'}};
    $('thumbs').append(b)}
- }catch{if(id===webN)$('webmsg').textContent='החיפוש נכשל. צריך לבדוק את החיבור לאינטרנט, או להוריד תמונה ולהעלות אותה.'}};
+ }catch{if(id===webN)$('webmsg').innerHTML=`החיפוש נכשל: אין חיבור לאינטרנט, או שהאתר מגביל כרגע את מספר הבקשות. אפשר לנסות שוב בעוד דקה, או <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/w/index.php?ns6=1&search=${encodeURIComponent(q)}">לחפש באתר עצמו</a>, להוריד תמונה ולבחור "העלאה".`}};
 $('q').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.tool=b.dataset.t;st.draft=null;draw()});
