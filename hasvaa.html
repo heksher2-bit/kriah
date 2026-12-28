@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CamoSpectra – הערכת איכות הסוואה – V4</title>
+<title>CamoSpectra – הערכת איכות הסוואה – V5</title>
 <style>
 :root{--primary:#2563eb;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#5b6b82;--border:#dbe2ea;--good:#15803d;--mid:#b45309;--bad:#b91c1c}
 *{box-sizing:border-box}
@@ -82,14 +82,17 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
    <p class="hint">התמונות הוקטנו. כל תמונה ממשיכה להיות תחת הרישיון שלה. אין עדיין תמונות אמיתיות ל־SWIR.</p>
   </div>
   <div id="src-web" hidden>
-   <label for="q">חיפוש ב־Wikimedia Commons (באנגלית)</label>
+   <label for="q">מילות חיפוש (רצוי באנגלית)</label>
    <input type="text" id="q" dir="ltr">
-   <p class="row"><button class="main" id="go">חיפוש</button><span class="hint">מילות החיפוש נשלחות ל־Wikimedia.</span></p>
+   <p class="row"><button class="main" id="ggl">חיפוש בגוגל</button><button id="go">חיפוש ב־Wikimedia</button></p>
+   <label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="cc"> בגוגל: רק תמונות ברישיון Creative Commons</label>
+   <div class="info"><b>איך מביאים תמונה מגוגל:</b><br>1. גוגל נפתח בלשונית חדשה. לוחצים שם על תמונה כדי להגדיל אותה.<br>2. לחיצה ימנית על התמונה, ואז "העתקת תמונה".<br>3. חוזרים לכאן ולוחצים Ctrl+V או על הכפתור.<p class="row" style="margin:8px 0 0"><button id="pst">הדבקת תמונה</button></p></div>
+   <p class="hint">מילות החיפוש נשלחות לאתר שבו מחפשים. תמונות מגוגל מוגנות לרוב בזכויות יוצרים: לפני פרסום או הפצה צריך לבדוק את הרישיון.</p>
    <div id="webmsg" class="hint" role="status"></div>
    <div class="thumbs" id="thumbs"></div>
   </div>
   <div id="src-up" hidden>
-   <label for="file">תמונה (JPG, PNG, WebP) או טבלת טמפרטורות (CSV)</label>
+   <label for="file">בחירת קובץ, גרירה לחלון או הדבקה (Ctrl+V): תמונה (JPG, PNG, WebP) או טבלת טמפרטורות (CSV)</label>
    <input type="file" id="file" accept="image/*,.csv,text/csv">
    <p class="hint">CSV: שורה לכל שורת פיקסלים, ערכים במעלות צלזיוס. מתאים לקבוצה התרמית.</p>
    <div id="upmsg" class="hint" role="status"></div>
@@ -440,13 +443,27 @@ $('srcTabs').onclick=e=>{const s=e.target.dataset.s;if(s&&s!==st.src)setSrc(s)};
 function setSrc(s){st.src=s;document.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);$('src-'+b.dataset.s).hidden=b.dataset.s!==s});
  st.img=st.csv=st.poly=st.bgr=st.shot=null;st.name='';$('file').value='';$('upmsg').textContent='';load()}
 function useImage(img,name,credit){st.shot=null;st.img=img;st.csv=null;st.poly=st.bgr=null;st.name=name;st.credit=credit;load()}
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('upmsg').textContent='';
+async function loadFile(f,name){
+ const say=t=>{$('upmsg').textContent=t;$('webmsg').textContent=t};say('');
  try{
-  if(/\.csv$/i.test(f.name)||f.type==='text/csv'){st.csv=fromCSV(await f.text());st.img=null;st.poly=st.bgr=null;st.name=f.name;st.credit=f.name;load();return}
+  if(/\.csv$/i.test(f.name||'')||f.type==='text/csv'){const d=fromCSV(await f.text());st.csv=d;st.img=st.shot=null;st.poly=st.bgr=null;st.name=st.credit=name;load();return}
   const img=new Image(),u=URL.createObjectURL(f);img.src=u;
   try{await img.decode()}catch{throw Error('הדפדפן לא הצליח לפתוח את הקובץ. צריך להמיר אותו ל־PNG או JPG.')}finally{URL.revokeObjectURL(u)}
-  useImage(img,f.name,f.name)
- }catch(x){$('upmsg').textContent=x.message}};
+  useImage(img,name,name)
+ }catch(x){say(x.message)}}
+$('file').onchange=e=>{const f=e.target.files[0];if(f)loadFile(f,f.name)};
+const NOIMG='לא נמצאה תמונה בהדבקה. בגוגל צריך לבחור "העתקת תמונה", ולא "העתקת כתובת התמונה".';
+function bring(f,name){if(st.src!=='web'&&st.src!=='up')setSrc('up');loadFile(f,name)}
+document.addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));
+ if(f){e.preventDefault();bring(f,'תמונה שהודבקה')}
+ else if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){$('webmsg').textContent=$('upmsg').textContent=NOIMG}});
+$('pst').onclick=async()=>{let items;
+ try{items=await navigator.clipboard.read()}catch{$('webmsg').textContent='הדפדפן לא אישר גישה ללוח. אפשר ללחוץ Ctrl+V, או לשמור את התמונה ולבחור "העלאה".';return}
+ for(const i of items){const t=i.types.find(t=>t.startsWith('image/'));if(t)return bring(await i.getType(t),'תמונה שהודבקה')}
+ $('webmsg').textContent=NOIMG};
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)bring(f,f.name||'תמונה שנגררה');else $('webmsg').textContent=$('upmsg').textContent='הגרירה לא העבירה את התמונה עצמה. אפשר להעתיק אותה ולהדביק כאן.'});
+$('ggl').onclick=()=>{const q=$('q').value.trim();if(q)window.open('https://www.google.com/search?'+new URLSearchParams({udm:2,q,...($('cc').checked?{tbs:'il:cl'}:{})}),'_blank','noopener')};
 LIB.forEach(b=>{const e=document.createElement('button'),im=new Image(),S=TYPES.find(t=>t.id===b.s);im.src=b.d;im.alt='';e.append(im,b.n,document.createElement('br'),S.g.n.split(' (')[0]);
  e.onclick=async()=>{await im.decode();if(st.src!=='lib')return;
   st.img=im;st.csv=null;st.poly=b.p.map(q=>[...q]);st.bgr=b.r&&[...b.r];st.name=b.n;st.shot=S;st.shotLink=b.u;st.credit=`${b.n} | צילום: ${b.by} | ${b.lic} | Wikimedia Commons`;
@@ -465,7 +482,7 @@ $('go').onclick=async()=>{const id=++webN,q=$('q').value.trim();if(!q)return;$('
    b.onclick=async()=>{try{await im.decode();useImage(im,nm,`${nm} | ${txt('Artist')||'יוצר לא ידוע'} | ${txt('LicenseShortName')||'רישיון לא ידוע'} | Wikimedia Commons`)}catch{$('webmsg').textContent='התמונה לא נטענה. אפשר לנסות תמונה אחרת.'}};
    $('thumbs').append(b)}
  }catch{if(id===webN)$('webmsg').innerHTML=`החיפוש נכשל: אין חיבור לאינטרנט, או שהאתר מגביל כרגע את מספר הבקשות. אפשר לנסות שוב בעוד דקה, או <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/w/index.php?ns6=1&search=${encodeURIComponent(q)}">לחפש באתר עצמו</a>, להוריד תמונה ולבחור "העלאה".`}};
-$('q').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('ggl').click()};
 
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.tool=b.dataset.t;st.draft=null;draw()});
 $('clr').onclick=()=>{st.poly=st.bgr=st.draft=null;run()};
