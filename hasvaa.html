@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CamoSpectra – הערכת איכות הסוואה – V7</title>
+<title>CamoSpectra – הערכת איכות הסוואה – V8</title>
 <style>
 :root{--primary:#2563eb;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#5b6b82;--border:#dbe2ea;--good:#15803d;--mid:#b45309;--bad:#b91c1c}
 *{box-sizing:border-box}
@@ -57,9 +57,9 @@ body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
 <body>
 <div class="container">
 <header>
-<h1><bdi>CamoSpectra</bdi></h1>
+<h1><bdi>CamoSpectra</bdi> <small style="font-size:.85rem;font-weight:400;color:var(--muted)">גרסה 8</small></h1>
 <p class="sub">מערכת להערכת איכות הסוואה רב־תחומית</p>
-<p>מודד עד כמה השמיכה בולטת ביחס לשונות הטבעית של הרקע. התמונות מעובדות במחשב שלך ואינן נשלחות לשום מקום.</p>
+<p>הכלי בודק עד כמה השמיכה בולטת לעין לעומת הסביבה שלה. התמונות מעובדות במחשב שלך ואינן נשלחות לשום מקום.</p>
 </header>
 <div class="grid">
 <div class="col noprint">
@@ -71,12 +71,12 @@ body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
  </section>
  <section class="card">
   <h2>2. מקור התמונה</h2>
-  <div class="row" id="srcTabs"><button data-s="syn">מדומה</button><button data-s="lib">מובנות</button><button data-s="web">מהרשת (רשות)</button><button data-s="up">העלאה</button></div>
+  <div class="row" id="srcTabs"><button data-s="syn">הדמיה</button><button data-s="lib">תמונות מוכנות</button><button data-s="web">חיפוש ברשת</button><button data-s="up">מהמחשב שלי</button></div>
   <div id="src-syn">
    <label for="bg">רקע</label><select id="bg"></select>
-   <label for="prod">מוצר מדומה</label><select id="prod"></select>
+   <label for="prod">סוג המוצר בהדמיה</label><select id="prod"></select>
    <p class="hint" id="pinfo"></p>
-   <button id="reseed">סצנה חדשה</button>
+   <button id="reseed">יצירת תמונה אחרת</button>
   </div>
   <div id="src-lib" hidden>
    <p class="hint">תמונות אמיתיות ששמורות בתוך הקובץ ופועלות גם בלי רשת. לחיצה בוחרת גם את האמצעי המתאים. המוצר כבר מסומן, ואפשר לשנות את הסימון.</p>
@@ -84,7 +84,7 @@ body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
    <p class="hint">התמונות הוקטנו. כל תמונה ממשיכה להיות תחת הרישיון שלה. אין עדיין תמונות אמיתיות ל־SWIR.</p>
   </div>
   <div id="src-web" hidden>
-   <div class="warn" id="off" style="margin:10px 0 0" hidden>אין כרגע חיבור לרשת, ולכן החיפוש אינו זמין. כל שאר הכלי עובד כרגיל. <p class="row" style="margin:8px 0 0"><button id="offlib">מעבר לתמונות המובנות</button></p></div>
+   <div class="warn" id="off" style="margin:10px 0 0" hidden>אין כרגע חיבור לרשת, ולכן החיפוש אינו זמין. כל שאר הכלי עובד כרגיל. <p class="row" style="margin:8px 0 0"><button id="offlib">מעבר לתמונות המוכנות</button></p></div>
    <label for="sug">חיפושים מומלצים לאמצעי שנבחר</label><select id="sug"></select>
    <label for="q">מילות חיפוש (רצוי באנגלית)</label>
    <input type="text" id="q" dir="ltr">
@@ -103,9 +103,9 @@ body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
   </div>
  </section>
  <section class="card">
-  <details><summary>משקלים וסף מעבר</summary>
+  <details><summary>הגדרות הציון</summary>
   <div class="wt" id="wts"></div>
-  <p class="hint">ערכי הפתיחה הם הערכה, ועדיין לא כוילו מול צופים אנושיים.</p>
+  <p class="hint">המספרים קובעים כמה כל מדד משפיע על הציון. הם הערכה ראשונית, ועוד לא נבדקו מול אנשים שמחפשים את השמיכה בתמונות.</p>
   <button id="wreset">חזרה לברירת המחדל</button></details>
  </section>
 </div>
@@ -113,9 +113,9 @@ body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
  <section class="card">
   <h2>3. סימון השמיכה</h2>
   <div class="row noprint" style="margin-bottom:10px">
-   <button data-t="poly">מצולע</button><button data-t="rect">מלבן</button><button data-t="bgr">תחום רקע</button>
-   <button id="clr">ניקוי סימון</button>
-   <label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="heat"> מפת בולטות</label>
+   <button data-t="poly">סימון בנקודות</button><button data-t="rect">סימון במלבן</button><button data-t="bgr">בחירת אזור הרקע</button>
+   <button id="clr">מחיקת הסימון</button>
+   <label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="heat"> הדגשה באדום של מה שבולט</label>
   </div>
   <div class="warn" id="msg" role="status" style="margin:0 0 10px" hidden></div>
   <canvas id="cv" width="480" height="320" aria-label="התמונה הנבדקת"></canvas>
@@ -129,9 +129,9 @@ body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
   <div class="scroll" id="cmp" style="margin-top:10px"></div>
  </section>
  <section class="card">
-  <h2>מטריצת מוצרים מדומים</h2>
-  <p class="hint" style="margin-top:0">כל מוצר מדומה מול כל אמצעי, ברקע שנבחר. ממוצע של 4 סצנות, ובסוגריים הטווח.</p>
-  <button class="noprint" id="mx">חישוב המטריצה</button>
+  <h2>טבלת הדמיה: כל המוצרים מול כל האמצעים</h2>
+  <p class="hint" style="margin-top:0">הציון הוא ממוצע של 4 תמונות הדמיה ברקע שנבחר. בסוגריים: הציון הנמוך והגבוה ביותר.</p>
+  <button class="noprint" id="mx">חישוב הטבלה</button>
   <div class="scroll" id="mxo" style="margin-top:10px"></div>
  </section>
 </div>
@@ -149,18 +149,18 @@ const GROUPS=[
   {id:'day',n:'אור יום, צבע',r:'0.4–0.7 מיקרון',see:'צבע ובהירות',f:'JPG או PNG ממצלמה רגילה',ch:'vis',blur:0,noise:.6,floor:2.3,w:[35,25,25,15]},
   {id:'dusk',n:'לילה, עין בלתי מזוינת',r:'0.4–0.7 מיקרון, אור חלש',see:'בהירות בלבד, כמעט בלי צבע ופרטים',f:'JPG או PNG בחשיפה ידנית',ch:'lum',blur:2.2,noise:1.2,gain:.5,floor:3,w:[45,10,30,15]}]},
  {id:'nir',n:'מגבר אור ותת־אדום קרוב (NIR)',types:[
-  {id:'iig',n:'אמר"ל, זרחן ירוק',r:'0.5–0.9 מיקרון',see:'אור כוכבים וירח מוחזר, בעיקר NIR',f:'צילום דרך העינית, JPG או PNG',ch:'nir',mix:.35,blur:.9,noise:2.2,tint:[.35,1,.4],floor:2.5,w:[35,25,25,15]},
-  {id:'iiw',n:'אמר"ל, זרחן לבן',r:'0.5–0.9 מיקרון',see:'אור כוכבים וירח מוחזר, בעיקר NIR',f:'צילום דרך העינית, JPG או PNG',ch:'nir',mix:.35,blur:.7,noise:1.7,tint:[.85,.95,1],floor:2.3,w:[35,25,25,15]},
+  {id:'iig',n:'אמר"ל, תצוגה ירוקה',r:'0.5–0.9 מיקרון',see:'אור כוכבים וירח מוחזר, בעיקר NIR',f:'צילום דרך העינית, JPG או PNG',ch:'nir',mix:.35,blur:.9,noise:2.2,tint:[.35,1,.4],floor:2.5,w:[35,25,25,15]},
+  {id:'iiw',n:'אמר"ל, תצוגה לבנה',r:'0.5–0.9 מיקרון',see:'אור כוכבים וירח מוחזר, בעיקר NIR',f:'צילום דרך העינית, JPG או PNG',ch:'nir',mix:.35,blur:.7,noise:1.7,tint:[.85,.95,1],floor:2.3,w:[35,25,25,15]},
   {id:'n850',n:'מצלמה עם תאורת 850 ננומטר',r:'0.85 מיקרון',see:'החזרה וברק מתאורת המצלמה',f:'תמונה ממצלמת אבטחה, רצוי PNG',ch:'nir',mix:0,blur:.5,noise:1.2,spot:.25,floor:2.3,w:[35,25,25,15]},
   {id:'n940',n:'מצלמה עם תאורת 940 ננומטר',r:'0.94 מיקרון',see:'החזרה, בתאורה חלשה יותר',f:'תמונה ממצלמת אבטחה או שביל',ch:'nir',mix:0,blur:.7,noise:2.4,spot:.35,floor:2.8,w:[35,25,25,15]}]},
  {id:'swir',n:'תת־אדום קצר (SWIR)',types:[
   {id:'sw',n:'מצלמת InGaAs',r:'0.9–1.7 מיקרון',see:'החזרה, רגיש מאוד ללחות בבד ובצמחייה',f:'PNG או TIFF שהומר ל־PNG',ch:'swir',blur:.6,noise:1.2,floor:2.3,w:[35,25,25,15]}]},
  {id:'thermal',n:'תרמי',types:[
-  {id:'mw',n:'גל בינוני MWIR (מקורר)',r:'3–5 מיקרון',see:'הפרשי טמפרטורה ופליטה',f:'CSV של טמפרטורות; או תמונה בגווני אפור',ch:'temp',blur:.5,noise:.03,floor:2.5,w:[45,15,25,15]},
-  {id:'lw',n:'גל ארוך LWIR (לא מקורר)',r:'8–14 מיקרון',see:'הפרשי טמפרטורה ופליטה',f:'CSV של טמפרטורות; או תמונה בגווני אפור',ch:'temp',blur:1.1,noise:.07,floor:2.5,w:[45,15,25,15]}]}
+  {id:'mw',n:'גל בינוני MWIR (מקורר)',r:'3–5 מיקרון',see:'הבדלי חום בין השמיכה לסביבה',f:'CSV של טמפרטורות; או תמונה בגווני אפור',ch:'temp',blur:.5,noise:.03,floor:2.5,w:[45,15,25,15]},
+  {id:'lw',n:'גל ארוך LWIR (לא מקורר)',r:'8–14 מיקרון',see:'הבדלי חום בין השמיכה לסביבה',f:'CSV של טמפרטורות; או תמונה בגווני אפור',ch:'temp',blur:1.1,noise:.07,floor:2.5,w:[45,15,25,15]}]}
 ];
 const TYPES=GROUPS.flatMap(g=>g.types.map(t=>Object.assign(t,{g})));
-const MET=[['lum','בהירות וצבע'],['tex','מרקם'],['edge','קווי מתאר'],['anom','חריגות מהרקע']];
+const MET=[['lum','בהירות וצבע'],['tex','דוגמה ומרקם'],['edge','קו המתאר'],['anom','דמיון לסביבה']];
 const DEG=5; // contrast units per 1 degree C
 
 // ready-made searches: [Hebrew label, English query]
@@ -168,7 +168,7 @@ const SUG={
  day:[['רשת הסוואה בשטח','camouflage net field'],['רשת הסוואה במדבר','desert camouflage net'],['רשת הסוואה ביער','woodland camouflage net forest'],['רשת הסוואה בשלג','snow camouflage net winter'],['חליפת הסוואה (גילי)','ghillie suit hidden in grass'],['מסתור לצילום טבע','wildlife photography hide camouflage blind'],['מסתור לציידים','hunting blind camouflage']],
  dusk:[['נוף באור ירח','moonlight landscape'],['הסוואה בדמדומים','camouflage at dusk field'],['אדם בשדה בלילה','person in field at night low light']],
  iig:[['הסוואה דרך אמר"ל','camouflage through night vision green'],['רשת הסוואה באמר"ל','camouflage net night vision'],['השוואת בדים באמר"ל','camouflage fabric night vision comparison NIR'],['חליפת גילי באמר"ל','ghillie suit night vision']],
- iiw:[['זרחן לבן, שטח פתוח','white phosphor night vision field'],['הסוואה בזרחן לבן','camouflage white phosphor night vision'],['ירוק מול לבן','green vs white phosphor night vision comparison']],
+ iiw:[['תצוגה לבנה, שטח פתוח','white phosphor night vision field'],['הסוואה בתצוגה לבנה','camouflage white phosphor night vision'],['ירוק מול לבן','green vs white phosphor night vision comparison']],
  n850:[['השוואת בדים ב־IR','camouflage fabric infrared reflectance comparison'],['בד תואם NIR','NIR compliant fabric vs non compliant infrared photo'],['חיות בר בתאורת IR','infrared camera night wildlife'],['הסוואה בתאורת IR','camouflage under infrared illumination 850nm']],
  n940:[['מצלמת שביל בלילה','trail camera night infrared'],['אדם במצלמת שביל','trail camera night person camouflage'],['תאורת 940','940nm no glow trail camera night image']],
  sw:[['הסוואה ב־SWIR','SWIR camouflage detection image'],['בדים ב־SWIR','SWIR image fabric uniform comparison'],['צמחייה ב־SWIR','shortwave infrared vegetation image']],
@@ -208,15 +208,15 @@ const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(s[(n-1)>>1
 // material: rgb, nir, swir reflectance (0-1), temperature C at night
 const BGS={
  sand:{n:'חול פתוח',a:{c:[.72,.60,.43],nir:.55,swir:.62,T:14},b:{c:[.60,.48,.34],nir:.46,swir:.55,T:14.6},cov:.25,scale:46,tex:.10},
- scrub:{n:'בתה וסלעים',a:{c:[.56,.48,.36],nir:.42,swir:.48,T:13.5},b:{c:[.27,.33,.18],nir:.60,swir:.28,T:11.8},cov:.42,scale:30,tex:.2},
+ scrub:{n:'שיחים ואדמה',a:{c:[.56,.48,.36],nir:.42,swir:.48,T:13.5},b:{c:[.27,.33,.18],nir:.60,swir:.28,T:11.8},cov:.42,scale:30,tex:.2},
  rock:{n:'קרקע סלעית',a:{c:[.55,.52,.47],nir:.42,swir:.45,T:15.5},b:{c:[.38,.35,.31],nir:.32,swir:.38,T:13.2},cov:.45,scale:24,tex:.22},
  veg:{n:'צמחייה ירוקה',a:{c:[.30,.40,.18],nir:.58,swir:.26,T:11.5},b:{c:[.17,.25,.11],nir:.44,swir:.18,T:12.4},cov:.5,scale:20,tex:.28}};
 const PRODS={
- good:{n:'מוצר טוב: מותאם בכל התחומים',d:'דוגמה, החזרה וטמפרטורה קרובות לרקע.',match:.95,dn:.01,ds:.01,dT:.2,body:.3},
- therm:{n:'טוב ל־NIR, חלש בתרמי',d:'חום הגוף עובר דרך הבד ויוצר כתם חם.',match:.92,dn:.02,ds:.02,dT:1.2,body:6},
- visonly:{n:'טוב ביום, חלש ב־NIR',d:'הצבעים נכונים, אבל הצבען מחזיר יותר מדי NIR.',match:.9,dn:.28,ds:.2,flatN:.75,dT:.8,body:1.5},
- bad:{n:'מוצר גרוע: יריעה חלקה',d:'צבע אחיד, כמעט ללא החזרת NIR ובידוד גרוע.',flat:{c:[.24,.35,.42],nir:.14,swir:.12},match:0,dT:4,body:4},
- none:{n:'ביקורת: ללא שמיכה',d:'הסימון נמצא על רקע בלבד. הציון אמור להיות גבוה.',none:true}};
+ good:{n:'מוצר טוב בכל האמצעים',d:'הצבע, החזרת האור והטמפרטורה דומים לסביבה.',match:.95,dn:.01,ds:.01,dT:.2,body:.3},
+ therm:{n:'טוב באמר"ל, חלש בתרמי',d:'חום הגוף עובר דרך הבד ויוצר כתם חם.',match:.92,dn:.02,ds:.02,dT:1.2,body:6},
+ visonly:{n:'טוב ביום, חלש באמר"ל',d:'הצבעים מתאימים ביום, אבל הבד מחזיר יותר מדי אור תת־אדום ולכן נראה בהיר בלילה.',match:.9,dn:.28,ds:.2,flatN:.75,dT:.8,body:1.5},
+ bad:{n:'מוצר גרוע: יריעה חלקה',d:'צבע אחיד, נראית כהה באמר"ל, וחום הגוף עובר דרכה.',flat:{c:[.24,.35,.42],nir:.14,swir:.12},match:0,dT:4,body:4},
+ none:{n:'ללא שמיכה (לבדיקת הכלי)',d:'מסומן כאן שטח ריק, בלי שמיכה. הציון אמור להיות קרוב ל־100.',none:true}};
 function material(bg,w,h,seed,k0=1){ // per-pixel material maps
  const B=BGS[bg],n=w*h,m=fbm(w,h,B.scale*k0,4,seed),t=fbm(w,h,7,3,seed+50),z=fbm(w,h,170,2,seed+90);
  const s=Float32Array.from(m).sort(),th=s[Math.floor((1-B.cov)*(n-1))];
@@ -395,7 +395,7 @@ function thr(){const e=$('thr');const v=e?parseFloat(e.value):70;return Number.i
 $('grp').innerHTML=GROUPS.map(g=>`<option value="${g.id}">${esc(g.n)}</option>`).join('');
 $('bg').innerHTML=Object.entries(BGS).map(([k,b])=>`<option value="${k}">${esc(b.n)}</option>`).join('');$('bg').value='scrub';
 $('prod').innerHTML=Object.entries(PRODS).map(([k,b])=>`<option value="${k}">${esc(b.n)}</option>`).join('');
-$('wts').innerHTML=MET.map(([k,n],i)=>`<label style="margin:0;font-weight:400" for="w${i}">${n}</label><input type="number" min="0" max="100" id="w${i}">`).join('')+'<label style="margin:0" for="thr">סף מעבר (0–100)</label><input type="number" min="1" max="100" id="thr" value="70">';
+$('wts').innerHTML=MET.map(([k,n],i)=>`<label style="margin:0;font-weight:400" for="w${i}">${n}</label><input type="number" min="0" max="100" id="w${i}">`).join('')+'<label style="margin:0" for="thr">ציון עובר (0–100)</label><input type="number" min="1" max="100" id="thr" value="70">';
 function fillTypes(id){const g=GROUPS.find(g=>g.id===$('grp').value);$('typ').innerHTML=g.types.map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join('');if(typeof id==='string')$('typ').value=id;setSensor()}
 function setWeights(){st.w=[...st.S.w];st.w.forEach((v,i)=>$('w'+i).value=v)}
 function setSensor(){
@@ -405,7 +405,7 @@ function setSensor(){
 function load(){
  st.link=st.shot?st.shotLink:null;
  $('pinfo').textContent=PRODS[$('prod').value].d;
- if(st.src==='syn'){const o=synth($('bg').value,$('prod').value,st.S,st.seed);st.D=o.data;st.poly=o.poly;st.bgr=null;st.credit='תמונה מדומה';st.name=PRODS[$('prod').value].n}
+ if(st.src==='syn'){const o=synth($('bg').value,$('prod').value,st.S,st.seed);st.D=o.data;st.poly=o.poly;st.bgr=null;st.credit='תמונת הדמיה';st.name=PRODS[$('prod').value].n}
  else if(st.csv){st.D=st.S.ch==='temp'?st.csv:null;$('upmsg').textContent=st.D?'':'קובץ CSV מתאים רק לקבוצה התרמית. צריך לבחור אותה למעלה.'}
  else if(st.img)st.D=fromImage(st.img,st.S);
  else st.D=null;
@@ -433,20 +433,20 @@ function draw(){
  tip()}
 function tip(){
  document.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===st.tool);b.setAttribute('aria-pressed',b.dataset.t===st.tool)});
- $('tip').textContent={poly:'לחיצה מוסיפה נקודה סביב השמיכה. לסיום: לחיצה על הנקודה הראשונה או לחיצה כפולה.',rect:'גרירה מסמנת מלבן סביב השמיכה.',bgr:'רשות: גרירה מגבילה את ההשוואה לרקע מתאים, למשל בלי שמיים או כיתוב.'}[st.tool]}
+ $('tip').textContent={poly:'לוחצים סביב השמיכה, נקודה אחר נקודה. לסיום לוחצים שוב על הנקודה הראשונה, או לחיצה כפולה.',rect:'גוררים את העכבר כדי לסמן מלבן סביב השמיכה.',bgr:'לא חובה: גוררים מלבן סביב השטח שאליו רוצים להשוות, למשל בלי השמיים.'}[st.tool]}
 function why(k,r){const S=st.S,d=r.T.dL;
  if(k==='lum')return r.dT!==null?`השמיכה ${d>0?'חמה':'קרה'} מהסביבה ב־${Math.abs(r.dT).toFixed(1)}°C בממוצע.`:Math.abs(d)<S.floor?'הבהירות הממוצעת קרובה לסביבה.':`השמיכה ${d>0?'בהירה':'כהה'} מהסביבה הקרובה.`;
- if(k==='tex')return'גודל הכתמים והדוגמה לעומת הרקע.';
- if(k==='edge')return'עד כמה שפת השמיכה יוצרת קו נראה.';
- return'עד כמה הגוונים והמרקם נדירים ברקע הזה.'}
+ if(k==='tex')return'ציון נמוך: הכתמים והדוגמה לא דומים לסביבה.';
+ if(k==='edge')return'ציון נמוך: רואים בבירור את קצות השמיכה.';
+ return'ציון נמוך: יש בשמיכה גוונים או דוגמה שכמעט אין בסביבה.'}
 function showRes(){
  const r=st.res,e=$('res');
  if(!r||r.err){e.innerHTML='<h2>4. תוצאה</h2><p class="hint">'+esc(r?r.err:st.D?'צריך לסמן את השמיכה בתמונה כדי לקבל ציון.':'צריך לבחור תמונה.')+'</p>';return}
  const t=Math.round(r.total),ok=r.total>=thr();
- e.innerHTML=`<h2>4. תוצאה: ${esc(st.S.n)}</h2><div class="score"><div class="num ${cls(r.total)}">${t}</div><div><b class="${cls(r.total)}">${ok?'עובר את הסף':'לא עובר את הסף'}</b> <span class="hint">(${thr()} מתוך 100)</span><br>${r.m[r.worst].s<85?`המדד החלש ביותר: <b>${MET.find(m=>m[0]===r.worst)[1]}</b>`:'אין מדד שבולט לרעה'}</div></div>`+
- MET.map(([k,n])=>{const s=r.m[k].s;return`<div class="m"><div class="t"><span>${n}</span><span class="${cls(s)}">${Math.round(s)}</span></div><div class="bar ${cls(s)}"><i style="width:${s}%"></i></div><div class="hint">${esc(why(k,r))} נמדד ${r.m[k].v.toFixed(2)}, ברקע אופייני ${r.m[k].bg.toFixed(2)}.</div></div>`}).join('')+
+ e.innerHTML=`<h2>4. תוצאה: ${esc(st.S.n)}</h2><div class="score"><div class="num ${cls(r.total)}">${t}</div><div><b class="${cls(r.total)}">${ok?'עובר':'לא עובר'}</b> <span class="hint">(ציון עובר: ${thr()} מתוך 100)</span><br>${r.m[r.worst].s<85?`המדד החלש ביותר: <b>${MET.find(m=>m[0]===r.worst)[1]}</b>`:'כל המדדים טובים'}</div></div>`+
+ MET.map(([k,n])=>{const s=r.m[k].s;return`<div class="m"><div class="t"><span>${n}</span><span class="${cls(s)}">${Math.round(s)}</span></div><div class="bar ${cls(s)}"><i style="width:${s}%"></i></div><div class="hint">${esc(why(k,r))} ערך השמיכה ${r.m[k].v.toFixed(2)}, ערך רגיל בסביבה ${r.m[k].bg.toFixed(2)}.</div></div>`}).join('')+
  r.warn.map(x=>`<div class="warn">${esc(x)}</div>`).join('')+
- `<p class="hint" style="margin-bottom:0">הושווה ל־${r.places} מקומות אחרים ברקע באותה צורה. הציון תקף לאמצעי, לרקע ולתנאי הצילום האלה בלבד.</p>`}
+ `<p class="hint" style="margin-bottom:0">השמיכה הושוותה ל־${r.places} מקומות אחרים בתמונה, באותו גודל ובאותה צורה. הציון נכון רק לאמצעי, לרקע ולתנאי הצילום של התמונה הזאת.</p>`}
 function showCmp(){
  $('cmp').innerHTML=st.tests.length?`<table><thead><tr><th>שם</th><th>אמצעי</th><th>ציון</th>${MET.map(m=>`<th>${m[1]}</th>`).join('')}<th class="noprint"></th></tr></thead><tbody>`+st.tests.map((t,i)=>`<tr><td>${esc(t.name)}</td><td>${esc(t.sensor)}</td><td class="c ${cls(t.total)}">${Math.round(t.total)}</td>${t.s.map(v=>`<td>${Math.round(v)}</td>`).join('')}<td class="noprint"><button data-del="${i}" aria-label="מחיקת ${esc(t.name)}">מחיקה</button></td></tr>`).join('')+'</tbody></table>':'<p class="hint">הטבלה ריקה. אפשר להוסיף אליה את התוצאה הנוכחית.</p>'}
 
@@ -476,7 +476,7 @@ document.addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=
  if(f){e.preventDefault();bring(f,'תמונה שהודבקה')}
  else if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){say(NOIMG)}});
 $('pst').onclick=async()=>{let items;
- try{items=await navigator.clipboard.read()}catch{say('הדפדפן לא אישר גישה ללוח. אפשר ללחוץ Ctrl+V, או לשמור את התמונה ולבחור "העלאה".');return}
+ try{items=await navigator.clipboard.read()}catch{say('הדפדפן לא אישר גישה ללוח. אפשר ללחוץ Ctrl+V, או לשמור את התמונה ולבחור "מהמחשב שלי".');return}
  for(const i of items){const t=i.types.find(t=>t.startsWith('image/'));if(t)return bring(await i.getType(t),'תמונה שהודבקה')}
  say(NOIMG)};
 // Drag and drop: an item of this page's own lists, a file, or an image dragged from another site.
@@ -529,7 +529,7 @@ $('go').onclick=async()=>{const id=++webN,q=$('q').value.trim();if(!q)return;$('
    im.crossOrigin='anonymous';im.src=I.thumburl;im.alt='';b.append(im,nm.slice(0,45));
    b.onclick=async()=>{try{await im.decode();useImage(im,nm,`${nm} | ${txt('Artist')||'יוצר לא ידוע'} | ${txt('LicenseShortName')||'רישיון לא ידוע'} | Wikimedia Commons`)}catch{$('webmsg').textContent='התמונה לא נטענה. אפשר לנסות תמונה אחרת.'}};
    $('thumbs').append(b)}
- }catch{if(id===webN)$('webmsg').innerHTML=`החיפוש נכשל: אין חיבור לאינטרנט, או שהאתר מגביל כרגע את מספר הבקשות. אפשר לנסות שוב בעוד דקה, או <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/w/index.php?ns6=1&search=${encodeURIComponent(q)}">לחפש באתר עצמו</a>, להוריד תמונה ולבחור "העלאה".`}};
+ }catch{if(id===webN)$('webmsg').innerHTML=`החיפוש נכשל: אין חיבור לאינטרנט, או שהאתר מגביל כרגע את מספר הבקשות. אפשר לנסות שוב בעוד דקה, או <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/w/index.php?ns6=1&search=${encodeURIComponent(q)}">לחפש באתר עצמו</a>, להוריד תמונה ולבחור "מהמחשב שלי".`}};
 $('q').onkeydown=e=>{if(e.key==='Enter'&&navigator.onLine)$('ggl').click()};
 
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.tool=b.dataset.t;st.draft=null;draw()});
@@ -560,7 +560,7 @@ $('prt').onclick=()=>window.print();
 async function matrix(bg,seeds,step){const out={};for(const p in PRODS){out[p]={};for(const S of TYPES){const v=[];for(let s=1;s<=seeds;s++){const o=synth(bg,p,S,s*17),r=evaluate(o.data,o.poly,S,S.w);if(!r.err)v.push(r.total)}out[p][S.id]=v;if(step)await step()}}return out}
 $('mx').onclick=async()=>{const b=$('mx'),bg=$('bg').value;let k=0;const N=TYPES.length*Object.keys(PRODS).length;b.disabled=true;
  const m=await matrix(bg,4,()=>{b.textContent=`מחשב ${++k} מתוך ${N}…`;return new Promise(r=>setTimeout(r))});
- b.disabled=false;b.textContent='חישוב המטריצה';
+ b.disabled=false;b.textContent='חישוב הטבלה';
  $('mxo').innerHTML=`<p class="hint">רקע: ${esc(BGS[bg].n)}</p><table><thead><tr><th>מוצר</th>${TYPES.map(t=>`<th>${esc(t.n)}</th>`).join('')}</tr></thead><tbody>`+Object.entries(m).map(([p,o])=>`<tr><td>${esc(PRODS[p].n)}</td>${TYPES.map(t=>{const v=o[t.id];if(!v.length)return'<td>–</td>';const a=v.reduce((x,y)=>x+y,0)/v.length;return`<td class="c ${cls(a)}">${Math.round(a)} <small>(${Math.round(Math.min(...v))}–${Math.round(Math.max(...v))})</small></td>`}).join('')}</tr>`).join('')+'</tbody></table>'};
 showCmp();fillTypes();setSrc('syn');
 </script>
