@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>בדיקת איכות הסוואה – V2</title>
+<title>CamoSpectra – הערכת איכות הסוואה – V3</title>
 <style>
 :root{--primary:#2563eb;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#5b6b82;--border:#dbe2ea;--good:#15803d;--mid:#b45309;--bad:#b91c1c}
 *{box-sizing:border-box}
@@ -12,6 +12,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;back
 header{margin-bottom:16px}
 h1{margin:0 0 4px;font-size:1.6rem}
 header p{margin:0;color:var(--muted)}
+header .sub{color:var(--text);font-weight:600;margin-bottom:4px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 @media(min-width:900px){.grid{grid-template-columns:350px minmax(0,1fr)}}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -54,7 +55,8 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
 <body>
 <div class="container">
 <header>
-<h1>בדיקת איכות הסוואה</h1>
+<h1><bdi>CamoSpectra</bdi></h1>
+<p class="sub">מערכת להערכת איכות הסוואה רב־תחומית</p>
 <p>מודד עד כמה השמיכה בולטת ביחס לשונות הטבעית של הרקע. התמונות מעובדות במחשב שלך ואינן נשלחות לשום מקום.</p>
 </header>
 <div class="grid">
@@ -471,7 +473,7 @@ $('cmp').onclick=e=>{const i=e.target.dataset.del;if(i!==undefined){st.tests.spl
 $('csv').onclick=()=>{if(!st.tests.length)return;
  const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
  const rows=[['שם','אמצעי','מקור','ציון',...MET.map(m=>m[1]),'משקלים'],...st.tests.map(t=>[t.name,t.sensor,t.src,t.total.toFixed(1),...t.s.map(v=>v.toFixed(1)),t.w.join('/')])];
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='hasvaa.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='CamoSpectra.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('prt').onclick=()=>window.print();
 async function matrix(bg,seeds,step){const out={};for(const p in PRODS){out[p]={};for(const S of TYPES){const v=[];for(let s=1;s<=seeds;s++){const o=synth(bg,p,S,s*17),r=evaluate(o.data,o.poly,S,S.w);if(!r.err)v.push(r.total)}out[p][S.id]=v;if(step)await step()}}return out}
 $('mx').onclick=async()=>{const b=$('mx'),bg=$('bg').value;let k=0;const N=TYPES.length*Object.keys(PRODS).length;b.disabled=true;
