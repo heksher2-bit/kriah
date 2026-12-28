@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CamoSpectra – הערכת איכות הסוואה – V6</title>
+<title>CamoSpectra – הערכת איכות הסוואה – V7</title>
 <style>
 :root{--primary:#2563eb;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#5b6b82;--border:#dbe2ea;--good:#15803d;--mid:#b45309;--bad:#b91c1c}
 *{box-sizing:border-box}
@@ -50,6 +50,7 @@ td.c small{font-weight:400;color:var(--muted)}
 .wt{display:grid;grid-template-columns:1fr 74px;gap:6px 10px;align-items:center;font-size:.88rem;margin-top:8px}
 summary{cursor:pointer;font-weight:600;font-size:.92rem}
 [hidden]{display:none!important}
+body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
 @media print{body{padding:0;background:#fff}.noprint{display:none!important}.grid{display:block}.card{border:0;break-inside:avoid}}
 </style>
 </head>
@@ -89,7 +90,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
    <input type="text" id="q" dir="ltr">
    <p class="row"><button class="main" id="ggl">חיפוש בגוגל</button><button id="go">חיפוש ב־Wikimedia</button></p>
    <label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="cc"> בגוגל: רק תמונות ברישיון Creative Commons</label>
-   <div class="info"><b>איך מביאים תמונה מגוגל:</b><br>1. גוגל נפתח בלשונית חדשה. לוחצים שם על תמונה כדי להגדיל אותה.<br>2. לחיצה ימנית על התמונה, ואז "העתקת תמונה".<br>3. חוזרים לכאן ולוחצים Ctrl+V או על הכפתור.<p class="row" style="margin:8px 0 0"><button id="pst">הדבקת תמונה</button></p></div>
+   <div class="info"><b>איך מביאים תמונה מגוגל:</b><br>1. גוגל נפתח בלשונית חדשה. לוחצים שם על תמונה כדי להגדיל אותה.<br>2. לחיצה ימנית על התמונה, ואז "העתקת תמונה".<br>3. חוזרים לכאן ולוחצים Ctrl+V או על הכפתור.<br>אפשר גם לגרור את התמונה לחלון הזה. התמונה החדשה מחליפה את הקודמת.<p class="row" style="margin:8px 0 0"><button id="pst">הדבקת תמונה</button></p></div>
    <p class="hint">מילות החיפוש נשלחות לאתר שבו מחפשים. תמונות מגוגל מוגנות לרוב בזכויות יוצרים: לפני פרסום או הפצה צריך לבדוק את הרישיון.</p>
    <div id="webmsg" class="hint" role="status"></div>
    <div class="thumbs" id="thumbs"></div>
@@ -116,6 +117,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
    <button id="clr">ניקוי סימון</button>
    <label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="heat"> מפת בולטות</label>
   </div>
+  <div class="warn" id="msg" role="status" style="margin:0 0 10px" hidden></div>
   <canvas id="cv" width="480" height="320" aria-label="התמונה הנבדקת"></canvas>
   <p class="hint" id="tip" style="margin:8px 0 0"></p>
   <p class="hint" id="credit" style="margin:4px 0 0"></p>
@@ -455,11 +457,12 @@ MET.forEach((m,i)=>$('w'+i).oninput=e=>{st.w[i]=clamp(parseFloat(e.target.value)
 $('thr').oninput=()=>{showRes();showCmp()};
 $('wreset').onclick=()=>{setWeights();$('thr').value=70;run();showCmp()};
 $('srcTabs').onclick=e=>{const s=e.target.dataset.s;if(s&&s!==st.src)setSrc(s)};
-function setSrc(s){st.src=s;document.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);$('src-'+b.dataset.s).hidden=b.dataset.s!==s});
+function setSrc(s){say('');st.src=s;document.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);$('src-'+b.dataset.s).hidden=b.dataset.s!==s});
  st.img=st.csv=st.poly=st.bgr=st.shot=null;st.name='';$('file').value='';$('upmsg').textContent='';load()}
-function useImage(img,name,credit){st.shot=null;st.img=img;st.csv=null;st.poly=st.bgr=null;st.name=name;st.credit=credit;load()}
+function useImage(img,name,credit){say('');dropN++;st.shot=null;st.img=img;st.csv=null;st.poly=st.bgr=null;st.name=name;st.credit=credit;load()}
+function say(t){$('msg').textContent=t;$('msg').hidden=!t}
 async function loadFile(f,name){
- const say=t=>{$('upmsg').textContent=t;$('webmsg').textContent=t};say('');
+ say('');
  try{
   if(/\.csv$/i.test(f.name||'')||f.type==='text/csv'){const d=fromCSV(await f.text());st.csv=d;st.img=st.shot=null;st.poly=st.bgr=null;st.name=st.credit=name;load();return}
   const img=new Image(),u=URL.createObjectURL(f);img.src=u;
@@ -471,20 +474,46 @@ const NOIMG='לא נמצאה תמונה בהדבקה. בגוגל צריך לבח
 function bring(f,name){if(st.src!=='web'&&st.src!=='up')setSrc('up');loadFile(f,name)}
 document.addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));
  if(f){e.preventDefault();bring(f,'תמונה שהודבקה')}
- else if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){$('webmsg').textContent=$('upmsg').textContent=NOIMG}});
+ else if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){say(NOIMG)}});
 $('pst').onclick=async()=>{let items;
- try{items=await navigator.clipboard.read()}catch{$('webmsg').textContent='הדפדפן לא אישר גישה ללוח. אפשר ללחוץ Ctrl+V, או לשמור את התמונה ולבחור "העלאה".';return}
+ try{items=await navigator.clipboard.read()}catch{say('הדפדפן לא אישר גישה ללוח. אפשר ללחוץ Ctrl+V, או לשמור את התמונה ולבחור "העלאה".');return}
  for(const i of items){const t=i.types.find(t=>t.startsWith('image/'));if(t)return bring(await i.getType(t),'תמונה שהודבקה')}
- $('webmsg').textContent=NOIMG};
-document.addEventListener('dragover',e=>e.preventDefault());
-document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)bring(f,f.name||'תמונה שנגררה');else $('webmsg').textContent=$('upmsg').textContent='הגרירה לא העבירה את התמונה עצמה. אפשר להעתיק אותה ולהדביק כאן.'});
+ say(NOIMG)};
+// Drag and drop: an item of this page's own lists, a file, or an image dragged from another site.
+let inner=null,dropN=0;
+document.addEventListener('dragstart',e=>{const b=e.target.closest&&e.target.closest('.thumbs button');inner=b||null});
+document.addEventListener('dragend',()=>{inner=null;document.body.classList.remove('drag')});
+document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
+function dragged(dt){ // candidate addresses, best first
+ const out=[],h=dt.getData('text/html'),add=u=>{if(/^(https?:|data:image\/)/i.test(u||'')&&!out.includes(u))out.push(u)};
+ const full=u=>{try{add(new URL(u).searchParams.get('imgurl'))}catch{}};
+ const uris=(dt.getData('text/uri-list')||dt.getData('text/plain')).split(/\r?\n/).filter(u=>u&&u[0]!=='#');
+ uris.forEach(full);
+ if(h){const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('a[href]').forEach(a=>full(a.getAttribute('href')));d.querySelectorAll('img').forEach(i=>add(i.getAttribute('src')))}
+ uris.forEach(add);return out}
+function fetchImage(u){return new Promise((ok,no)=>{const i=new Image(),t=setTimeout(()=>{i.src='';no()},8000);
+ if(!u.startsWith('data:'))i.crossOrigin='anonymous';
+ i.onload=()=>{clearTimeout(t);i.naturalWidth>1?ok(i):no()};i.onerror=()=>{clearTimeout(t);no()};i.src=u})}
+document.addEventListener('drop',async e=>{e.preventDefault();document.body.classList.remove('drag');
+ const own=inner,id=++dropN;inner=null;if(own)return own.click();
+ const f=e.dataTransfer.files[0],L=dragged(e.dataTransfer);
+ if(f)return bring(f,f.name||'תמונה שנגררה');
+ if(L.length)say('טוען את התמונה…');
+ for(const u of L){let i;try{i=await fetchImage(u)}catch{continue}
+  if(id!==dropN)return;
+  if(st.src!=='web'&&st.src!=='up')setSrc('up');
+  useImage(i,'תמונה שנגררה','תמונה שנגררה מהרשת');
+  if(Math.max(i.naturalWidth,i.naturalHeight)<400)say(`האתר העביר רק תמונה מוקטנת (${i.naturalWidth}×${i.naturalHeight}), ולכן הציון פחות מדויק. לתוצאה טובה יותר: לחיצה ימנית על התמונה הגדולה, "העתקת תמונה", ואז Ctrl+V כאן.`);
+  return}
+ if(id===dropN)say('האתר שממנו נגררה התמונה חוסם את העברתה. במקום זה: לחיצה ימנית על התמונה, "העתקת תמונה", ואז Ctrl+V כאן.')});
 $('sug').onchange=()=>{$('q').value=$('sug').value};
 const net=()=>{const off=!navigator.onLine;$('off').hidden=!off;$('ggl').disabled=$('go').disabled=off};
 window.addEventListener('online',net);window.addEventListener('offline',net);net();
 $('offlib').onclick=()=>setSrc('lib');
 $('ggl').onclick=()=>{const q=$('q').value.trim();if(q)window.open('https://www.google.com/search?'+new URLSearchParams({udm:2,q,...($('cc').checked?{tbs:'il:cl'}:{})}),'_blank','noopener')};
 LIB.forEach(b=>{const e=document.createElement('button'),im=new Image(),S=TYPES.find(t=>t.id===b.s);im.src=b.d;im.alt='';e.append(im,b.n,document.createElement('br'),S.g.n.split(' (')[0]);
- e.onclick=async()=>{await im.decode();if(st.src!=='lib')return;
+ e.onclick=async()=>{await im.decode();if(st.src!=='lib')return;say('');dropN++;
   st.img=im;st.csv=null;st.poly=b.p.map(q=>[...q]);st.bgr=b.r&&[...b.r];st.name=b.n;st.shot=S;st.shotLink=b.u;st.credit=`${b.n} | צילום: ${b.by} | ${b.lic} | Wikimedia Commons`;
   $('grp').value=S.g.id;fillTypes(S.id)};
  $('lib').append(e)});
