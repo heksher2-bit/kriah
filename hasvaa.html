@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בדיקת איכות הסוואה – V1</title>
+<style>
+:root{--primary:#2563eb;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#5b6b82;--border:#dbe2ea;--good:#15803d;--mid:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:18px;line-height:1.45}
+.container{max-width:1200px;margin:0 auto}
+header{margin-bottom:16px}
+h1{margin:0 0 4px;font-size:1.6rem}
+header p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:350px minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;min-width:0}
+h2{font-size:1.02rem;margin:0 0 10px}
+label{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
+select,input[type=text],input[type=number]{width:100%;padding:8px;border:1px solid var(--border);border-radius:7px;font:inherit;font-size:.92rem;background:#fff;color:inherit}
+button{font:inherit;font-size:.9rem;border:1px solid var(--border);background:#f1f5f9;color:var(--text);border-radius:7px;padding:7px 12px;cursor:pointer}
+button:hover{background:#e2e8f0}
+button.on,button.main{background:var(--primary);color:#fff;border-color:var(--primary)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{color:var(--muted);font-size:.84rem}
+.info{background:#f1f5f9;border-radius:8px;padding:10px 12px;font-size:.86rem;margin-top:10px}
+.info b{font-weight:600}
+canvas{display:block;width:100%;height:auto;border-radius:8px;background:#0f172a;touch-action:none;cursor:crosshair}
+.score{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.num{font-size:3.2rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.good{color:var(--good)}.mid{color:var(--mid)}.bad{color:var(--bad)}
+.m{margin-top:12px}
+.m .t{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;font-weight:600}
+.m .bar{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;margin:4px 0}
+.m .bar i{display:block;height:100%;border-radius:4px;background:currentColor}
+.warn{background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:9px 12px;font-size:.87rem;margin-top:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--border);padding:7px 8px;text-align:right;vertical-align:middle}
+th{font-weight:600}
+td.c{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+td.c small{font-weight:400;color:var(--muted)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.thumbs button{padding:4px;text-align:right;font-size:.74rem;overflow:hidden}
+.thumbs img{width:100%;height:84px;object-fit:cover;border-radius:5px;display:block;margin-bottom:3px}
+.wt{display:grid;grid-template-columns:1fr 74px;gap:6px 10px;align-items:center;font-size:.88rem;margin-top:8px}
+summary{cursor:pointer;font-weight:600;font-size:.92rem}
+[hidden]{display:none!important}
+@media print{body{padding:0;background:#fff}.noprint{display:none!important}.grid{display:block}.card{border:0;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>בדיקת איכות הסוואה</h1>
+<p>מודד עד כמה השמיכה בולטת ביחס לשונות הטבעית של הרקע. התמונות מעובדות במחשב שלך ואינן נשלחות לשום מקום.</p>
+</header>
+<div class="grid">
+<div class="col noprint">
+ <section class="card">
+  <h2>1. אמצעי התצפית</h2>
+  <label for="grp">קבוצה</label><select id="grp"></select>
+  <label for="typ">סוג</label><select id="typ"></select>
+  <div class="info" id="sinfo"></div>
+ </section>
+ <section class="card">
+  <h2>2. מקור התמונה</h2>
+  <div class="row" id="srcTabs"><button data-s="syn">מדומה</button><button data-s="web">מהרשת</button><button data-s="up">העלאה</button></div>
+  <div id="src-syn">
+   <label for="bg">רקע</label><select id="bg"></select>
+   <label for="prod">מוצר מדומה</label><select id="prod"></select>
+   <p class="hint" id="pinfo"></p>
+   <button id="reseed">סצנה חדשה</button>
+  </div>
+  <div id="src-web" hidden>
+   <label for="q">חיפוש ב־Wikimedia Commons (באנגלית)</label>
+   <input type="text" id="q" dir="ltr">
+   <p class="row"><button class="main" id="go">חיפוש</button><span class="hint">מילות החיפוש נשלחות ל־Wikimedia.</span></p>
+   <div id="webmsg" class="hint" role="status"></div>
+   <div class="thumbs" id="thumbs"></div>
+  </div>
+  <div id="src-up" hidden>
+   <label for="file">תמונה (JPG, PNG, WebP) או טבלת טמפרטורות (CSV)</label>
+   <input type="file" id="file" accept="image/*,.csv,text/csv">
+   <p class="hint">CSV: שורה לכל שורת פיקסלים, ערכים במעלות צלזיוס. מתאים לקבוצה התרמית.</p>
+   <div id="upmsg" class="hint" role="status"></div>
+  </div>
+ </section>
+ <section class="card">
+  <details><summary>משקלים וסף מעבר</summary>
+  <div class="wt" id="wts"></div>
+  <p class="hint">ערכי הפתיחה הם הערכה, ועדיין לא כוילו מול צופים אנושיים.</p>
+  <button id="wreset">חזרה לברירת המחדל</button></details>
+ </section>
+</div>
+<div class="col">
+ <section class="card">
+  <h2>3. סימון השמיכה</h2>
+  <div class="row noprint" style="margin-bottom:10px">
+   <button data-t="poly">מצולע</button><button data-t="rect">מלבן</button><button data-t="bgr">תחום רקע</button>
+   <button id="clr">ניקוי סימון</button>
+   <label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="heat"> מפת בולטות</label>
+  </div>
+  <canvas id="cv" width="480" height="320" aria-label="התמונה הנבדקת"></canvas>
+  <p class="hint" id="tip" style="margin:8px 0 0"></p>
+  <p class="hint" id="credit" style="margin:4px 0 0"></p>
+ </section>
+ <section class="card" id="res" aria-live="polite"></section>
+ <section class="card">
+  <h2>השוואה בין בדיקות</h2>
+  <div class="row noprint"><input type="text" id="name" placeholder="שם המוצר / הבדיקה" style="flex:1;min-width:150px;width:auto"><button class="main" id="add">הוספה לטבלה</button><button id="csv">ייצוא CSV</button><button id="prt">הדפסה / PDF</button></div>
+  <div class="scroll" id="cmp" style="margin-top:10px"></div>
+ </section>
+ <section class="card">
+  <h2>מטריצת מוצרים מדומים</h2>
+  <p class="hint" style="margin-top:0">כל מוצר מדומה מול כל אמצעי, ברקע שנבחר. ממוצע של 4 סצנות, ובסוגריים הטווח.</p>
+  <button class="noprint" id="mx">חישוב המטריצה</button>
+  <div class="scroll" id="mxo" style="margin-top:10px"></div>
+ </section>
+</div>
+</div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ---------- sensors ---------- */
+// ch: vis (colour) | lum | nir | swir | temp.  floor: smallest contrast (0-100 scale) treated as noticeable.
+const GROUPS=[
+ {id:'eye',n:'ללא אמצעי (עין / מצלמה רגילה)',types:[
+  {id:'day',n:'אור יום, צבע',r:'0.4–0.7 מיקרון',see:'צבע ובהירות',f:'JPG או PNG ממצלמה רגילה',ch:'vis',blur:0,noise:.6,floor:2.3,w:[35,25,25,15],q:'camouflage net field'},
+  {id:'dusk',n:'לילה, עין בלתי מזוינת',r:'0.4–0.7 מיקרון, אור חלש',see:'בהירות בלבד, כמעט בלי צבע ופרטים',f:'JPG או PNG בחשיפה ידנית',ch:'lum',blur:2.2,noise:1.2,gain:.5,floor:3,w:[45,10,30,15],q:'moonlight landscape'}]},
+ {id:'nir',n:'מגבר אור ותת־אדום קרוב (NIR)',types:[
+  {id:'iig',n:'אמר"ל, זרחן ירוק',r:'0.5–0.9 מיקרון',see:'אור כוכבים וירח מוחזר, בעיקר NIR',f:'צילום דרך העינית, JPG או PNG',ch:'nir',mix:.35,blur:.9,noise:2.2,tint:[.35,1,.4],floor:2.5,w:[35,25,25,15],q:'night vision device view green'},
+  {id:'iiw',n:'אמר"ל, זרחן לבן',r:'0.5–0.9 מיקרון',see:'אור כוכבים וירח מוחזר, בעיקר NIR',f:'צילום דרך העינית, JPG או PNG',ch:'nir',mix:.35,blur:.7,noise:1.7,tint:[.85,.95,1],floor:2.3,w:[35,25,25,15],q:'white phosphor night vision'},
+  {id:'n850',n:'מצלמה עם תאורת 850 ננומטר',r:'0.85 מיקרון',see:'החזרה וברק מתאורת המצלמה',f:'תמונה ממצלמת אבטחה, רצוי PNG',ch:'nir',mix:0,blur:.5,noise:1.2,spot:.25,floor:2.3,w:[35,25,25,15],q:'infrared camera night wildlife'},
+  {id:'n940',n:'מצלמה עם תאורת 940 ננומטר',r:'0.94 מיקרון',see:'החזרה, בתאורה חלשה יותר',f:'תמונה ממצלמת אבטחה או שביל',ch:'nir',mix:0,blur:.7,noise:2.4,spot:.35,floor:2.8,w:[35,25,25,15],q:'trail camera night'}]},
+ {id:'swir',n:'תת־אדום קצר (SWIR)',types:[
+  {id:'sw',n:'מצלמת InGaAs',r:'0.9–1.7 מיקרון',see:'החזרה, רגיש מאוד ללחות בבד ובצמחייה',f:'PNG או TIFF שהומר ל־PNG',ch:'swir',blur:.6,noise:1.2,floor:2.3,w:[35,25,25,15],q:'shortwave infrared image'}]},
+ {id:'thermal',n:'תרמי',types:[
+  {id:'mw',n:'גל בינוני MWIR (מקורר)',r:'3–5 מיקרון',see:'הפרשי טמפרטורה ופליטה',f:'CSV של טמפרטורות; או תמונה בגווני אפור',ch:'temp',blur:.5,noise:.03,floor:2.5,w:[45,15,25,15],q:'thermal image infrared landscape'},
+  {id:'lw',n:'גל ארוך LWIR (לא מקורר)',r:'8–14 מיקרון',see:'הפרשי טמפרטורה ופליטה',f:'CSV של טמפרטורות; או תמונה בגווני אפור',ch:'temp',blur:1.1,noise:.07,floor:2.5,w:[45,15,25,15],q:'thermography outdoor'}]}
+];
+const TYPES=GROUPS.flatMap(g=>g.types.map(t=>Object.assign(t,{g})));
+const MET=[['lum','בהירות וצבע'],['tex','מרקם'],['edge','קווי מתאר'],['anom','חריגות מהרקע']];
+const DEG=5; // contrast units per 1 degree C
+
+/* ---------- maths helpers ---------- */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.28318*r())}
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+function blur(src,w,h,s){
+ if(s<=0)return src.slice();
+ const R=Math.ceil(s*2.6),k=[];let sum=0;
+ for(let i=-R;i<=R;i++){const v=Math.exp(-i*i/(2*s*s));k.push(v);sum+=v}
+ const t=new Float32Array(w*h),o=new Float32Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0;for(let i=-R;i<=R;i++)a+=k[i+R]*src[y*w+clamp(x+i,0,w-1)];t[y*w+x]=a/sum}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0;for(let i=-R;i<=R;i++)a+=k[i+R]*t[clamp(y+i,0,h-1)*w+x];o[y*w+x]=a/sum}
+ return o}
+function fbm(w,h,scale,oct,seed){
+ const o=new Float32Array(w*h);let amp=1,tot=0;
+ for(let q=0;q<oct;q++){
+  const r=rng(seed*131+q*977+7),cell=scale/2**q,gw=Math.ceil(w/cell)+3,gh=Math.ceil(h/cell)+3,g=new Float32Array(gw*gh);
+  for(let i=0;i<g.length;i++)g[i]=r();
+  for(let y=0;y<h;y++){const fy=y/cell,iy=fy|0,ty=fy-iy,sy=ty*ty*(3-2*ty);
+   for(let x=0;x<w;x++){const fx=x/cell,ix=fx|0,tx=fx-ix,sx=tx*tx*(3-2*tx),p=iy*gw+ix;
+    o[y*w+x]+=amp*((g[p]*(1-sx)+g[p+1]*sx)*(1-sy)+(g[p+gw]*(1-sx)+g[p+gw+1]*sx)*sy)}}
+  tot+=amp;amp*=.55}
+ for(let i=0;i<o.length;i++)o[i]/=tot;return o}
+const lin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+function lab(r,g,b){r=lin(r);g=lin(g);b=lin(b);
+ const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+ const x=f((.4124*r+.3576*g+.1805*b)/.9505),y=f(.2126*r+.7152*g+.0722*b),z=f((.0193*r+.1192*g+.9505*b)/1.089);
+ return[116*y-16,500*(x-y),200*(y-z)]}
+const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(s[(n-1)>>1]+s[n>>1])/2:0};
+
+/* ---------- synthetic scenes ---------- */
+// material: rgb, nir, swir reflectance (0-1), temperature C at night
+const BGS={
+ sand:{n:'חול פתוח',a:{c:[.72,.60,.43],nir:.55,swir:.62,T:14},b:{c:[.60,.48,.34],nir:.46,swir:.55,T:14.6},cov:.25,scale:46,tex:.10},
+ scrub:{n:'בתה וסלעים',a:{c:[.56,.48,.36],nir:.42,swir:.48,T:13.5},b:{c:[.27,.33,.18],nir:.60,swir:.28,T:11.8},cov:.42,scale:30,tex:.2},
+ rock:{n:'קרקע סלעית',a:{c:[.55,.52,.47],nir:.42,swir:.45,T:15.5},b:{c:[.38,.35,.31],nir:.32,swir:.38,T:13.2},cov:.45,scale:24,tex:.22},
+ veg:{n:'צמחייה ירוקה',a:{c:[.30,.40,.18],nir:.58,swir:.26,T:11.5},b:{c:[.17,.25,.11],nir:.44,swir:.18,T:12.4},cov:.5,scale:20,tex:.28}};
+const PRODS={
+ good:{n:'מוצר טוב: מותאם בכל התחומים',d:'דוגמה, החזרה וטמפרטורה קרובות לרקע.',match:.95,dn:.01,ds:.01,dT:.2,body:.3},
+ therm:{n:'טוב ל־NIR, חלש בתרמי',d:'חום הגוף עובר דרך הבד ויוצר כתם חם.',match:.92,dn:.02,ds:.02,dT:1.2,body:6},
+ visonly:{n:'טוב ביום, חלש ב־NIR',d:'הצבעים נכונים, אבל הצבען מחזיר יותר מדי NIR.',match:.9,dn:.28,ds:.2,flatN:.75,dT:.8,body:1.5},
+ bad:{n:'מוצר גרוע: יריעה חלקה',d:'צבע אחיד, כמעט ללא החזרת NIR ובידוד גרוע.',flat:{c:[.24,.35,.42],nir:.14,swir:.12},match:0,dT:4,body:4},
+ none:{n:'ביקורת: ללא שמיכה',d:'הסימון נמצא על רקע בלבד. הציון אמור להיות גבוה.',none:true}};
+function material(bg,w,h,seed,k0=1){ // per-pixel material maps
+ const B=BGS[bg],n=w*h,m=fbm(w,h,B.scale*k0,4,seed),t=fbm(w,h,7,3,seed+50),z=fbm(w,h,170,2,seed+90);
+ const s=Float32Array.from(m).sort(),th=s[Math.floor((1-B.cov)*(n-1))];
+ const o={r:new Float32Array(n),g:new Float32Array(n),b:new Float32Array(n),nir:new Float32Array(n),swir:new Float32Array(n),T:new Float32Array(n)};
+ for(let i=0;i<n;i++){
+  const k=1/(1+Math.exp(-(m[i]-th)*45)),sh=1+B.tex*2.2*(t[i]-.5)+.22*(z[i]-.5),L=(p)=>B.a[p]*(1-k)+B.b[p]*k;
+  o.r[i]=(B.a.c[0]*(1-k)+B.b.c[0]*k)*sh;o.g[i]=(B.a.c[1]*(1-k)+B.b.c[1]*k)*sh;o.b[i]=(B.a.c[2]*(1-k)+B.b.c[2]*k)*sh;
+  o.nir[i]=L('nir')*sh;o.swir[i]=L('swir')*sh;o.T[i]=L('T')+2.2*(t[i]-.5)+1.2*(z[i]-.5)}
+ return o}
+function blanketPoly(w,h,seed){
+ const r=rng(seed*7+3),cx=w*(.36+.28*r()),cy=h*(.42+.2*r()),a=w*.125,b=h*.13,rot=(r()-.5)*.8,p=[];
+ for(let i=0;i<14;i++){const t=i/14*2*Math.PI,q=.88+.2*r(),e=.65,c=Math.cos(t),s=Math.sin(t);
+  const x=a*Math.sign(c)*Math.abs(c)**e*q,y=b*Math.sign(s)*Math.abs(s)**e*q;
+  p.push([cx+x*Math.cos(rot)-y*Math.sin(rot),cy+x*Math.sin(rot)+y*Math.cos(rot)])}
+ return p}
+function rasterPoly(p,w,h){
+ const m=new Uint8Array(w*h);
+ for(let y=0;y<h;y++){const xs=[];
+  for(let i=0,j=p.length-1;i<p.length;j=i++){const[x1,y1]=p[i],[x2,y2]=p[j],Y=y+.5;if((y1>Y)!==(y2>Y))xs.push(x1+(Y-y1)*(x2-x1)/(y2-y1))}
+  xs.sort((a,b)=>a-b);
+  for(let k=0;k+1<xs.length;k+=2)for(let x=Math.max(0,Math.ceil(xs[k]-.5));x<w&&x+.5<=xs[k+1];x++)m[y*w+x]=1}
+ return m}
+const CACHE=new Map();
+function synth(bg,prod,S,seed,w=480,h=320){
+ const key=[bg,prod,seed,w,h].join();let o=CACHE.get(key);
+ if(!o){o=scene(bg,prod,seed,w,h);if(CACHE.size>5)CACHE.delete(CACHE.keys().next().value);CACHE.set(key,o)}
+ return{data:sense(o.M,S,w,h,seed),poly:o.poly}}
+function scene(bg,prod,seed,w,h){
+ const M=material(bg,w,h,seed),P=PRODS[prod],poly=blanketPoly(w,h,seed),n=w*h;
+ if(!P.none){
+  const mk=rasterPoly(poly,w,h),K=material(bg,w,h,seed+4000,.5),wr=fbm(w,h,26,3,seed+300);
+  let mean={};for(const c in M){let s=0;for(let i=0;i<n;i++)s+=M[c][i];mean[c]=s/n}
+  let cx=0,cy=0;for(const q of poly){cx+=q[0]/poly.length;cy+=q[1]/poly.length}
+  for(let i=0;i<n;i++)if(mk[i]){
+   const f=1+.16*(wr[i]-.5),x=i%w,y=(i/w)|0,heat=Math.exp(-(((x-cx)/(w*.07))**2+((y-cy)/(h*.055))**2));
+   if(P.flat){M.r[i]=P.flat.c[0]*f;M.g[i]=P.flat.c[1]*f;M.b[i]=P.flat.c[2]*f;M.nir[i]=P.flat.nir*f;M.swir[i]=P.flat.swir*f;M.T[i]=mean.T+P.dT+P.body*heat+.6*(wr[i]-.5)}
+   else{const q=P.match,fl=P.flatN||0;
+    for(const c of['r','g','b'])M[c][i]=(K[c][i]*q+mean[c]*(1-q))*f;
+    M.nir[i]=(K.nir[i]*(1-fl)+mean.nir*fl+P.dn)*f;M.swir[i]=(K.swir[i]*(1-fl)+mean.swir*fl+P.ds)*f;
+    M.T[i]=K.T[i]*q+mean.T*(1-q)+P.dT+P.body*heat}}}
+ return{M,poly}}
+function sense(M,S,w,h,seed){
+ const n=w*h,r=rng(seed+S.id.charCodeAt(1)*99),D={w,h,L:new Float32Array(n)};
+ const fin=(src,amp,noise)=>{const b=blur(src,w,h,S.blur);for(let i=0;i<n;i++)b[i]=b[i]*amp+noise*gauss(r);return b};
+ if(S.ch==='vis'){const R=fin(M.r,1,S.noise/100),G=fin(M.g,1,S.noise/100),B=fin(M.b,1,S.noise/100);
+  D.a=new Float32Array(n);D.b=new Float32Array(n);D.rgb=[R,G,B];
+  for(let i=0;i<n;i++){R[i]=clamp(R[i],0,1);G[i]=clamp(G[i],0,1);B[i]=clamp(B[i],0,1);[D.L[i],D.a[i],D.b[i]]=lab(R[i],G[i],B[i])}return D}
+ if(S.ch==='temp'){const T=fin(M.T,1,S.noise);D.T=T;for(let i=0;i<n;i++)D.L[i]=T[i]*DEG;return D}
+ const s=new Float32Array(n);
+ for(let i=0;i<n;i++){const vis=.3*M.r[i]+.59*M.g[i]+.11*M.b[i];
+  let v=S.ch==='lum'?vis*S.gain:S.ch==='swir'?M.swir[i]:(S.mix||0)*M.r[i]+(1-(S.mix||0))*M.nir[i];
+  if(S.spot){const x=(i%w)/w-.5,y=((i/w)|0)/h-.5;v*=1-S.spot*2*(x*x+y*y)}
+  s[i]=v}
+ const o=fin(s,100,S.noise);for(let i=0;i<n;i++)D.L[i]=clamp(o[i],0,100);
+ return D}
+
+/* ---------- evaluation ---------- */
+function polyArea(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return a/2}
+function dist(mask,w,h,inside){ // chamfer distance to the other side
+ const d=new Float32Array(w*h),I=1e6;for(let i=0;i<d.length;i++)d[i]=(mask[i]===1)===inside?I:0;
+ const f=(i,j,c)=>{if(d[j]+c<d[i])d[i]=d[j]+c};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(x)f(i,i-1,1);if(y){f(i,i-w,1);if(x)f(i,i-w-1,1.414);if(x<w-1)f(i,i-w+1,1.414)}}
+ for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(x<w-1)f(i,i+1,1);if(y<h-1){f(i,i+w,1);if(x<w-1)f(i,i+w+1,1.414);if(x)f(i,i+w-1,1.414)}}
+ return d}
+function prep(D){ // sensor-independent feature maps, cached on the image
+ if(D.F)return D.F;
+ const{w,h,L}=D,g1=blur(L,w,h,1),g2=blur(L,w,h,2),g4=blur(L,w,h,4),g8=blur(L,w,h,8),n=w*h;
+ const ab=(p,q)=>{const o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=Math.abs(p[i]-q[i]);return o};
+ const gx=new Float32Array(n),gy=new Float32Array(n);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;gx[i]=Math.abs(g1[i+1]-g1[i-1]);gy[i]=Math.abs(g1[i+w]-g1[i-w])}
+ const bands=[ab(L,g1),ab(g1,g2),ab(g2,g4),ab(g4,g8),gx,gy],e=blur(bands[1],w,h,3);
+ return D.F={g1,g2,bands,e,a2:D.a&&blur(D.a,w,h,2),b2:D.b&&blur(D.b,w,h,2)}}
+function anomaly(D,S,isBg){ // -log density of (local mean, local texture[, colour]) among background pixels
+ const F=prep(D),n=D.w*D.h,out=new Float32Array(n);
+ const hist2=(p,q,np,nq,minp,minq)=>{
+  const sp=[],sq=[];for(let i=0;i<n;i+=7)if(isBg[i]){sp.push(p[i]);sq.push(q[i])}
+  if(!sp.length)return;
+  sp.sort((a,b)=>a-b);sq.sort((a,b)=>a-b);
+  const k=Math.floor(sp.length*.01),rg=(s,nb,mn)=>{let a=s[k],b=s[s.length-1-k];const st=Math.max((b-a)/(nb-6),mn);return[(a+b)/2-st*nb/2,st]};
+  const[p0,ps]=rg(sp,np,minp),[q0,qs]=rg(sq,nq,minq),H=new Float32Array(np*nq);let N=0;
+  const ix=i=>clamp(Math.floor((q[i]-q0)/qs),0,nq-1)*np+clamp(Math.floor((p[i]-p0)/ps),0,np-1);
+  for(let i=0;i<n;i++)if(isBg[i]){H[ix(i)]++;N++}
+  const B=blur(H,np,nq,1);let ent=0;
+  for(let j=0;j<B.length;j++)B[j]=-Math.log(B[j]/N+1e-5);
+  for(let j=0;j<B.length;j++)ent+=H[j]/N*B[j];
+  for(let i=0;i<n;i++)out[i]+=B[ix(i)]-ent};
+ hist2(F.g2,F.e,28,12,S.floor/3,S.floor/10);
+ if(F.a2)hist2(F.a2,F.b2,24,24,.7,.7);
+ return out}
+function evaluate(D,poly,S,wts,bgRect){
+ const{w,h}=D,n=w*h,warn=[];
+ if(polyArea(poly)<0)poly=[...poly].reverse();
+ const mask=rasterPoly(poly,w,h);let area=0;for(let i=0;i<n;i++)area+=mask[i];
+ if(area<150)return{err:'הסימון קטן מדי. צריך לפחות 150 פיקסלים; כדאי לצלם מקרוב יותר או לחתוך את התמונה.'};
+ const F=prep(D),din=dist(mask,w,h,true),dout=dist(mask,w,h,false),R=Math.max(8,.28*Math.sqrt(area));
+ const inBg=new Uint8Array(n),[bx0,by0,bx1,by1]=bgRect||[0,0,w,h];
+ let nb=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!mask[i]&&dout[i]>3&&x>=bx0&&x<bx1&&y>=by0&&y<by1){inBg[i]=1;nb++}}
+ if(nb<area*.8)return{err:'אין מספיק רקע סביב השמיכה להשוואה. צריך תמונה רחבה יותר או תחום רקע גדול יותר.'};
+ const A=anomaly(D,S,inBg);
+ // sample geometry, as (x,y) offsets so it can be moved to other places in the scene
+ const pick=(t,max)=>{const o=[];for(let i=0;i<n;i++)if(t(i))o.push(i);const s=Math.max(1,o.length/max),r=[];for(let k=0;k<o.length;k+=s){const i=o[k|0];r.push(i%w,(i/w)|0)}return r};
+ const gI=pick(i=>mask[i],3500),gR=pick(i=>!mask[i]&&dout[i]>3&&dout[i]<=3+R,3500);
+ let tI=pick(i=>mask[i]&&din[i]>5,3000);if(tI.length<200)tI=gI;
+ const tR=pick(i=>!mask[i]&&dout[i]>6&&dout[i]<=6+R,3000);
+ const segs=[];{let pts=[];
+  for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<.5)continue;
+   const nx=(q[1]-p[1])/l,ny=-(q[0]-p[0])/l;
+   for(let t=.5;t<l;t+=1.5)pts.push([p[0]+(q[0]-p[0])*t/l,p[1]+(q[1]-p[1])*t/l,nx,ny])}
+  for(let i=0;i<pts.length;i+=9)segs.push(pts.slice(i,i+9))}
+ const at=(m,x,y)=>m[clamp(y|0,0,h-1)*w+clamp(x|0,0,w-1)];
+ const col=[D.L,D.a,D.b].filter(Boolean),colE=[F.g1,F.a2,F.b2].filter(Boolean);
+ const stat=(m,g,dx,dy)=>{let s=0,q=0,c=0;for(let k=0;k<g.length;k+=2){const x=g[k]+dx,y=g[k+1]+dy;if(x<0||y<0||x>=w||y>=h)continue;const v=m[y*w+x];s+=v;q+=v*v;c++}return c?[s/c,Math.sqrt(Math.max(0,q/c-(s/c)**2)),c]:[0,0,0]};
+ function meas(dx,dy){
+  let l=0,dL=0;col.forEach((m,j)=>{const a=stat(m,gI,dx,dy),b=stat(m,gR,dx,dy);l+=(a[0]-b[0])**2;if(!j){dL=a[0]-b[0];l+=(a[1]-b[1])**2}});
+  let t=0;const c0=S.floor/12;for(const m of F.bands){const a=stat(m,tI,dx,dy)[0],b=stat(m,tR,dx,dy)[0];t+=Math.log((a+c0)/(b+c0))**2}
+  let e=0;for(const s of segs){let q=0;for(const m of colE){let d=0;for(const p of s)d+=at(m,p[0]-3*p[2]+dx,p[1]-3*p[3]+dy)-at(m,p[0]+3*p[2]+dx,p[1]+3*p[3]+dy);q+=(d/s.length)**2}e+=Math.sqrt(q)}
+  return{lum:Math.sqrt(l),tex:Math.sqrt(t/F.bands.length),edge:e/segs.length,anom:stat(A,gI,dx,dy)[0],dL}}
+ const T=meas(0,0);
+ // same shape at other places in the background = natural variability
+ let x0=w,y0=h,x1=0,y1=0;for(let k=0;k<gI.length;k+=2){x0=Math.min(x0,gI[k]);x1=Math.max(x1,gI[k]);y0=Math.min(y0,gI[k+1]);y1=Math.max(y1,gI[k+1])}
+ const r=rng(12345),P=[],lo=[Math.ceil(bx0-x0),Math.ceil(by0-y0)],hi=[Math.floor(bx1-1-x1),Math.floor(by1-1-y1)];
+ if(hi[0]>=lo[0]&&hi[1]>=lo[1])for(let k=0;k<2500&&P.length<70;k++){
+  const dx=lo[0]+Math.floor(r()*(hi[0]-lo[0]+1)),dy=lo[1]+Math.floor(r()*(hi[1]-lo[1]+1));let ok=true;
+  for(let j=0;j<gI.length;j+=16)if(!inBg[(gI[j+1]+dy)*w+gI[j]+dx]){ok=false;break}
+  if(ok)P.push(meas(dx,dy))}
+ if(P.length<12)return{err:'השמיכה תופסת חלק גדול מדי מהתמונה, ואין די מקום לדגום רקע. צריך לצלם רחב יותר, כך שהשמיכה תתפוס עד כ־15% מהשטח.'};
+ const fl={lum:S.floor*.6,tex:.16,edge:S.floor*.5,anom:.35},m={};
+ let sw=0,sum=0,min=101,worst=null;
+ MET.forEach(([k],i)=>{const v=P.map(p=>p[k]),md=median(v),sc=Math.max(1.4826*median(v.map(x=>Math.abs(x-md))),fl[k]),z=(T[k]-md)/sc,q=Math.max(0,z-.7);
+  const s=100/(1+(q/3)**2);m[k]={v:T[k],bg:md,z,s};
+  if(wts[i]>0){sw+=wts[i];sum+=wts[i]*s;if(s<min){min=s;worst=k}}});
+ if(!sw)return{err:'צריך לתת משקל גדול מאפס למדד אחד לפחות.'};
+ // a single glaring cue is enough to be found, so the weakest metric counts for half
+ const total=.5*sum/sw+.5*min;
+ if(!D.T){let c=0;for(let i=0;i<n;i++)if(D.L[i]<=.5||D.L[i]>=99.5)c++;if(c/n>.05)warn.push(`כ־${Math.round(100*c/n)}% מהתמונה שרופים או שחורים לגמרי, ולכן ייתכן שהבדלים אבדו. כדאי לצלם בחשיפה אחרת.`)}
+ if(area<600)warn.push('השמיכה קטנה בתמונה, ולכן מדד המרקם פחות אמין.');
+ if(S.ch==='temp'&&!D.T)warn.push('זו תמונה תרמית ללא טמפרטורות אמיתיות. אפשר להשוות רק תמונות שצולמו באותו טווח טמפרטורות קבוע.');
+ if(D.colored)warn.push(D.colored);
+ return{total,m,worst,warn,T,A,dT:D.T?T.dL/DEG:null,places:P.length}}
+
+/* ---------- image input ---------- */
+function fromImage(img,S){
+ const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,k=Math.min(1,560/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);
+ const p=x.getImageData(0,0,w,h).data,n=w*h,D={w,h,L:new Float32Array(n),rgb:[new Float32Array(n),new Float32Array(n),new Float32Array(n)]};
+ if(S.ch==='vis'){D.a=new Float32Array(n);D.b=new Float32Array(n)}
+ let hueX=0,hueY=0,chroma=0;
+ for(let i=0;i<n;i++){const r=p[4*i]/255,g=p[4*i+1]/255,b=p[4*i+2]/255;D.rgb[0][i]=r;D.rgb[1][i]=g;D.rgb[2][i]=b;
+  const A=r-(g+b)/2,B=.866*(g-b);hueX+=A;hueY+=B;chroma+=Math.hypot(A,B);
+  if(S.ch==='vis')[D.L[i],D.a[i],D.b[i]]=lab(r,g,b);
+  else if(S.ch==='nir')D.L[i]=100*Math.max(r,g,b);
+  else D.L[i]=100*(.299*r+.587*g+.114*b)}
+ chroma/=n;const oneHue=chroma?Math.hypot(hueX,hueY)/n/chroma:1;
+ if(chroma>.06){
+  if(S.ch==='temp')D.colored='התמונה התרמית צבועה, והצבעים מעוותים את המדידה. כדאי לייצא בגווני אפור או כ־CSV.';
+  else if(S.ch==='nir'&&oneHue<.9||S.ch==='swir')D.colored='זו נראית תמונת צבע רגילה, ולא תמונה מהאמצעי שנבחר. הציון לא ישקף את האמצעי הזה.'}
+ return D}
+function fromCSV(txt){
+ const rows=txt.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(l=>{
+  const sep=l.includes(';')?';':l.includes('\t')?'\t':',';
+  return l.split(sep).map(v=>v.trim()).filter((v,i,a)=>v!==''||i<a.length-1).map(v=>v===''?NaN:+(sep===','?v:v.replace(',','.')))});
+ const g=rows.filter(r=>r.length>=40&&r.every(Number.isFinite));
+ if(g.length<40||g.some(r=>r.length!==g[0].length))throw Error('הקובץ אינו טבלת מספרים מלאה בגודל 40×40 לפחות, עם מספר שווה של ערכים בכל שורה.');
+ const W=g[0].length,H=g.length,k=Math.max(1,Math.ceil(Math.max(W,H)/640)),w=Math.floor(W/k),h=Math.floor(H/k),D={w,h,L:new Float32Array(w*h),T:new Float32Array(w*h)};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let j=0;j<k;j++)for(let i=0;i<k;i++)s+=g[y*k+j][x*k+i];D.T[y*w+x]=s/k/k;D.L[y*w+x]=DEG*s/k/k}
+ return D}
+
+/* ---------- state and UI ---------- */
+const st={S:TYPES[0],src:'syn',seed:1,D:null,poly:null,draft:null,bgr:null,tool:'poly',img:null,csv:null,name:'',credit:'',res:null,tests:[],w:null};
+const cv=$('cv'),cx=cv.getContext('2d');
+const cls=(s)=>s>=thr()?'good':s>=thr()*.6?'mid':'bad';
+function thr(){const e=$('thr');const v=e?parseFloat(e.value):70;return Number.isFinite(v)?clamp(v,1,100):70}
+$('grp').innerHTML=GROUPS.map(g=>`<option value="${g.id}">${esc(g.n)}</option>`).join('');
+$('bg').innerHTML=Object.entries(BGS).map(([k,b])=>`<option value="${k}">${esc(b.n)}</option>`).join('');$('bg').value='scrub';
+$('prod').innerHTML=Object.entries(PRODS).map(([k,b])=>`<option value="${k}">${esc(b.n)}</option>`).join('');
+$('wts').innerHTML=MET.map(([k,n],i)=>`<label style="margin:0;font-weight:400" for="w${i}">${n}</label><input type="number" min="0" max="100" id="w${i}">`).join('')+'<label style="margin:0" for="thr">סף מעבר (0–100)</label><input type="number" min="1" max="100" id="thr" value="70">';
+function fillTypes(){const g=GROUPS.find(g=>g.id===$('grp').value);$('typ').innerHTML=g.types.map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join('');setSensor()}
+function setWeights(){st.w=[...st.S.w];st.w.forEach((v,i)=>$('w'+i).value=v)}
+function setSensor(){
+ st.S=TYPES.find(t=>t.id===$('typ').value);const S=st.S;
+ $('sinfo').innerHTML=`<b>תחום:</b> ${esc(S.r)}<br><b>מה נראה:</b> ${esc(S.see)}<br><b>קובץ מתאים:</b> ${esc(S.f)}`;
+ $('q').value=S.q;setWeights();load()}
+function load(){
+ $('pinfo').textContent=PRODS[$('prod').value].d;
+ if(st.src==='syn'){const o=synth($('bg').value,$('prod').value,st.S,st.seed);st.D=o.data;st.poly=o.poly;st.bgr=null;st.credit='תמונה מדומה';st.name=PRODS[$('prod').value].n}
+ else if(st.csv){st.D=st.S.ch==='temp'?st.csv:null;$('upmsg').textContent=st.D?'':'קובץ CSV מתאים רק לקבוצה התרמית. צריך לבחור אותה למעלה.'}
+ else if(st.img)st.D=fromImage(st.img,st.S);
+ else st.D=null;
+ st.draft=null;run()}
+function run(){st.res=st.D&&st.poly?evaluate(st.D,st.poly,st.S,st.w,st.bgr):null;draw();showRes()}
+function draw(){
+ const D=st.D;$('credit').textContent=D?st.credit:'';
+ if(!D){cv.width=480;cv.height=320;cx.fillStyle='#0f172a';cx.fillRect(0,0,480,320);cx.fillStyle='#e2e8f0';cx.font='18px system-ui';cx.textAlign='center';cx.direction='rtl';cx.fillText('עדיין לא נבחרה תמונה',240,165);tip();return}
+ const{w,h}=D,n=w*h;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ const im=cx.createImageData(w,h),p=im.data;let lo=0,hi=100;
+ if(D.T){const s=[];for(let i=0;i<n;i+=11)s.push(D.L[i]);s.sort((a,b)=>a-b);lo=s[(s.length*.005)|0];hi=s[(s.length*.995)|0];if(hi-lo<5)hi=lo+5}
+ const tn=st.S.tint||[1,1,1],H=$('heat').checked&&st.res&&st.res.A;
+ for(let i=0;i<n;i++){let r,g,b;
+  if(D.rgb){r=D.rgb[0][i]*255;g=D.rgb[1][i]*255;b=D.rgb[2][i]*255}else{const v=clamp((D.L[i]-lo)/(hi-lo),0,1)*255;r=v*tn[0];g=v*tn[1];b=v*tn[2]}
+  if(H){const q=clamp((H[i]-.8)/4,0,1),y=.3*r+.59*g+.11*b;r=y*(1-q)+255*q;g=y*(1-q)+90*q*(1-q);b=y*(1-q)}
+  p[4*i]=r;p[4*i+1]=g;p[4*i+2]=b;p[4*i+3]=255}
+ cx.putImageData(im,0,0);
+ const path=(q,close,c)=>{if(!q||!q.length)return;cx.beginPath();q.forEach((a,i)=>i?cx.lineTo(...a):cx.moveTo(...a));if(close)cx.closePath();cx.setLineDash([]);cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.6)';cx.stroke();cx.lineWidth=1.5;cx.strokeStyle=c;cx.stroke()};
+ if(st.bgr){const[a,b,c,d]=st.bgr;path([[a,b],[c,b],[c,d],[a,d]],true,'#38bdf8')}
+ path(st.poly,true,'#fde047');
+ if(st.draft){path(st.draft,false,'#fde047');for(const a of st.draft){cx.fillStyle='#fde047';cx.beginPath();cx.arc(...a,3,0,7);cx.fill()}}
+ tip()}
+function tip(){
+ document.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===st.tool);b.setAttribute('aria-pressed',b.dataset.t===st.tool)});
+ $('tip').textContent={poly:'לחיצה מוסיפה נקודה סביב השמיכה. לסיום: לחיצה על הנקודה הראשונה או לחיצה כפולה.',rect:'גרירה מסמנת מלבן סביב השמיכה.',bgr:'רשות: גרירה מגבילה את ההשוואה לרקע מתאים, למשל בלי שמיים או כיתוב.'}[st.tool]}
+function why(k,r){const S=st.S,d=r.T.dL;
+ if(k==='lum')return r.dT!==null?`השמיכה ${d>0?'חמה':'קרה'} מהסביבה ב־${Math.abs(r.dT).toFixed(1)}°C בממוצע.`:Math.abs(d)<S.floor?'הבהירות הממוצעת קרובה לסביבה.':`השמיכה ${d>0?'בהירה':'כהה'} מהסביבה הקרובה.`;
+ if(k==='tex')return'גודל הכתמים והדוגמה לעומת הרקע.';
+ if(k==='edge')return'עד כמה שפת השמיכה יוצרת קו נראה.';
+ return'עד כמה הגוונים והמרקם נדירים ברקע הזה.'}
+function showRes(){
+ const r=st.res,e=$('res');
+ if(!r||r.err){e.innerHTML='<h2>4. תוצאה</h2><p class="hint">'+esc(r?r.err:st.D?'צריך לסמן את השמיכה בתמונה כדי לקבל ציון.':'צריך לבחור תמונה.')+'</p>';return}
+ const t=Math.round(r.total),ok=r.total>=thr();
+ e.innerHTML=`<h2>4. תוצאה: ${esc(st.S.n)}</h2><div class="score"><div class="num ${cls(r.total)}">${t}</div><div><b class="${cls(r.total)}">${ok?'עובר את הסף':'לא עובר את הסף'}</b> <span class="hint">(${thr()} מתוך 100)</span><br>${r.m[r.worst].s<85?`המדד החלש ביותר: <b>${MET.find(m=>m[0]===r.worst)[1]}</b>`:'אין מדד שבולט לרעה'}</div></div>`+
+ MET.map(([k,n])=>{const s=r.m[k].s;return`<div class="m"><div class="t"><span>${n}</span><span class="${cls(s)}">${Math.round(s)}</span></div><div class="bar ${cls(s)}"><i style="width:${s}%"></i></div><div class="hint">${esc(why(k,r))} נמדד ${r.m[k].v.toFixed(2)}, ברקע אופייני ${r.m[k].bg.toFixed(2)}.</div></div>`}).join('')+
+ r.warn.map(x=>`<div class="warn">${esc(x)}</div>`).join('')+
+ `<p class="hint" style="margin-bottom:0">הושווה ל־${r.places} מקומות אחרים ברקע באותה צורה. הציון תקף לאמצעי, לרקע ולתנאי הצילום האלה בלבד.</p>`}
+function showCmp(){
+ $('cmp').innerHTML=st.tests.length?`<table><thead><tr><th>שם</th><th>אמצעי</th><th>ציון</th>${MET.map(m=>`<th>${m[1]}</th>`).join('')}<th class="noprint"></th></tr></thead><tbody>`+st.tests.map((t,i)=>`<tr><td>${esc(t.name)}</td><td>${esc(t.sensor)}</td><td class="c ${cls(t.total)}">${Math.round(t.total)}</td>${t.s.map(v=>`<td>${Math.round(v)}</td>`).join('')}<td class="noprint"><button data-del="${i}" aria-label="מחיקת ${esc(t.name)}">מחיקה</button></td></tr>`).join('')+'</tbody></table>':'<p class="hint">הטבלה ריקה. אפשר להוסיף אליה את התוצאה הנוכחית.</p>'}
+
+$('grp').onchange=fillTypes;$('typ').onchange=setSensor;$('bg').onchange=$('prod').onchange=load;
+$('reseed').onclick=()=>{st.seed++;load()};
+$('heat').onchange=draw;
+MET.forEach((m,i)=>$('w'+i).oninput=e=>{st.w[i]=clamp(parseFloat(e.target.value)||0,0,100);run()});
+$('thr').oninput=()=>{showRes();showCmp()};
+$('wreset').onclick=()=>{setWeights();$('thr').value=70;run();showCmp()};
+$('srcTabs').onclick=e=>{const s=e.target.dataset.s;if(s&&s!==st.src)setSrc(s)};
+function setSrc(s){st.src=s;document.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);$('src-'+b.dataset.s).hidden=b.dataset.s!==s});
+ st.img=st.csv=st.poly=st.bgr=null;st.name='';$('file').value='';$('upmsg').textContent='';load()}
+function useImage(img,name,credit){st.img=img;st.csv=null;st.poly=st.bgr=null;st.name=name;st.credit=credit;load()}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('upmsg').textContent='';
+ try{
+  if(/\.csv$/i.test(f.name)||f.type==='text/csv'){st.csv=fromCSV(await f.text());st.img=null;st.poly=st.bgr=null;st.name=f.name;st.credit=f.name;load();return}
+  const img=new Image(),u=URL.createObjectURL(f);img.src=u;
+  try{await img.decode()}catch{throw Error('הדפדפן לא הצליח לפתוח את הקובץ. צריך להמיר אותו ל־PNG או JPG.')}finally{URL.revokeObjectURL(u)}
+  useImage(img,f.name,f.name)
+ }catch(x){$('upmsg').textContent=x.message}};
+let webN=0;
+$('go').onclick=async()=>{const id=++webN,q=$('q').value.trim();if(!q)return;$('webmsg').textContent='מחפש…';$('thumbs').innerHTML='';
+ try{
+  const r=await fetch('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',generator:'search',gsrnamespace:6,gsrlimit:18,gsrsearch:q+' filetype:bitmap',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:960,format:'json',origin:'*'}));
+  if(!r.ok)throw 0;const j=await r.json();if(id!==webN)return;
+  const L=Object.values(j.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.thumburl).sort((a,b)=>a.index-b.index);
+  $('webmsg').textContent=L.length?'לחיצה על תמונה טוענת אותה. אחר כך צריך לסמן בה את השמיכה.':'לא נמצאו תמונות. אפשר לנסות מילים אחרות.';
+  for(const p of L){const I=p.imageinfo[0],M=I.extmetadata||{},txt=k=>new DOMParser().parseFromString(M[k]?.value||'','text/html').body.textContent.trim().slice(0,80);
+   const nm=p.title.replace(/^File:/,'').replace(/\.\w+$/,''),b=document.createElement('button'),im=new Image();
+   im.crossOrigin='anonymous';im.src=I.thumburl;im.alt='';b.append(im,nm.slice(0,45));
+   b.onclick=async()=>{try{await im.decode();useImage(im,nm,`${nm} | ${txt('Artist')||'יוצר לא ידוע'} | ${txt('LicenseShortName')||'רישיון לא ידוע'} | Wikimedia Commons`)}catch{$('webmsg').textContent='התמונה לא נטענה. אפשר לנסות תמונה אחרת.'}};
+   $('thumbs').append(b)}
+ }catch{if(id===webN)$('webmsg').textContent='החיפוש נכשל. צריך לבדוק את החיבור לאינטרנט, או להוריד תמונה ולהעלות אותה.'}};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.tool=b.dataset.t;st.draft=null;draw()});
+$('clr').onclick=()=>{st.poly=st.bgr=st.draft=null;run()};
+const pos=e=>{const r=cv.getBoundingClientRect();return[clamp((e.clientX-r.left)*cv.width/r.width,0,cv.width),clamp((e.clientY-r.top)*cv.height/r.height,0,cv.height)]};
+let drag=null;
+const closeDraft=()=>{if(st.draft&&st.draft.length>=3){st.poly=st.draft;st.draft=null;run()}};
+cv.onpointerdown=e=>{if(!st.D)return;const p=pos(e);
+ if(st.tool==='poly'){const d=st.draft,near=9*cv.width/cv.getBoundingClientRect().width;
+  if(d&&d.length>=3&&Math.hypot(d[0][0]-p[0],d[0][1]-p[1])<near)return closeDraft();
+  if(d&&Math.hypot(d[d.length-1][0]-p[0],d[d.length-1][1]-p[1])<3)return;
+  if(!d){st.draft=[];st.poly=null;st.res=null;showRes()}
+  st.draft.push(p);draw()}
+ else{drag=p;cv.setPointerCapture(e.pointerId)}};
+cv.ondblclick=()=>{if(st.tool==='poly')closeDraft()};
+cv.onpointermove=e=>{if(!drag)return;const p=pos(e);draw();cx.setLineDash([5,4]);cx.lineWidth=2;cx.strokeStyle='#fff';cx.strokeRect(drag[0],drag[1],p[0]-drag[0],p[1]-drag[1]);cx.setLineDash([])};
+cv.onpointercancel=()=>{drag=null;draw()};
+cv.onpointerup=e=>{if(!drag)return;const p=pos(e),a=Math.min(p[0],drag[0]),b=Math.min(p[1],drag[1]),c=Math.max(p[0],drag[0]),d=Math.max(p[1],drag[1]);drag=null;
+ if(c-a>8&&d-b>8){if(st.tool==='rect')st.poly=[[a,b],[c,b],[c,d],[a,d]];else st.bgr=[a,b,c,d]}run()};
+
+$('add').onclick=()=>{if(!st.res||st.res.err)return;st.tests.push({name:$('name').value.trim()||st.name||'בדיקה',sensor:st.S.n,src:st.credit,total:st.res.total,s:MET.map(m=>st.res.m[m[0]].s),w:[...st.w]});showCmp()};
+$('cmp').onclick=e=>{const i=e.target.dataset.del;if(i!==undefined){st.tests.splice(+i,1);showCmp()}};
+$('csv').onclick=()=>{if(!st.tests.length)return;
+ const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ const rows=[['שם','אמצעי','מקור','ציון',...MET.map(m=>m[1]),'משקלים'],...st.tests.map(t=>[t.name,t.sensor,t.src,t.total.toFixed(1),...t.s.map(v=>v.toFixed(1)),t.w.join('/')])];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='hasvaa.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('prt').onclick=()=>window.print();
+async function matrix(bg,seeds,step){const out={};for(const p in PRODS){out[p]={};for(const S of TYPES){const v=[];for(let s=1;s<=seeds;s++){const o=synth(bg,p,S,s*17),r=evaluate(o.data,o.poly,S,S.w);if(!r.err)v.push(r.total)}out[p][S.id]=v;if(step)await step()}}return out}
+$('mx').onclick=async()=>{const b=$('mx'),bg=$('bg').value;let k=0;const N=TYPES.length*Object.keys(PRODS).length;b.disabled=true;
+ const m=await matrix(bg,4,()=>{b.textContent=`מחשב ${++k} מתוך ${N}…`;return new Promise(r=>setTimeout(r))});
+ b.disabled=false;b.textContent='חישוב המטריצה';
+ $('mxo').innerHTML=`<p class="hint">רקע: ${esc(BGS[bg].n)}</p><table><thead><tr><th>מוצר</th>${TYPES.map(t=>`<th>${esc(t.n)}</th>`).join('')}</tr></thead><tbody>`+Object.entries(m).map(([p,o])=>`<tr><td>${esc(PRODS[p].n)}</td>${TYPES.map(t=>{const v=o[t.id];if(!v.length)return'<td>–</td>';const a=v.reduce((x,y)=>x+y,0)/v.length;return`<td class="c ${cls(a)}">${Math.round(a)} <small>(${Math.round(Math.min(...v))}–${Math.round(Math.max(...v))})</small></td>`}).join('')}</tr>`).join('')+'</tbody></table>'};
+showCmp();fillTypes();setSrc('syn');
+</script>
+</body>
+</html>
