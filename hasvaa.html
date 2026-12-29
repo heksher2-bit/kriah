@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CamoSpectra – הערכת איכות הסוואה – V10</title>
+<title>CamoSpectra – הערכת איכות הסוואה – V11</title>
 <style>
 :root{--primary:#2563eb;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#5b6b82;--border:#dbe2ea;--good:#15803d;--mid:#b45309;--bad:#b91c1c}
 *{box-sizing:border-box}
@@ -66,6 +66,17 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
 .pc canvas{cursor:default;height:170px;object-fit:contain;touch-action:auto}
 .pc .big{font-size:2rem;font-weight:700;line-height:1.2}
 .pc table{font-size:.82rem;margin-top:6px}.pc td{padding:3px 0}
+.steps{margin:6px 0 10px;padding-right:20px}.steps li{margin:3px 0}
+.fbtn{display:inline-block;margin:0;font-weight:400;font-size:.9rem;border:1px solid var(--primary);background:var(--primary);color:#fff;border-radius:7px;padding:7px 12px;cursor:pointer}
+.fbtn.alt{background:#f1f5f9;color:var(--text);border-color:var(--border)}
+.fbtn input{position:absolute;width:1px;height:1px;opacity:0}.fbtn:focus-within{outline:3px solid #93c5fd;outline-offset:1px}
+.verdict{border-radius:9px;padding:11px 14px;margin:8px 0;background:#eff6ff;border:1px solid #bfdbfe}.verdict b{font-size:1.08rem}
+.verdict.win{background:#f0fdf4;border-color:#86efac}.verdict.no{background:#fff7ed;border-color:#fdba74}
+.rng{position:relative;height:12px;min-width:120px;background:#e2e8f0;border-radius:6px;direction:ltr}
+.rng i{position:absolute;top:0;bottom:0;background:#93c5fd;border-radius:6px;min-width:4px}.rng u{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:var(--text);border-radius:2px}
+.gi input[type=text],.gi select{width:100%;height:auto;padding:3px 5px;font-size:.76rem;margin-top:4px}
+.pc{cursor:default}.pc button{margin-top:6px;font-size:.78rem;padding:4px 9px}
+#side h3{font-size:.98rem;margin:16px 0 4px}
 [hidden]{display:none!important}
 body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
 @media print{body{padding:0;background:#fff}.noprint{display:none!important}.grid{display:block}.card{border:0;break-inside:avoid}}
@@ -74,9 +85,9 @@ body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
 <body>
 <div class="container">
 <header>
-<h1><bdi>CamoSpectra</bdi> <small style="font-size:.85rem;font-weight:400;color:var(--muted)">גרסה 10</small></h1>
-<p class="sub">מערכת להערכת איכות הסוואה רב־תחומית</p>
-<p>הכלי בודק עד כמה השמיכה בולטת לעין לעומת הסביבה שלה. התמונות מעובדות במחשב שלך ואינן נשלחות לשום מקום.</p>
+<h1><bdi>CamoSpectra</bdi> <small style="font-size:.85rem;font-weight:400;color:var(--muted)">גרסה 11</small></h1>
+<p class="sub">מערכת להשוואת איכות הסוואה רב־תחומית</p>
+<p>הכלי משווה בין מוצרי הסוואה: מי משתלב טוב יותר ברקע, במה, והאם ההבדל אמיתי. התמונות מעובדות במחשב שלך ואינן נשלחות לשום מקום.</p>
 </header>
 <div class="grid">
 <div class="col noprint">
@@ -90,7 +101,7 @@ body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
  </section>
  <section class="card">
   <h2>2. מקור התמונה</h2>
-  <div class="row" id="srcTabs"><button data-s="syn">הדמיה</button><button data-s="lib">תמונות מוכנות</button><button data-s="web">חיפוש ברשת</button><button data-s="up">מהמחשב שלי</button></div>
+  <div class="row" id="srcTabs"><button data-s="up">מהמחשב שלי</button><button data-s="lib">תמונות מוכנות</button><button data-s="web">חיפוש ברשת</button><button data-s="syn">הדמיה</button></div>
   <div id="src-syn">
    <label for="bg">רקע</label><select id="bg"></select>
    <label for="prod">סוג המוצר בהדמיה</label><select id="prod"></select>
@@ -122,7 +133,7 @@ body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
   </div>
   <div id="mine" hidden>
    <h2 style="margin:16px 0 4px">התמונות שלי</h2>
-   <p class="hint" style="margin:0">לוחצים על תמונה כדי לפתוח ולסמן בה את השמיכה. תמונה עם V משתתפת בהשוואה, ובלי V לא. התמונות נמחקות כשסוגרים את הכלי.</p>
+   <p class="hint" style="margin:0">לחיצה על תמונה פותחת אותה לסימון. תמונה עם V משתתפת בהשוואה, ובלי V לא. <b>תמונות עם אותו שם מוצר נחשבות כמה צילומים של אותו מוצר.</b> התמונות נמחקות כשסוגרים את הכלי.</p>
    <div class="thumbs" id="gal"></div>
    <p class="row" style="margin-bottom:0"><button class="main" id="docmp">השוואה בין התמונות</button><button id="copy">העתקת הסימון לתמונות שלא סומנו</button></p>
    <div id="galmsg" class="hint" role="status"></div>
@@ -136,35 +147,45 @@ body.drag #cv{outline:4px dashed var(--primary);outline-offset:3px}
  </section>
 </div>
 <div class="col">
- <section class="card">
+ <section class="card" id="side">
+  <h2>השוואה בין מוצרים</h2>
+  <div id="how"><p style="margin:0">כך משווים בין שני מוצרים או יותר:</p>
+   <ol class="steps"><li>בוחרים את אמצעי התצפית שבו צולמו התמונות.</li><li>מוסיפים תמונה של המקום <b>בלי</b> השמיכה. לא חובה, אבל כך הסימון מדויק יותר.</li><li>מוסיפים כל מוצר עם התמונות שלו. רצוי 3–5 תמונות לכל מוצר, מאותה נקודה.</li><li>בודקים שהסימון נכון, והתוצאה מופיעה כאן.</li></ol></div>
+  <div class="row noprint"><label class="fbtn alt">הוספת תמונת רקע<input type="file" id="bfile" accept="image/*,.csv,text/csv"></label>
+   <input type="text" id="pname" list="plist" placeholder="שם המוצר" aria-label="שם המוצר" style="flex:0 1 170px;width:auto"><datalist id="plist"></datalist>
+   <label class="fbtn">הוספת תמונות המוצר<input type="file" id="pfile" multiple accept="image/*,.csv,text/csv"></label>
+   <button id="demo">הצגת דוגמה</button></div>
+  <label class="row noprint" style="font-weight:400;margin:10px 0 0;flex-wrap:nowrap"><input type="checkbox" id="spot"> כל התמונות צולמו מאותה נקודה ובאותם תנאים (כך אפשר לזהות גם הבדלים קטנים יותר)</label>
+  <div id="sideo" aria-live="polite"></div>
+  <div class="row noprint" id="sact" style="margin-top:12px" hidden><button class="main" id="savecmp">שמירת ההשוואה בטבלה</button><button id="csvcmp">ייצוא ההשוואה ל־CSV</button><button id="prtcmp">הדפסה / PDF</button></div>
+ </section>
+ <section class="card" id="mk">
   <h2>3. סימון השמיכה</h2>
   <div class="noprint" style="margin-bottom:10px">
    <div class="row" id="modes" role="group" aria-label="איך לסמן"><b>איך לסמן?</b><button data-m="man">ידני</button><button data-m="auto">אוטומטי</button></div>
    <div class="row" id="t-man" style="margin-top:8px"><button data-t="poly">סימון בנקודות</button><button data-t="rect">סימון במלבן</button><button data-t="edit">תיקון נקודות</button></div>
    <div id="t-auto" style="margin-top:8px"><div class="row"><button class="main" id="am1">סימון התמונה הזאת</button><button class="main" id="amall">סימון כל התמונות שלי</button></div>
     <p class="hint" style="margin:6px 0 0">לדיוק הטוב ביותר: להוסיף גם תמונה של אותו מקום בלי השמיכה, וללחוץ לידה על "זה הרקע". בלי תמונת רקע: לגרור על התמונה מלבן גס סביב השמיכה, והכלי ימצא את השפה.</p></div>
-   <div class="row" style="margin-top:8px"><button data-t="bgr">בחירת אזור הרקע</button><button id="clr">מחיקת הסימון</button>
+   <div class="row" style="margin-top:8px"><button data-t="bgr">בחירת אזור הרקע</button><button id="clr">מחיקת הסימון</button><button id="undo" disabled>ביטול הפעולה האחרונה</button>
    <label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="heat"> הדגשה באדום של מה שבולט</label></div>
   </div>
   <div class="warn" id="appr" style="margin:0 0 10px" hidden><b>זו הצעה של הכלי.</b> האם הקו הכתום יושב על שפת השמיכה? <span class="row" style="margin-top:6px"><button class="main" id="yes">הסימון נכון</button><button id="fix">תיקון ידני</button></span></div>
   <div class="warn" id="msg" role="status" style="margin:0 0 10px" hidden></div>
+  <div class="info" id="trow" style="margin:0 0 10px" hidden><b>טווח הטמפרטורות של התמונה.</b> בלי הטווח אי אפשר לקבוע אם המוצר עובר, וגם לא להשוות.
+   <div class="row" style="margin-top:6px">השחור הוא <input type="number" id="t0" step="any" aria-label="הטמפרטורה של הצבע השחור" style="width:80px"> °C, הלבן הוא <input type="number" id="t1" step="any" aria-label="הטמפרטורה של הצבע הלבן" style="width:80px"> °C <button id="tall">החלה על כל התמונות התרמיות</button></div></div>
   <canvas id="cv" width="480" height="320" aria-label="התמונה הנבדקת"></canvas>
   <p class="hint" id="tip" style="margin:8px 0 0"></p>
   <p class="hint" id="credit" style="margin:4px 0 0"></p>
  </section>
  <section class="card" id="res" aria-live="polite"></section>
- <section class="card" id="side" hidden>
-  <h2>השוואה בין התמונות שלי</h2>
-  <div id="sideo"></div>
- </section>
  <section class="card">
-  <h2>טבלת תוצאות שמורות</h2>
-  <div class="row noprint"><input type="text" id="name" placeholder="שם המוצר / הבדיקה" style="flex:1;min-width:150px;width:auto"><button class="main" id="add">הוספה לטבלה</button><button id="csv">ייצוא CSV</button><button id="prt">הדפסה / PDF</button></div>
+  <h2>טבלת תוצאות שמורות</h2><p class="hint noprint" style="margin:0 0 8px">כאן שומרים השוואות, או תוצאה של תמונה אחת. הטבלה נמחקת כשסוגרים את הכלי, ולכן צריך לייצא אותה.</p>
+  <div class="row noprint"><input type="text" id="name" placeholder="שם לתוצאה של התמונה הפתוחה" style="flex:1;min-width:150px;width:auto"><button id="add">הוספת התוצאה הפתוחה</button><button id="csv">ייצוא CSV</button><button id="prt">הדפסה / PDF</button></div>
   <div class="scroll" id="cmp" style="margin-top:10px"></div>
  </section>
  <section class="card">
   <h2>טבלת הדמיה: כל המוצרים מול כל האמצעים</h2>
-  <p class="hint" style="margin-top:0">הציון הוא ממוצע של 4 תמונות הדמיה ברקע שנבחר. בסוגריים: הציון הנמוך והגבוה ביותר.</p>
+  <p class="hint" style="margin-top:0">הציון הוא ממוצע של 2 תמונות הדמיה ברקע שנבחר. בסוגריים: הציון הנמוך והגבוה ביותר.</p>
   <button class="noprint" id="mx">חישוב הטבלה</button>
   <div class="scroll" id="mxo" style="margin-top:10px"></div>
  </section>
@@ -349,18 +370,20 @@ function evaluate(D,poly,S,wts,bgRect){
  const F=prep(D),din=dist(mask,w,h,true),dout=dist(mask,w,h,false),R=Math.max(8,.28*Math.sqrt(area));
  const inBg=new Uint8Array(n),[bx0,by0,bx1,by1]=bgRect||[0,0,w,h];
  let nb=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!mask[i]&&dout[i]>3&&x>=bx0&&x<bx1&&y>=by0&&y<by1){inBg[i]=1;nb++}}
- if(nb<area*.8)return{err:'אין מספיק רקע סביב השמיכה להשוואה. צריך תמונה רחבה יותר או תחום רקע גדול יותר.'};
+ if(nb<area*.8)return{err:bgRect?'אזור הרקע שנבחר קטן מדי. אפשר לסמן אזור גדול יותר, או למחוק את הסימון ולהתחיל שוב.':'אין מספיק רקע סביב השמיכה להשוואה. צריך תמונה רחבה יותר או תחום רקע גדול יותר.'};
  const A=anomaly(D,S,inBg);
  // sample geometry, as (x,y) offsets so it can be moved to other places in the scene
  const pick=(t,max)=>{const o=[];for(let i=0;i<n;i++)if(t(i))o.push(i);const s=Math.max(1,o.length/max),r=[];for(let k=0;k<o.length;k+=s){const i=o[k|0];r.push(i%w,(i/w)|0)}return r};
  const gI=pick(i=>mask[i],3500),gR=pick(i=>!mask[i]&&dout[i]>3&&dout[i]<=3+R,3500);
  let tI=pick(i=>mask[i]&&din[i]>5,3000);if(tI.length<200)tI=gI;
  const tR=pick(i=>!mask[i]&&dout[i]>6&&dout[i]<=6+R,3000);
- const segs=[];{let pts=[];
+ const segs=[];let np=0,cut=0;{let pts=[];
   for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<.5)continue;
    const nx=(q[1]-p[1])/l,ny=-(q[0]-p[0])/l;
-   for(let t=.5;t<l;t+=1.5)pts.push([p[0]+(q[0]-p[0])*t/l,p[1]+(q[1]-p[1])*t/l,nx,ny])}
+   for(let t=.5;t<l;t+=1.5){const X=p[0]+(q[0]-p[0])*t/l,Y=p[1]+(q[1]-p[1])*t/l;np++;if(Math.min(X,Y)<3.5||X>w-3.5||Y>h-3.5)cut++;else pts.push([X,Y,nx,ny])}}
   for(let i=0;i<pts.length;i+=9)segs.push(pts.slice(i,i+9))}
+ if(!segs.length)return{err:'השמיכה מגיעה לקצות התמונה. צריך תמונה שבה רואים את השמיכה כולה.'};
+ if(cut/np>.04)warn.push('השמיכה נחתכת בקצה התמונה, ולכן הציון עלול להיות גבוה מדי. כדאי לצלם כך שרואים את כולה.');
  const at=(m,x,y)=>m[clamp(y|0,0,h-1)*w+clamp(x|0,0,w-1)];
  const col=[D.L,D.a,D.b].filter(Boolean),colE=[F.g1,F.a2,F.b2].filter(Boolean);
  const stat=(m,g,dx,dy)=>{let s=0,q=0,c=0;for(let k=0;k<g.length;k+=2){const x=g[k]+dx,y=g[k+1]+dy;if(x<0||y<0||x>=w||y>=h)continue;const v=m[y*w+x];s+=v;q+=v*v;c++}return c?[s/c,Math.sqrt(Math.max(0,q/c-(s/c)**2)),c]:[0,0,0]};
@@ -377,7 +400,7 @@ function evaluate(D,poly,S,wts,bgRect){
   const dx=lo[0]+Math.floor(r()*(hi[0]-lo[0]+1)),dy=lo[1]+Math.floor(r()*(hi[1]-lo[1]+1));let ok=true;
   for(let j=0;j<gI.length;j+=16)if(!inBg[(gI[j+1]+dy)*w+gI[j]+dx]){ok=false;break}
   if(ok)P.push(meas(dx,dy))}
- if(P.length<12)return{err:'השמיכה תופסת חלק גדול מדי מהתמונה, ואין די מקום לדגום רקע. צריך לצלם רחב יותר, כך שהשמיכה תתפוס עד כ־15% מהשטח.'};
+ if(P.length<12)return{err:bgRect?'אזור הרקע שנבחר קטן מדי. אפשר לסמן אזור גדול יותר, או למחוק את הסימון ולהתחיל שוב.':'השמיכה תופסת חלק גדול מדי מהתמונה, ואין די מקום לדגום רקע. צריך לצלם רחב יותר, כך שהשמיכה תתפוס עד כ־15% מהשטח.'};
  const fl={lum:S.floor*.6,tex:.16,edge:S.floor*.5,anom:.35},m={};
  let sw=0,sum=0,min=101,worst=null;
  MET.forEach(([k],i)=>{const v=P.map(p=>p[k]),md=median(v),sc=Math.max(1.4826*median(v.map(x=>Math.abs(x-md))),fl[k]),z=(T[k]-md)/sc,q=Math.max(0,z-.7);
@@ -387,11 +410,25 @@ function evaluate(D,poly,S,wts,bgRect){
  // a single glaring cue is enough to be found, so the weakest metric counts for half
  const total=.5*sum/sw+.5*min;
  if(!D.T){let c=0,q=0;for(let i=0;i<n;i++)if(inBg[i]||mask[i]){q++;if(D.L[i]<=.5||D.L[i]>=99.5)c++}if(c/q>.05)warn.push(`כ־${Math.round(100*c/q)}% מהשטח הנבדק שרופים או שחורים לגמרי, ולכן ייתכן שהבדלים אבדו. כדאי לצלם בחשיפה אחרת.`)}
- if(isRect(poly))warn.push('הסימון הוא מלבן, ולכן נכלל בו גם רקע והציון עלול להיות גבוה מדי. לתוצאה אמינה: "סימון בנקודות", צמוד לשפת השמיכה.');
- if(area<600)warn.push('השמיכה קטנה בתמונה, ולכן מדד המרקם פחות אמין.');
- if(S.ch==='temp'&&!D.T)warn.push('זו תמונה תרמית ללא טמפרטורות אמיתיות. אפשר להשוות רק תמונות שצולמו באותו טווח טמפרטורות קבוע.');
- if(D.colored)warn.push(D.colored);
- return{total,m,worst,warn,T,A,dT:D.T?T.dL/DEG:null,places:P.length}}
+ const bx=(x1-x0+1)*(y1-y0+1);if(isRect(poly)||area/bx>.95)warn.push('הסימון הוא מלבן, ולכן נכלל בו גם רקע והציון עלול להיות גבוה מדי. לתוצאה אמינה: "סימון בנקודות", צמוד לשפת השמיכה.');
+ if(area<1500)warn.push('השמיכה קטנה בתמונה, ולכן הציון פחות יציב. כדאי לצלם מקרוב יותר.');
+ let flag='';if(S.ch==='temp'&&!D.T){flag='range';warn.push('חסר טווח הטמפרטורות של התמונה, ולכן הציון הוא אומדן בלבד.')}
+ if(D.colored){flag='color';warn.push(D.colored)}
+ return{total,m,worst,warn,flag,T,A,dT:D.T?T.dL/DEG:null,places:P.length}}
+
+function grow(poly,d,w,h){ // outline moved outwards (d>0) or inwards (d<0) by d pixels
+ const m=rasterPoly(poly,w,h),e=dist(m,w,h,d<0),o=new Uint8Array(w*h);for(let i=0;i<o.length;i++)o[i]=d<0?(m[i]&&e[i]>-d?1:0):(m[i]||e[i]<=d?1:0);
+ return outline(component(o,w,h),w,h)}
+
+// The score depends on where exactly the outline sits, so it is measured at five slightly different outlines.
+// The lowest one is reported: on real photos it repeats about twice as well as a single outline.
+function measure(D,poly,S,w,bg){
+ const b=evaluate(D,poly,S,w,bg);if(b.err)return b;
+ const m=rasterPoly(poly,D.w,D.h);let a=0,lo=b,hi=b.total;for(const v of m)a+=v;const d=clamp(Math.sqrt(a)*.08,1.5,4);
+ for(const k of[-d,-d/2,d/2,d]){const q=grow(poly,k,D.w,D.h),e=q&&evaluate(D,q,S,w,bg);if(!e||e.err)continue;if(e.total<lo.total)lo=e;hi=Math.max(hi,e.total)}
+ const o={...lo,A:b.A,warn:b.warn,hi};
+ if(hi-lo.total>18&&hi>=35)o.warn.push(`הציון תלוי מאוד במיקום המדויק של הקו (בין ${Math.round(lo.total)} ל־${Math.round(hi)}). כדאי לוודא שהקו צמוד לשפת השמיכה.`);
+ return o}
 
 /* ---------- automatic marking ---------- */
 // classes: every pixel gets a small colour/brightness/texture class, so regions can be compared by histogram
@@ -489,7 +526,7 @@ function autoMark(D,S,o={}){ // o.ref: background image, o.win: rough rectangle,
  return poly?{poly,how}:{err:'לא הצלחתי לסמן. אפשר לסמן ידנית.'}}
 
 /* ---------- image input ---------- */
-function fromImage(img,S){
+function fromImage(img,S,tr){ // tr: [black, white] in degrees C for grey thermal pictures
  const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,k=Math.min(1,560/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);
  const p=x.getImageData(0,0,w,h).data,n=w*h,D={w,h,L:new Float32Array(n),rgb:[new Float32Array(n),new Float32Array(n),new Float32Array(n)]};
@@ -500,10 +537,11 @@ function fromImage(img,S){
   if(S.ch==='vis')[D.L[i],D.a[i],D.b[i]]=lab(r,g,b);
   else if(S.ch==='nir')D.L[i]=100*Math.max(r,g,b);
   else D.L[i]=100*(.299*r+.587*g+.114*b)}
- chroma/=n;const oneHue=chroma?Math.hypot(hueX,hueY)/n/chroma:1;
+ chroma/=n;const oneHue=chroma?Math.hypot(hueX,hueY)/n/chroma:1,ang=Math.atan2(hueY,hueX)*180/Math.PI,screen=oneHue>=.9&&(ang>80||ang<-120); // green to bluish-white display
+ if(S.ch==='temp'&&tr&&chroma<=.06){D.T=new Float32Array(n);for(let i=0;i<n;i++){D.T[i]=tr[0]+D.L[i]/100*(tr[1]-tr[0]);D.L[i]=DEG*D.T[i]}}
  if(chroma>.06){
   if(S.ch==='temp')D.colored='התמונה התרמית צבועה, והצבעים מעוותים את המדידה. כדאי לייצא בגווני אפור או כ־CSV.';
-  else if(S.ch==='nir'&&oneHue<.9||S.ch==='swir')D.colored='זו נראית תמונת צבע רגילה, ולא תמונה מהאמצעי שנבחר. הציון לא ישקף את האמצעי הזה.'}
+  else if(S.ch==='nir'&&!screen||S.ch==='swir')D.colored='זו נראית תמונת צבע רגילה, ולא תמונה מהאמצעי שנבחר. הציון לא ישקף את האמצעי הזה.'}
  return D}
 function fromCSV(txt){
  const rows=txt.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(l=>{
@@ -538,15 +576,24 @@ function load(){
  $('pinfo').textContent=PRODS[$('prod').value].d;
  if(st.src==='syn'){const o=synth($('bg').value,$('prod').value,st.S,st.seed);st.D=o.data;st.poly=o.poly;st.bgr=null;st.credit='תמונת הדמיה';st.name=PRODS[$('prod').value].n}
  else if(st.csv){st.D=st.S.ch==='temp'?st.csv:null;if(!st.D)say('טבלת טמפרטורות (CSV) מתאימה רק לקבוצה התרמית. צריך לבחור אותה למעלה.')}
- else if(st.img)st.D=fromImage(st.img,st.S);
+ else if(st.img)st.D=fromImage(st.img,st.S,st.cur&&st.cur.tr);
  else st.D=null;
  st.draft=null;run()}
-function run(){st.res=st.D&&st.poly?evaluate(st.D,st.poly,st.S,st.w,st.bgr):null;
+// history of markings, separately for every picture
+const HIST=new WeakMap(),owner=()=>st.cur||st.img||(st.src==='syn'?$('prod'):null);
+const snap=()=>JSON.stringify([st.poly,st.bgr,HINT.has(st.poly)]);
+function track(){const o=owner();if(!o)return $('undo').disabled=true;let h=HIST.get(o);const n=snap();
+ if(!h)HIST.set(o,h={now:n,old:[]});else if(st.back){h.now=n}else if(h.now!==n){h.old.push(h.now);h.now=n}
+ st.back=false;$('undo').disabled=!h.old.length&&!st.draft}
+function undo(){if(st.draft){st.draft=null;return draw()}const h=HIST.get(owner());if(!h||!h.old.length)return;
+ const[p,b,g]=JSON.parse(h.old.pop());if(p&&g)HINT.add(p);st.poly=p;st.bgr=b;st.back=true;say('');run()}
+function run(){track();st.res=st.D&&st.poly?measure(st.D,st.poly,st.S,st.w,st.bgr):null;
  if(st.res&&!st.res.err&&st.shot&&st.shot.g!==st.S.g)st.res.warn.unshift(`התמונה צולמה באמצעי אחר (${st.shot.n}). הציון לא ישקף את האמצעי שנבחר.`);
  draw();showRes();
- if(st.cur&&st.D){const c=st.cur,R=st.res;c.poly=st.poly;c.bgr=st.bgr;c.s=st.S.id;if(R||c.poly)c.last=R&&!R.err?`ציון ${Math.round(R.total)}`:'';else if(c.last!=='צריך עזרה בסימון')c.last='';gallery();clearTimeout(st.tm);if(!$('side').hidden)st.tm=setTimeout(compare,300)}}
+ if(st.cur&&st.D){const c=st.cur,R=st.res;c.poly=st.poly;if(R&&!R.err){c.res={...R};delete c.res.A;c.key=keyOf(c,st.S,st.w)}c.bgr=st.bgr;c.s=st.S.id;if(R||c.poly)c.last=R&&!R.err?`ציון ${Math.round(R.total)}`:'';else if(c.last!=='צריך עזרה בסימון')c.last='';gallery();later()}}
+function later(){clearTimeout(st.tm);st.tm=setTimeout(compare,250)}
 function draw(){
- const D=st.D;$('credit').textContent=D?st.credit:'';
+ const D=st.D;$('undo').disabled=!st.draft&&!(HIST.get(owner()||{})||{old:[]}).old.length;vis();$('credit').textContent=D?st.credit:'';
  if(D&&st.link){const a=document.createElement('a');a.href=st.link;a.target='_blank';a.rel='noopener';a.textContent=' (מקור)';$('credit').append(a)}
  if(!D){$('appr').hidden=true;cv.width=480;cv.height=320;cx.fillStyle='#0f172a';cx.fillRect(0,0,480,320);cx.fillStyle='#e2e8f0';cx.font='18px system-ui';cx.textAlign='center';cx.direction='rtl';cx.fillText('עדיין לא נבחרה תמונה',240,165);tip();return}
  const{w,h}=D,n=w*h;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
@@ -560,14 +607,19 @@ function draw(){
  cx.putImageData(im,0,0);
  const path=(q,close,c)=>{if(!q||!q.length)return;cx.beginPath();q.forEach((a,i)=>i?cx.lineTo(...a):cx.moveTo(...a));if(close)cx.closePath();cx.setLineDash([]);cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.6)';cx.stroke();cx.lineWidth=1.5;cx.strokeStyle=c;cx.stroke()};
  if(st.bgr){const[a,b,c,d]=st.bgr;path([[a,b],[c,b],[c,d],[a,d]],true,'#38bdf8')}
- const sg=HINT.has(st.poly);path(st.poly,true,sg?'#fb923c':'#fde047');$('appr').hidden=!sg;
+ const sg=HINT.has(st.poly);path(st.poly,true,st.draft?'rgba(255,255,255,.45)':sg?'#fb923c':'#fde047');$('appr').hidden=!sg;
  if(st.tool==='edit'&&st.poly)for(const a of st.poly){cx.fillStyle='#fff';cx.strokeStyle='#000';cx.lineWidth=1;cx.beginPath();cx.arc(...a,3.5,0,7);cx.fill();cx.stroke()}
  if(st.draft){path(st.draft,false,'#fde047');for(const a of st.draft){cx.fillStyle='#fde047';cx.beginPath();cx.arc(...a,3,0,7);cx.fill()}}
  tip()}
 const HINT=new WeakSet(); // markings proposed by the tool and not yet approved
+function vis(){const own=st.src==='up'||st.src==='web',e=st.src==='up'&&!st.items.length&&!st.D;$('mk').hidden=e&&$('msg').hidden;$('res').hidden=e;
+ $('side').hidden=!own&&!st.items.length;$('how').hidden=st.items.length>0;
+ const g=st.cur&&st.img&&st.S.ch==='temp'&&!st.cur.ref;$('trow').hidden=!g;if(g&&document.activeElement!==$('t0')&&document.activeElement!==$('t1')){const t=st.cur.trIn||st.cur.tr||['',''];$('t0').value=t[0];$('t1').value=t[1]}}
 function setMode(m){st.mode=m;$('t-man').hidden=m!=='man';$('t-auto').hidden=m!=='auto';document.querySelectorAll('[data-m]').forEach(b=>{b.classList.toggle('on',b.dataset.m===m);b.setAttribute('aria-pressed',b.dataset.m===m)});st.tool=m==='auto'?'auto':'poly';st.draft=null;draw()}
-function refFor(it,S){const f=st.items.find(x=>x.ref);if(!f||f===it||S&&TYPES.find(t=>t.id===f.s).g!==S.g)return null;
- return f.csv?(S.ch==='temp'?f.csv:null):it&&it.csv?null:fromImage(f.img,S)}
+function refFor(it,S){const f=st.items.find(x=>x.ref&&typ(x).g===S.g);if(!f||f===it)return null;
+ return f.csv?(S.ch==='temp'?f.csv:null):it&&it.csv?null:fromImage(f.img,S,it&&it.tr)}
+const typ=it=>TYPES.find(t=>t.id===it.s);
+const keyOf=(it,S,w)=>JSON.stringify([it.poly,it.bgr,it.s,it.tr,w]);
 const HOW={ref:'השמיכה סומנה לפי ההבדל מתמונת הרקע.',win:'השמיכה סומנה לפי המלבן שגררת.',guess:'השמיכה סומנה בלי תמונת רקע. חשוב לבדוק את הקו.'};
 function markThis(win){
  if(!st.D)return say('קודם צריך לבחור תמונה.');
@@ -576,37 +628,38 @@ function markThis(win){
  if(x.err)return say(x.err);
  HINT.add(x.poly);st.poly=x.poly;st.draft=null;say(HOW[x.how]);run()}
 let marking=false;
-async function markAll(){
- if(marking)return;const L=st.items.filter(i=>!i.ref&&(!i.poly||HINT.has(i.poly)));
+async function markAll(only){
+ if(marking)return;const L=st.items.filter(i=>!i.ref&&(!i.poly||HINT.has(i.poly)&&only!==true));if(only===true&&!L.length)return;
  if(!L.length)return say(st.items.some(i=>!i.ref)?'כל התמונות כבר סומנו ואושרו.':'קודם צריך להוסיף תמונות תחת "מהמחשב שלי".');
  marking=true;$('amall').disabled=true;let ok=0;
  for(const it of L){say(`מסמן תמונה ${L.indexOf(it)+1} מתוך ${L.length}…`);await new Promise(q=>setTimeout(q,20));
   if(!st.items.includes(it))continue;
-  const S=TYPES.find(t=>t.id===it.s),D=it.csv||fromImage(it.img,S),x=autoMark(D,S,{ref:refFor(it,S),lim:it.bgr});
+  const S=TYPES.find(t=>t.id===it.s),D=it.csv||fromImage(it.img,S,it.tr),x=autoMark(D,S,{ref:refFor(it,S),lim:it.bgr});
   if(x.err){it.poly=null;it.last='צריך עזרה בסימון'}else{HINT.add(x.poly);it.poly=x.poly;ok++;const e=scoreItem(it);it.last=e&&!e.err?`ציון ${Math.round(e.total)}`:''}}
  marking=false;$('amall').disabled=false;
  const show=st.cur&&!st.cur.ref&&st.items.includes(st.cur)?st.cur:st.items.find(i=>!i.ref);if(show)openItem(show);
  const bad=L.length-ok;say(`סומנו ${ok} מתוך ${L.length} תמונות.`+(ok?' צריך לפתוח כל אחת ולאשר את הסימון.':'')+(bad?` ב־${bad} תמונות הכלי לא מצא את השמיכה בוודאות: אפשר לפתוח אותן ולגרור מלבן גס סביב השמיכה, או להוסיף תמונת רקע.`:''));
- if(st.items.filter(i=>i.on&&i.poly).length>1){$('side').hidden=false;compare()}}
+ compare()}
 function tip(){
  document.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===st.tool);b.setAttribute('aria-pressed',b.dataset.t===st.tool)});
  $('tip').textContent={poly:'לוחצים סביב השמיכה, נקודה אחר נקודה. לסיום לוחצים שוב על הנקודה הראשונה, או לחיצה כפולה.',rect:'גוררים את העכבר כדי לסמן מלבן סביב השמיכה.',bgr:'לא חובה: גוררים מלבן סביב השטח שאליו רוצים להשוות, למשל בלי השמיים.',auto:'גוררים מלבן גס סביב השמיכה, והכלי ימצא את השפה שלה.',edit:'גוררים נקודה כדי להזיז אותה. לחיצה על הקו מוסיפה נקודה.'}[st.tool]}
 function why(k,r){const S=st.S,d=r.T.dL;
  if(k==='lum')return r.dT!==null?`השמיכה ${d>0?'חמה':'קרה'} מהסביבה ב־${Math.abs(r.dT).toFixed(1)}°C בממוצע.`:Math.abs(d)<S.floor?'הבהירות הממוצעת קרובה לסביבה.':`השמיכה ${d>0?'בהירה':'כהה'} מהסביבה הקרובה.`;
- if(k==='tex')return'ציון נמוך: הכתמים והדוגמה לא דומים לסביבה.';
- if(k==='edge')return'ציון נמוך: רואים בבירור את קצות השמיכה.';
- return'ציון נמוך: יש בשמיכה גוונים או דוגמה שכמעט אין בסביבה.'}
+ const q=r.m[k].s,g=q>=85?0:q>=50?1:2;
+ return{tex:['טוב: הכתמים והמרקם דומים לסביבה.','בינוני: יש הבדל בכתמים או במרקם.','חלש: הכתמים והמרקם לא דומים לסביבה.'],
+  edge:['טוב: קשה לראות איפה השמיכה נגמרת.','בינוני: חלק משפת השמיכה נראה לעין.','חלש: רואים בבירור את קצות השמיכה.'],
+  anom:['טוב: הגוונים של השמיכה נפוצים בסביבה.','בינוני: חלק מהגוונים נדירים בסביבה.','חלש: יש בשמיכה גוונים או דוגמה שכמעט אין בסביבה.']}[k][g]}
 function showRes(){
  const r=st.res,e=$('res');
  if(!r||r.err){e.innerHTML='<h2>4. תוצאה</h2><p class="hint">'+esc(r?r.err:st.D?'צריך לסמן את השמיכה בתמונה כדי לקבל ציון.':'צריך לבחור תמונה.')+'</p>';return}
- const t=Math.round(r.total),ok=r.total>=thr();
- e.innerHTML=`<h2>4. תוצאה: ${esc(st.S.n)}</h2><div class="score"><div class="num ${cls(r.total)}">${t}</div><div><b class="${cls(r.total)}">${ok?'עובר':'לא עובר'}</b> <span class="hint">(ציון עובר: ${thr()} מתוך 100)</span><br>${r.m[r.worst].s<85?`המדד החלש ביותר: <b>${MET.find(m=>m[0]===r.worst)[1]}</b>`:'כל המדדים טובים'}</div></div>`+
- (HINT.has(st.poly)?'<div class="warn">הסימון האוטומטי עוד לא אושר, ולכן הציון זמני.</div>':'')+
- MET.map(([k,n])=>{const s=r.m[k].s;return`<div class="m"><div class="t"><span>${n}</span><span class="${cls(s)}">${Math.round(s)}</span></div><div class="bar ${cls(s)}"><i style="width:${s}%"></i></div><div class="hint">${esc(why(k,r))} ערך השמיכה ${r.m[k].v.toFixed(2)}, ערך רגיל בסביבה ${r.m[k].bg.toFixed(2)}.</div></div>`}).join('')+
+ const t=Math.round(r.total),ok=r.total>=thr(),lim=!ok&&r.hi>=thr(),pf=r.flag?'אין הכרעה':ok?'עובר':lim?'גבולי':'לא עובר',pc=r.flag||lim?'mid':cls(r.total);
+ e.innerHTML=`<h2>4. תוצאה: ${esc(st.S.n)}</h2><div class="score"><div class="num ${cls(r.total)}">${t}</div><div><b class="${pc}">${pf}</b> <span class="hint">(ציון עובר: ${thr()} מתוך 100)</span><br>${Math.round(r.hi)>t?`<span class="hint">טווח לפי מיקום הקו: <bdi dir="ltr">${t}–${Math.round(r.hi)}</bdi></span><br>`:''}${r.m[r.worst].s<85?`המדד החלש ביותר: <b>${MET.find(m=>m[0]===r.worst)[1]}</b>`:'כל המדדים טובים'}</div></div>`+
  r.warn.map(x=>`<div class="warn">${esc(x)}</div>`).join('')+
- `<p class="hint" style="margin-bottom:0">השמיכה הושוותה ל־${r.places} מקומות אחרים בתמונה, באותו גודל ובאותה צורה. הציון נכון רק לאמצעי, לרקע ולתנאי הצילום של התמונה הזאת.</p>`}
+ (HINT.has(st.poly)?'<div class="warn">הסימון האוטומטי עוד לא אושר, ולכן הציון זמני.</div>':'')+
+ MET.map(([k,n])=>{const s=r.m[k].s;return`<div class="m"><div class="t"><span>${n}</span><span class="${cls(s)}">${Math.round(s)}</span></div><div class="bar ${cls(s)}"><i style="width:${s}%"></i></div><div class="hint">${esc(why(k,r))}</div></div>`}).join('')+
+ `<p class="hint" style="margin-bottom:0">הציון הוא הנמוך מתוך חמש הזזות קטנות של הקו. השמיכה הושוותה ל־${r.places} מקומות אחרים בתמונה, באותו גודל ובאותה צורה. הציון נכון רק לאמצעי, לרקע ולתנאי הצילום של התמונה הזאת.</p>`}
 function showCmp(){
- $('cmp').innerHTML=st.tests.length?`<table><thead><tr><th>שם</th><th>אמצעי</th><th>ציון</th>${MET.map(m=>`<th>${m[1]}</th>`).join('')}<th class="noprint"></th></tr></thead><tbody>`+st.tests.map((t,i)=>`<tr><td>${esc(t.name)}</td><td>${esc(t.sensor)}</td><td class="c ${cls(t.total)}">${Math.round(t.total)}</td>${t.s.map(v=>`<td>${Math.round(v)}</td>`).join('')}<td class="noprint"><button data-del="${i}" aria-label="מחיקת ${esc(t.name)}">מחיקה</button></td></tr>`).join('')+'</tbody></table>':'<p class="hint">הטבלה ריקה. אפשר להוסיף אליה את התוצאה הנוכחית.</p>'}
+ $('cmp').innerHTML=st.tests.length?`<table><thead><tr><th>שם</th><th>אמצעי</th><th>ציון</th><th>תמונות</th>${MET.map(m=>`<th>${m[1]}</th>`).join('')}<th>מסקנה</th><th class="noprint"></th></tr></thead><tbody>`+st.tests.map((t,i)=>`<tr><td>${esc(t.name)}</td><td>${esc(t.sensor)}</td><td class="c ${cls(t.total)}">${Math.round(t.total)}</td><td>${t.n}</td>${t.s.map(v=>`<td>${Math.round(v)}</td>`).join('')}<td>${esc(t.v)}</td><td class="noprint"><button data-del="${i}" aria-label="מחיקת ${esc(t.name)}">מחיקה</button></td></tr>`).join('')+'</tbody></table>':'<p class="hint">הטבלה ריקה.</p>'}
 
 // after the person picks another sensor group, an image taken with the old one no longer fits
 function swap(){
@@ -628,19 +681,20 @@ $('bg').onchange=$('prod').onchange=load;
 $('reseed').onclick=()=>{st.seed++;load()};
 $('heat').onchange=draw;
 MET.forEach((m,i)=>$('w'+i).oninput=e=>{st.w[i]=clamp(parseFloat(e.target.value)||0,0,100);run()});
-$('thr').oninput=()=>{showRes();showCmp()};
+$('thr').oninput=()=>{showRes();showCmp();later()};
 $('wreset').onclick=()=>{setWeights();$('thr').value=70;run();showCmp()};
 $('srcTabs').onclick=e=>{const s=e.target.dataset.s;if(s&&s!==st.src)setSrc(s)};
 function setSrc(s){say('');st.src=s;document.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);$('src-'+b.dataset.s).hidden=b.dataset.s!==s});
- st.img=st.csv=st.poly=st.bgr=st.shot=null;st.name='';st.cur=null;st.libI=null;$('file').value='';$('upmsg').textContent='';load();
+ st.img=st.csv=st.poly=st.bgr=st.shot=st.draft=null;st.name='';st.cur=null;st.libI=null;$('file').value='';$('upmsg').textContent='';load();
  if((s==='up'||s==='web')&&st.items.length)openItem(st.items[st.items.length-1]);else gallery()}
+const freeName=n=>n.replace(/\.(jpe?g|png|webp|csv|bmp|gif|heic)$/i,'').replace(/\s*\(\d+\)$/,'').trim()||'מוצר';
 function useImage(img,name,credit){say('');dropN++;openItem(addItem(img,null,name,credit))}
 function addItem(img,csv,name,credit){
  let c;
  if(img){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,k=Math.min(1,560/Math.max(W,H));
   c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height)}
  else{c=document.createElement('canvas');paintPlain(c,csv)}
- const s=csv&&st.S.ch!=='temp'?'lw':st.S.id,it={img:img?c:null,csv,name,credit,s,poly:null,bgr:null,on:true,pic:c,url:c.toDataURL('image/jpeg',.8)};
+ const s=csv&&st.S.ch!=='temp'?'lw':st.S.id,it={img:img?c:null,csv,name,credit,s,prod:freeName(st.adding||name),poly:null,bgr:null,on:true,pic:c,url:c.toDataURL('image/jpeg',.8)};
  st.items.push(it);return it}
 function paintPlain(c,D){const v=[...D.L].sort((a,b)=>a-b),lo=v[v.length*.005|0],hi=Math.max(lo+5,v[v.length*.995|0]);c.width=D.w;c.height=D.h;
  const x=c.getContext('2d'),m=x.createImageData(D.w,D.h);for(let i=0;i<D.L.length;i++){const g=clamp((D.L[i]-lo)/(hi-lo),0,1)*255;m.data.set([g,g,g,255],4*i)}x.putImageData(m,0,0)}
@@ -648,54 +702,121 @@ function openItem(it,sid){
  st.cur=it;st.shot=null;st.img=it.img;st.csv=it.csv;st.poly=it.poly;st.bgr=it.bgr;st.name=it.name;st.credit=it.credit;
  const T=TYPES.find(t=>t.id===(sid||it.s));$('grp').value=T.g.id;fillTypes(T.id);gallery()}
 function scoreItem(it){ // cached until the marking, sensor or weights change
- const S=TYPES.find(t=>t.id===it.s),w=S===st.S?st.w:S.w,key=JSON.stringify([it.poly,it.bgr,it.s,w]);
- if(it.key!==key){it.key=key;const D=it.csv?(S.ch==='temp'?it.csv:null):fromImage(it.img,S);it.res=it.poly&&D?evaluate(D,it.poly,S,w,it.bgr):null;if(it.res)delete it.res.A}
+ const S=TYPES.find(t=>t.id===it.s),w=S===st.S?st.w:S.w,key=keyOf(it,S,w);
+ if(it.key!==key){it.key=key;const D=it.csv?(S.ch==='temp'?it.csv:null):fromImage(it.img,S,it.tr);it.res=it.poly&&D?measure(D,it.poly,S,w,it.bgr):null;if(it.res)delete it.res.A}
  return it.res}
 function gallery(){
  $('mine').hidden=!st.items.length||!(st.src==='up'||st.src==='web');
  $('gal').innerHTML=st.items.map((it,i)=>{const t=it.ref?'בלי שמיכה':it.poly&&HINT.has(it.poly)?`${it.last||'סומנה'}, מחכה לאישור`:it===st.cur&&st.res&&!st.res.err?`ציון ${Math.round(st.res.total)}`:it.poly?(it.last||'סומנה'):it.last||'עוד לא סומנה';
-  return`<div class="gi${it===st.cur?' cur':''}${it.on?'':' off'}"><button data-open="${i}" title="${esc(it.name)}"><img src="${it.url}" alt=""><div class="nm"><bdi>${esc(it.name)}</bdi></div><div>${t}</div></button><div class="row"><label><input type="checkbox" data-on="${i}"${it.on?' checked':''}> משתתפת</label><button data-rm="${i}" aria-label="הסרת ${esc(it.name)}">הסרה</button></div><button class="rf${it.ref?' on':''}" data-ref="${i}" aria-pressed="${!!it.ref}">${it.ref?'✓ תמונת הרקע':'זה הרקע (בלי שמיכה)'}</button></div>`}).join('');
- const n=st.items.filter(i=>i.on&&!i.ref).length;$('docmp').textContent=`השוואה בין ${n} תמונות`;$('docmp').disabled=n<2}
+  return`<div class="gi${it===st.cur?' cur':''}${it.on?'':' off'}"><button data-open="${i}" title="${esc(it.name)}"><img src="${it.url}" alt=""><div class="nm"><bdi>${esc(it.name)}</bdi></div><div>${t}</div></button>${it.ref?'':`<input type="text" list="plist" data-pn="${i}" value="${esc(it.prod)}" aria-label="שם המוצר בתמונה ${esc(it.name)}">`}<select data-sn="${i}" aria-label="באיזה אמצעי צולמה התמונה ${esc(it.name)}">${TYPES.map(t=>`<option value="${t.id}"${t.id===it.s?' selected':''}>${esc(t.n)}</option>`).join('')}</select><div class="row"><label><input type="checkbox" data-on="${i}"${it.on?' checked':''}> משתתפת</label><button data-rm="${i}" aria-label="הסרת ${esc(it.name)}">הסרה</button></div><button class="rf${it.ref?' on':''}" data-ref="${i}" aria-pressed="${!!it.ref}">${it.ref?'✓ תמונת הרקע':'זה הרקע (בלי שמיכה)'}</button></div>`}).join('');
+ const n=st.items.filter(i=>i.on&&!i.ref).length;$('docmp').textContent='מעבר להשוואה';$('docmp').disabled=n<2;$('plist').innerHTML=[...new Set(st.items.filter(i=>!i.ref).map(i=>i.prod))].map(p=>`<option value="${esc(p)}">`).join('');vis()}
 $('gal').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.open!==undefined){say('');openItem(st.items[+b.dataset.open])}
- else if(b.dataset.ref!==undefined){const it=st.items[+b.dataset.ref],was=it.ref;st.items.forEach(x=>{if(x.ref){x.ref=false;x.on=true}});
-  if(!was){it.ref=true;it.on=false;it.poly=it.bgr=null;it.last='';if(st.cur===it){st.poly=st.bgr=null;run()}}
-  gallery();if(!$('side').hidden)compare();if(!was&&st.mode==='auto'&&st.items.length>1)markAll()}
- else if(b.dataset.rm!==undefined){const it=st.items[+b.dataset.rm];st.items=st.items.filter(x=>x!==it);if(it===st.cur){if(st.items.length)openItem(st.items[0]);else clearView()}gallery();if(!$('side').hidden)compare()}};
-$('gal').onchange=e=>{const i=e.target.dataset.on;if(i!==undefined){st.items[+i].on=e.target.checked;gallery();document.querySelector(`[data-on="${i}"]`).focus();if(!$('side').hidden)compare()}};
+ else if(b.dataset.ref!==undefined){const it=st.items[+b.dataset.ref];
+  if(!it.ref&&it.poly&&!HINT.has(it.poly)&&!confirm('הסימון בתמונה הזאת יימחק. להמשיך?'))return;setRef(it,!it.ref);if(it.ref&&st.mode==='auto')markAll()}
+ else if(b.dataset.rm!==undefined){const it=st.items[+b.dataset.rm];say('');st.items=st.items.filter(x=>x!==it);if(it===st.cur){if(st.items.length)openItem(st.items[0]);else clearView()}gallery();later()}};
+function setRef(it,on){
+ if(on)st.items.forEach(x=>{if(x.ref&&typ(x).g===typ(it).g){x.ref=false;x.on=true}});
+ it.ref=on;it.on=!on;if(on){it.poly=it.bgr=null;it.last='';$('spot').checked=true;if(st.cur===it){st.poly=st.bgr=null;run()}}
+ gallery();later()}
+$('gal').onchange=e=>{const d=e.target.dataset,k=d.on!==undefined?'on':d.pn!==undefined?'pn':d.sn!==undefined?'sn':'';if(!k)return;const i=d[k],it=st.items[+i];
+ if(k==='on')it.on=e.target.checked;
+ if(k==='pn')it.prod=e.target.value.trim()||freeName(it.name);
+ if(k==='sn'){if(it.csv&&TYPES.find(t=>t.id===e.target.value).ch!=='temp')say('טבלת טמפרטורות (CSV) מתאימה רק לאמצעי תרמי.');else{it.s=e.target.value;if(it===st.cur)openItem(it)}}
+ gallery();later();const f=document.querySelector(`[data-${k}="${i}"]`);if(f)f.focus()};
 $('copy').onclick=()=>{const c=st.cur;if(!c||!c.poly){$('galmsg').textContent='קודם צריך לפתוח תמונה ולסמן בה את השמיכה.';return}
  let n=0;for(const it of st.items)if(!it.poly&&!it.ref){const a=it.pic.width/c.pic.width,b=it.pic.height/c.pic.height;it.poly=c.poly.map(q=>[q[0]*a,q[1]*b]);HINT.add(it.poly);it.bgr=c.bgr&&[c.bgr[0]*a,c.bgr[1]*b,c.bgr[2]*a,c.bgr[3]*b];n++}
- $('galmsg').textContent=n?`הסימון הועתק ל־${n} תמונות. זה מתאים רק לתמונות שצולמו מאותו מקום ובאותה זווית, ולכן כדאי לפתוח ולבדוק כל אחת.`:'כל התמונות כבר סומנו.';gallery();if(!$('side').hidden)compare()};
-function compare(){
- const L=st.items.filter(i=>i.on&&!i.ref),o=$('sideo');
- if(L.length<2){o.innerHTML='<p class="hint">צריך לבחור לפחות שתי תמונות להשוואה.</p>';return}
- const R=L.map(it=>({it,r:scoreItem(it),S:TYPES.find(t=>t.id===it.s)})),val=x=>x.r&&!x.r.err?x.r.total:-1;R.sort((a,b)=>val(b)-val(a));
- const same=R.every(x=>x.S===R[0].S),ok=R.filter(x=>val(x)>=0),top=same&&ok.length>1&&Math.round(val(ok[0]))>Math.round(val(ok[1]));
- o.innerHTML=(same?'':'<div class="warn">התמונות צולמו באמצעים שונים. אפשר לראות אותן זו לצד זו, אבל אי אפשר לקבוע לפי הציון איזה מוצר טוב יותר.</div>')+
-  '<div class="pics">'+R.map((x,i)=>`<div class="pc${top&&i===0?' top':''}"><canvas></canvas><div class="nm" title="${esc(x.it.name)}"><b><bdi>${esc(x.it.name)}</bdi></b></div><div class="hint">${esc(x.S.n)}</div>`+
-  (val(x)<0?`<p>${x.r?esc(x.r.err):x.it.poly?'טבלת טמפרטורות מתאימה רק לקבוצה התרמית.':'עוד לא סומנה שמיכה בתמונה הזאת.'}</p>`:
-  `<div class="big ${cls(x.r.total)}">${Math.round(x.r.total)}</div>${top&&i===0?'<b class="good">הציון הגבוה ביותר</b>':''}${HINT.has(x.it.poly)?'<div class="mid">סימון אוטומטי, עוד לא אושר</div>':''}${isRect(x.it.poly)?'<div class="mid">סומן במלבן: הציון עלול להיות גבוה מדי</div>':''}<table>${MET.map(([k,n])=>`<tr><td>${n}</td><td class="c ${cls(x.r.m[k].s)}">${Math.round(x.r.m[k].s)}</td></tr>`).join('')}</table>`)+'</div>').join('')+'</div>'+
-  '<p class="hint">ההשוואה הוגנת רק אם התמונות צולמו באותו אמצעי, באותו מרחק ובאותה סביבה. הפרש של נקודות בודדות אינו משמעותי.</p>';
- [...o.querySelectorAll('canvas')].forEach((c,i)=>{const it=R[i].it,x=c.getContext('2d');c.width=it.pic.width;c.height=it.pic.height;x.drawImage(it.pic,0,0);
-  if(it.poly){x.beginPath();it.poly.forEach((q,j)=>j?x.lineTo(...q):x.moveTo(...q));x.closePath();x.lineWidth=5;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.lineWidth=2.5;x.strokeStyle=HINT.has(it.poly)?'#fb923c':'#fde047';x.stroke()}})}
-$('docmp').onclick=()=>{$('side').hidden=false;compare();$('side').scrollIntoView({behavior:'smooth'})};
-function say(t){$('msg').textContent=t;$('msg').hidden=!t}
+ $('galmsg').textContent=n?`הסימון הועתק ל־${n} תמונות. זה מתאים רק לתמונות שצולמו מאותו מקום ובאותה זווית, ולכן כדאי לפתוח ולבדוק כל אחת.`:'כל התמונות כבר סומנו.';gallery();later()};
+/* ---------- comparison between products ---------- */
+// Typical spread (standard deviation) of one photo's score. Same spot: re-marking the same product, measured on
+// seven real photos (95% of repeats differ by up to 12 points). Different spots: adds the spread between scenes.
+const SD={same:4.4,other:9.3};
+const mid=v=>{const s=[...v].sort((a,b)=>a-b),n=s.length;return n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2};
+function groups(L,S){ // photos of one sensor, collected by product
+ const M=new Map();for(const it of L){const r=scoreItem(it);if(!M.has(it.prod))M.set(it.prod,{name:it.prod,its:[],R:[]});const g=M.get(it.prod);g.its.push(it);if(r&&!r.err)g.R.push(r)}
+ return[...M.values()].map(g=>{const v=g.R.map(r=>r.total),n=v.length;if(!n)return{...g,n};
+  const a=v.reduce((x,y)=>x+y,0)/n,sd=n>2?Math.sqrt(v.reduce((x,y)=>x+(y-a)**2,0)/(n-1)):0,s=Math.max($('spot').checked?SD.same:SD.other,sd);
+  return{...g,n,score:mid(v),lo:Math.min(...v),hi:n>1?Math.max(...v):g.R[0].hi,top:Math.max(...g.R.map(r=>r.hi)),se2:s*s/n*(n>2?1.57:1),m:Object.fromEntries(MET.map(([k])=>[k,mid(g.R.map(r=>r.m[k].s))])),flag:g.R.map(r=>r.flag).find(Boolean)||''}}).sort((a,b)=>(b.n?b.score:-1)-(a.n?a.score:-1))}
+const need=(a,b)=>1.96*Math.sqrt(a.se2+b.se2);
+const better=(a,b)=>a.score-b.score>need(a,b);
+const nm=g=>`<bdi>${esc(g.name)}</bdi>`;
+function judge(G){ // verdict for one sensor
+ const V=G.filter(g=>g.n);if(V.length<2)return null;
+ const f=V.map(g=>g.flag).find(Boolean);
+ if(f)return{c:'no',t:'אין הכרעה.',d:f==='range'?'בחלק מהתמונות חסר טווח הטמפרטורות. צריך לפתוח כל תמונה ולמלא אותו מעל התמונה, או להשתמש בקובץ CSV.':'חלק מהתמונות אינן נראות כמו תמונות מהאמצעי הזה, ולכן אי אפשר להסיק מהן. כדאי לבדוק באיזה אמצעי צולמו.'};
+ const a=V[0],tie=V.filter(g=>g!==a&&!better(a,g));
+ if(!tie.length){const b=V[1],k=[...MET].sort((x,y)=>(a.m[y[0]]-b.m[y[0]])-(a.m[x[0]]-b.m[x[0]]))[0];
+  return{c:'win',lead:a,t:`עדיף באמצעי הזה: ${nm(a)}.`,d:`${V.length>2?'המוצר הבא אחריו':'המוצר השני'} הוא ${nm(b)}, בהפרש של ${Math.round(a.score-b.score)} נקודות. כאן נדרש הפרש של יותר מ־${Math.ceil(need(a,b))} נקודות כדי לקבוע שיש הבדל. ההבדל הגדול ביותר ביניהם: ${k[1]} (${Math.round(a.m[k[0]])} מול ${Math.round(b.m[k[0]])}).`}}
+ const w=V.filter(g=>better(a,g));
+ return{c:'',lead:a,t:`אין הבדל מוכח בין המוצרים: ${[a,...tie].map(nm).join(', ')}.`,d:`ההפרש ביניהם קטן מ־${Math.ceil(Math.max(...tie.map(g=>need(a,g))))} נקודות, ולכן הוא יכול להיות מקרי. כדי לזהות הבדל קטן יותר: להוסיף תמונות לכל מוצר${$('spot').checked?'':', ולצלם את כולם מאותה נקודה'}.${w.length?` חלש יותר בוודאות: ${w.map(nm).join(', ')}.`:''}`}}
+let cmpN=0;
+async function compare(){
+ clearTimeout(st.tm);const id=++cmpN,o=$('sideo'),L=st.items.filter(i=>i.on&&!i.ref);
+ const stop=t=>{o.innerHTML=t?`<p class="hint">${t}</p>`:'';$('sact').hidden=true;st.cmp=null};
+ if(st.batch||marking)return;
+ if(!L.length)return stop('');
+ // score what is new without freezing the page
+ let busy=false;for(const it of L){const S=typ(it),w=S===st.S?st.w:S.w;if(it.poly&&it.key!==keyOf(it,S,w)){if(!busy)stop('מחשב את ההשוואה…');busy=true;await new Promise(q=>setTimeout(q));if(id!==cmpN)return;scoreItem(it)}}
+ const P=[...new Set(L.map(i=>i.prod))];
+ if(P.length<2)return stop(`יש כרגע תמונות של מוצר אחד בלבד (<bdi>${esc(P[0])}</bdi>). כדי להשוות צריך להוסיף תמונות של מוצר נוסף, או לשנות את שם המוצר מתחת לתמונה.`);
+ const B=TYPES.filter(S=>L.some(i=>i.s===S.id)).map(S=>{const G=groups(L.filter(i=>i.s===S.id),S);return{S,G,j:judge(G)}});st.cmp=B;
+ let h='';
+ // several sensors: the weakest one decides
+ if(B.length>1){
+  const T=P.map(p=>{const c=B.map(b=>b.G.find(g=>g.name===p&&g.n)),have=c.filter(Boolean);let w=-1;c.forEach((g,i)=>{if(g&&(w<0||g.score<c[w].score))w=i});return{p,c,w,full:have.length===B.length,min:w<0?-1:c[w].score}}).sort((a,b)=>b.full-a.full||b.min-a.min);
+  const F=T.filter(t=>t.full),any=B.some(b=>b.G.some(g=>g.flag)),beat=F.length>1&&!any&&F.slice(1).every(t=>better(F[0].c[F[0].w],t.c[t.w])),bd=t=>`<bdi>${esc(t.p)}</bdi>`;
+  h+=`<h3>סיכום כל האמצעים</h3>`+(any||F.length<2?`<div class="verdict no"><b>עוד אין מסקנה כוללת.</b><div>${any?'באחד האמצעים אין הכרעה. הסיבה מופיעה למטה.':'צריך לפחות שני מוצרים שצולמו בכל האמצעים.'}</div></div>`:beat?`<div class="verdict win"><b>המוצר העדיף בסיכום כל האמצעים: ${bd(F[0])}.</b><div>הציון הנמוך ביותר של ${bd(F[0])}: ${Math.round(F[0].min)} (${esc(B[F[0].w].S.n)}). הציון הנמוך ביותר של ${bd(F[1])}: ${Math.round(F[1].min)} (${esc(B[F[1].w].S.n)}).</div></div>`:`<div class="verdict"><b>בסיכום כל האמצעים: אין מוצר אחד שעדיף בוודאות.</b></div>`)+`<div class="scroll"><table><thead><tr><th>מוצר</th>${B.map(b=>`<th>${esc(b.S.n)}</th>`).join('')}<th>האמצעי החלש ביותר</th></tr></thead><tbody>`+T.map(t=>`<tr><td><b><bdi>${esc(t.p)}</bdi></b></td>${t.c.map(g=>g?`<td class="c ${g.flag?'mid':cls(g.score)}">${Math.round(g.score)}${g.flag?' (אומדן)':''}</td>`:'<td class="hint">לא נבדק</td>').join('')}<td>${t.w<0?'–':esc(B[t.w].S.n)+` (${Math.round(t.min)})`}</td></tr>`).join('')+'</tbody></table></div><p class="hint">מוצר נבחן לפי האמצעי החלש ביותר שלו: מספיק שאמצעי אחד יגלה אותו.</p>'}
+ for(const{S,G,j}of B){
+  const V=G.filter(g=>g.n),lead=j&&j.lead,un=G.flatMap(g=>g.its),wait=un.filter(i=>i.poly&&HINT.has(i.poly)).length,no=un.filter(i=>{const r=scoreItem(i);return!r||r.err});
+  h+=`<h3>${esc(S.n)}</h3>`+(j?`<div class="verdict ${j.c}"><b>${j.t}</b><div>${j.d}</div></div>`:'<div class="verdict"><b>עוד אין מה להשוות באמצעי הזה.</b><div>צריך תמונות מסומנות של שני מוצרים לפחות.</div></div>');
+  if(wait)h+=`<div class="warn">התוצאה זמנית: ${wait===1?'סימון אוטומטי אחד עוד לא אושר':`${wait} סימונים אוטומטיים עוד לא אושרו`}. <button data-go="${st.items.indexOf(un.find(i=>i.poly&&HINT.has(i.poly)))}">מעבר לאישור</button></div>`;
+  if(no.length)h+=`<div class="warn">${no.length===1?'תמונה אחת לא נכללה':`${no.length} תמונות לא נכללו`} כי אין בהן סימון תקין. <button data-go="${st.items.indexOf(no[0])}">מעבר לסימון</button></div>`;
+  const fr=V.map(g=>mid(g.its.filter(i=>i.poly).map(i=>Math.abs(polyArea(i.poly))/i.pic.width/i.pic.height)));
+  if(fr.length>1&&Math.max(...fr)>2*Math.min(...fr))h+='<div class="warn">השמיכות נראות בגודל שונה מאוד בתמונות. ההשוואה הוגנת רק אם כולן צולמו מאותו מרחק.</div>';
+  if(V.length)h+=`<div class="scroll"><table><thead><tr><th>מוצר</th><th>ציון</th><th style="min-width:130px">טווח (0 עד 100)</th><th>תמונות</th>${MET.map(m=>`<th>${m[1]}</th>`).join('')}<th>תוצאה</th></tr></thead><tbody>`+V.map(g=>`<tr><td><b>${nm(g)}</b></td><td class="c ${g.flag?'mid':cls(g.score)}" style="font-size:1.25rem">${Math.round(g.score)}</td><td><div class="rng" role="img" aria-label="בין ${Math.round(g.lo)} ל־${Math.round(g.hi)}"><i style="left:${g.lo}%;width:${Math.max(0,g.hi-g.lo)}%"></i><u style="left:${g.score}%"></u></div><span class="hint"><bdi dir="ltr">${Math.round(g.lo)}–${Math.round(g.hi)}</bdi></span></td><td>${g.n}</td>${MET.map(([k])=>`<td class="c ${cls(g.m[k])}">${Math.round(g.m[k])}</td>`).join('')}<td>${passText(g.score,g.top,g.flag)}${lead&&g!==lead?`<br><span class="hint">${better(lead,g)?'חלש מהמוביל':'שווה למוביל'}</span>`:lead&&j.c==='win'?'<br><span class="good">הטוב ביותר</span>':''}</td></tr>`).join('')+'</tbody></table></div>';
+  h+='<div class="pics">'+G.flatMap(g=>g.its.map(it=>{const r=scoreItem(it);return`<div class="pc"><canvas data-i="${st.items.indexOf(it)}"></canvas><div class="nm" title="${esc(it.name)}"><b>${nm(g)}</b> <span class="hint"><bdi>${esc(it.name)}</bdi></span></div>${r&&!r.err?`<span class="c ${r.flag?'mid':cls(r.total)}" style="font-weight:700">${Math.round(r.total)}</span>${HINT.has(it.poly)?' <span class="mid">מחכה לאישור</span>':''}`:`<span class="hint">${r?esc(r.err):'עוד לא סומנה שמיכה'}</span>`}<br><button class="noprint" data-go="${st.items.indexOf(it)}">פתיחת התמונה</button></div>`})).join('')+'</div>'}
+ h+=`<p class="hint">הטווח: כשיש כמה תמונות, הציון הנמוך והגבוה שלהן. בתמונה אחת, השינוי כשמזיזים מעט את הקו. ${$('spot').checked?'':'התמונות נחשבות כאילו צולמו במקומות שונים, ולכן נדרש הפרש גדול יותר.'} הציון עוד לא נבדק מול אנשים, ולכן הוא מתאים להשוואה ולא לאישור רשמי.</p>`;
+ const F=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.go:undefined;
+ o.innerHTML=h;$('sact').hidden=!B.some(b=>b.G.some(g=>g.n));if(F!==undefined){const b=o.querySelector(`[data-go="${F}"]`);if(b)b.focus()}
+ for(const c of o.querySelectorAll('canvas')){const it=st.items[+c.dataset.i],x=c.getContext('2d');c.width=it.pic.width;c.height=it.pic.height;x.drawImage(it.pic,0,0);
+  if(it.poly){x.beginPath();it.poly.forEach((q,j)=>j?x.lineTo(...q):x.moveTo(...q));x.closePath();x.lineWidth=5;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.lineWidth=2.5;x.strokeStyle=HINT.has(it.poly)?'#fb923c':'#fde047';x.stroke()}}}
+function cmpRows(){const plain=t=>new DOMParser().parseFromString(t,'text/html').body.textContent;
+ return(st.cmp||[]).flatMap(({S,G,j})=>G.filter(g=>g.n).map(g=>({name:g.name+(g.its.some(i=>i.poly&&HINT.has(i.poly))?' (סימון לא אושר)':''),sensor:S.n,src:g.its.map(i=>i.name).join(' | '),total:g.score,lo:g.lo,hi:g.hi,n:g.n,s:MET.map(([k])=>g.m[k]),w:[...(S===st.S?st.w:S.w)],thr:thr(),pf:passText(g.score,g.top,g.flag),v:j?plain(j.t):'',at:now()})))}
+$('sideo').onclick=e=>{const g=e.target.dataset.go;if(g===undefined)return;say('');const it=st.items[+g];if(st.src!=='up'&&st.src!=='web')setSrc('up');openItem(it);$('mk').scrollIntoView({behavior:'smooth'})};
+$('docmp').onclick=()=>$('side').scrollIntoView({behavior:'smooth'});
+$('spot').onchange=()=>compare();
+$('savecmp').onclick=()=>{const R=cmpRows();st.saved=false;st.tests.push(...R);showCmp();$('savecmp').textContent=`נשמרו ${R.length} שורות בטבלה`;setTimeout(()=>$('savecmp').textContent='שמירת ההשוואה בטבלה',2500)};
+$('csvcmp').onclick=()=>csvOut(cmpRows());$('prtcmp').onclick=()=>window.print();
+const noDemo=()=>{if(st.isDemo){st.isDemo=false;st.items=[];$('spot').checked=false;clearView()}};
+$('pfile').onchange=async e=>{const F=[...e.target.files];e.target.value='';if(!F.length)return;noDemo();if(st.src!=='up')setSrc('up');
+ let n=$('pname').value.trim();if(!n){const T=new Set(st.items.map(i=>i.prod));let k=1;while(T.has('מוצר '+k))k++;n='מוצר '+k}
+ st.adding=n;try{await loadMany(F)}finally{st.adding='';$('pname').value=''}};
+$('bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;noDemo();if(st.src!=='up')setSrc('up');
+ const n=st.items.length;await loadMany([f],true);if(st.items.length>n){setRef(st.items[n],true);if(st.mode==='auto'&&st.items.some(i=>!i.ref))await markAll();else say('תמונת הרקע נוספה. עכשיו מוסיפים את התמונות של כל מוצר.')}};
+$('demo').onclick=()=>{if(st.items.length&&!st.isDemo&&!confirm('הדוגמה תחליף את התמונות שהוספת. להמשיך?'))return;
+ say('');if(st.src!=='up')setSrc('up');st.items=[];st.isDemo=true;st.batch=true;const back=st.S;
+ for(const[id,sh]of[['day',2],['lw',1]])for(const[p,n]of[['good','שמיכה א'],['therm','שמיכה ב'],['bad','שמיכה ג']])for(let k=1;k<=sh;k++){
+  st.S=TYPES.find(t=>t.id===id);const M=synth('scrub',p,st.S,34),D=sense(scene('scrub',p,34,480,320).M,st.S,480,320,900+k*31+n.charCodeAt(6));let c=null;
+  if(id==='day'){c=document.createElement('canvas');c.width=480;c.height=320;const x=c.getContext('2d'),q=x.createImageData(480,320);for(let i=0;i<153600;i++)q.data.set([D.rgb[0][i]*255,D.rgb[1][i]*255,D.rgb[2][i]*255,255],4*i);x.putImageData(q,0,0)}
+  st.adding=n;const it=addItem(c,c?null:D,`${n}, ${id==='day'?'יום':'תרמי'} ${k}`,'דוגמה: תמונת הדמיה');it.poly=M.poly.map(q=>[...q])}
+ st.adding='';st.S=back;st.batch=false;$('spot').checked=true;openItem(st.items[0]);compare()};
+function say(t){$('msg').textContent=t;$('msg').hidden=!t;vis()}
 async function loadFile(f,name){
  say('');
  try{
   if(/\.csv$/i.test(f.name||'')||f.type==='text/csv'){openItem(addItem(null,fromCSV(await f.text()),name,name));return}
   const img=new Image(),u=URL.createObjectURL(f);img.src=u;
-  try{await img.decode()}catch{throw Error('הדפדפן לא הצליח לפתוח את הקובץ. צריך להמיר אותו ל־PNG או JPG.')}finally{URL.revokeObjectURL(u)}
+  try{await img.decode()}catch{throw Error(/\.hei[cf]$/i.test(f.name||'')?'זו תמונת אייפון (HEIC) שהדפדפן לא פותח. באייפון: הגדרות, מצלמה, פורמטים, הכי תואם.':f.type&&!f.type.startsWith('image/')?'הקובץ הזה אינו תמונה. אפשר לבחור JPG, PNG, WebP או CSV.':'הדפדפן לא הצליח לפתוח את הקובץ. צריך להמיר אותו ל־PNG או JPG.')}finally{URL.revokeObjectURL(u)}
   useImage(img,name,name)
  }catch(x){say(x.message)}}
-async function loadMany(F){const bad=[],n0=st.items.length;
+async function loadMany(F,noMark){if(st.isDemo)noDemo();const bad=[],n0=st.items.length;st.batch=true;
  for(const f of F){const n=st.items.length;await loadFile(f,f.name||'תמונה');if(st.items.length===n)bad.push(`${f.name}: ${$('msg').textContent}`)}
  if(st.items.length>n0+1)openItem(st.items[n0]);
- if(st.mode==='auto'&&st.items.length>n0)await markAll();
+ st.batch=false;if(st.mode==='auto'&&st.items.length>n0&&noMark!==true)await markAll(true);else compare();
  if(bad.length)say(bad.join(' '))}
 $('file').onchange=async e=>{const F=[...e.target.files];await loadMany(F);e.target.value=''};
 const NOIMG='לא נמצאה תמונה בהדבקה. בגוגל צריך לבחור "העתקת תמונה", ולא "העתקת כתובת התמונה".';
-function bring(f,name){if(st.src!=='web'&&st.src!=='up')setSrc('up');loadFile(f,name)}
+function bring(f,name){if(st.isDemo)noDemo();if(st.src!=='web'&&st.src!=='up')setSrc('up');loadFile(f,name)}
 document.addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));
  if(f){e.preventDefault();bring(f,'תמונה שהודבקה')}
  else if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){say(NOIMG)}});
@@ -759,10 +880,16 @@ $('q').onkeydown=e=>{if(e.key==='Enter'&&navigator.onLine)$('ggl').click()};
 
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.tool=b.dataset.t;st.draft=null;draw()});
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-$('am1').onclick=()=>markThis();$('amall').onclick=markAll;
+$('am1').onclick=()=>markThis();$('amall').onclick=()=>markAll();
 $('yes').onclick=()=>{HINT.delete(st.poly);say('');run();const n=st.items.find(i=>i.poly&&HINT.has(i.poly));if(st.cur&&n){openItem(n);say('אושר. נפתחה התמונה הבאה שמחכה לאישור.')}};
 $('fix').onclick=()=>{setMode('man');st.tool='edit';draw()};
-$('clr').onclick=()=>{st.poly=st.bgr=st.draft=null;run()};
+$('clr').onclick=()=>{st.poly=st.bgr=st.draft=null;run()};$('undo').onclick=undo;
+document.addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
+ if(e.key==='Escape'&&st.draft){st.draft=null;draw()}else if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();undo()}});
+window.addEventListener('beforeunload',e=>{if((st.items.length&&!st.isDemo)||st.tests.length&&!st.saved){e.preventDefault();e.returnValue=''}});
+$('t0').onchange=$('t1').onchange=()=>{const a=parseFloat($('t0').value),b=parseFloat($('t1').value);if(!st.cur)return;st.cur.trIn=[$('t0').value,$('t1').value];
+ const ok=Number.isFinite(a)&&Number.isFinite(b);if(ok&&b<=a)return say('הטמפרטורה של הלבן צריכה להיות גבוהה מזו של השחור.');say('');st.cur.tr=ok?[a,b]:undefined;load()};
+$('tall').onclick=()=>{const t=st.cur&&st.cur.tr;if(!t)return say('קודם צריך למלא את שתי הטמפרטורות.');let n=0;for(const i of st.items)if(i.img&&typ(i).ch==='temp'){i.tr=[...t];i.trIn=null;n++}say(`הטווח הוחל על ${n} תמונות. זה נכון רק אם כולן צולמו באותו טווח קבוע.`);later()};
 const pos=e=>{const r=cv.getBoundingClientRect();return[clamp((e.clientX-r.left)*cv.width/r.width,0,cv.width),clamp((e.clientY-r.top)*cv.height/r.height,0,cv.height)]};
 let drag=null;
 const closeDraft=()=>{if(st.draft&&st.draft.length>=3){st.poly=st.draft;st.draft=null;run()}};
@@ -775,7 +902,7 @@ cv.onpointerdown=e=>{if(!st.D)return;const p=pos(e);
  if(st.tool==='poly'){const d=st.draft,near=9*cv.width/cv.getBoundingClientRect().width;
   if(d&&d.length>=3&&Math.hypot(d[0][0]-p[0],d[0][1]-p[1])<near)return closeDraft();
   if(d&&Math.hypot(d[d.length-1][0]-p[0],d[d.length-1][1]-p[1])<3)return;
-  if(!d){st.draft=[];st.poly=null;st.res=null;showRes()}
+  if(!d)st.draft=[];
   st.draft.push(p);draw()}
  else{drag=p;cv.setPointerCapture(e.pointerId)}};
 cv.ondblclick=()=>{if(st.tool==='poly')closeDraft()};
@@ -784,19 +911,23 @@ cv.onpointercancel=()=>{drag=null;st.mv=null;draw()};
 cv.onpointerup=e=>{if(st.mv!=null){st.mv=null;HINT.delete(st.poly);say('');return run()}if(!drag)return;const p=pos(e),a=Math.min(p[0],drag[0]),b=Math.min(p[1],drag[1]),c=Math.max(p[0],drag[0]),d=Math.max(p[1],drag[1]);drag=null;
  if(c-a>8&&d-b>8){if(st.tool==='auto'){markThis([a,b,c,d]);return draw()}if(st.tool==='rect')st.poly=[[a,b],[c,b],[c,d],[a,d]];else st.bgr=[a,b,c,d]}run()};
 
-$('add').onclick=()=>{if(!st.res||st.res.err)return;st.tests.push({name:($('name').value.trim()||st.name||'בדיקה')+(HINT.has(st.poly)?' (סימון לא אושר)':''),sensor:st.S.n,src:st.credit,total:st.res.total,s:MET.map(m=>st.res.m[m[0]].s),w:[...st.w]});showCmp()};
+const now=()=>new Date().toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'});
+const passText=(t,hi,flag)=>flag?'אין הכרעה':t>=thr()?'עובר':hi>=thr()?'גבולי':'לא עובר';
+$('add').onclick=()=>{const r=st.res;if(!r||r.err)return say('קודם צריך לסמן שמיכה ולקבל ציון.');
+ st.saved=false;st.tests.push({name:($('name').value.trim()||st.cur&&st.cur.prod||st.name||'בדיקה')+(HINT.has(st.poly)?' (סימון לא אושר)':''),sensor:st.S.n,src:st.credit,total:r.total,lo:r.total,hi:r.hi,n:1,s:MET.map(m=>r.m[m[0]].s),w:[...st.w],thr:thr(),pf:passText(r.total,r.hi,r.flag),v:'',at:now()});$('name').value='';showCmp()};
 $('cmp').onclick=e=>{const i=e.target.dataset.del;if(i!==undefined){st.tests.splice(+i,1);showCmp()}};
-$('csv').onclick=()=>{if(!st.tests.length)return;
+function csvOut(T){
  const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
- const rows=[['שם','אמצעי','מקור','ציון',...MET.map(m=>m[1]),'משקלים'],...st.tests.map(t=>[t.name,t.sensor,t.src,t.total.toFixed(1),...t.s.map(v=>v.toFixed(1)),t.w.join('/')])];
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='CamoSpectra.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ const rows=[['שם','אמצעי','מקור','ציון',...MET.map(m=>m[1]),'משקלים','ציון נמוך','ציון גבוה','מספר תמונות','ציון עובר','תוצאה','מסקנת ההשוואה','תאריך','גרסת הכלי'],...T.map(t=>[t.name,t.sensor,t.src,t.total.toFixed(1),...t.s.map(v=>v.toFixed(1)),t.w.join('/'),t.lo.toFixed(1),t.hi.toFixed(1),t.n,t.thr,t.pf,t.v,t.at,'V11'])];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='CamoSpectra.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('csv').onclick=()=>{if(!st.tests.length)return say('הטבלה ריקה. קודם שומרים בה השוואה או תוצאה.');csvOut(st.tests);st.saved=true};
 $('prt').onclick=()=>window.print();
-async function matrix(bg,seeds,step){const out={};for(const p in PRODS){out[p]={};for(const S of TYPES){const v=[];for(let s=1;s<=seeds;s++){const o=synth(bg,p,S,s*17),r=evaluate(o.data,o.poly,S,S.w);if(!r.err)v.push(r.total)}out[p][S.id]=v;if(step)await step()}}return out}
+async function matrix(bg,seeds,step){const out={};for(const p in PRODS){out[p]={};for(const S of TYPES){const v=[];for(let s=1;s<=seeds;s++){const o=synth(bg,p,S,s*17),r=measure(o.data,o.poly,S,S.w);if(!r.err)v.push(r.total)}out[p][S.id]=v;if(step)await step()}}return out}
 $('mx').onclick=async()=>{const b=$('mx'),bg=$('bg').value;let k=0;const N=TYPES.length*Object.keys(PRODS).length;b.disabled=true;
- const m=await matrix(bg,4,()=>{b.textContent=`מחשב ${++k} מתוך ${N}…`;return new Promise(r=>setTimeout(r))});
+ const m=await matrix(bg,2,()=>{b.textContent=`מחשב ${++k} מתוך ${N}…`;return new Promise(r=>setTimeout(r))});
  b.disabled=false;b.textContent='חישוב הטבלה';
  $('mxo').innerHTML=`<p class="hint">רקע: ${esc(BGS[bg].n)}</p><table><thead><tr><th>מוצר</th>${TYPES.map(t=>`<th>${esc(t.n)}</th>`).join('')}</tr></thead><tbody>`+Object.entries(m).map(([p,o])=>`<tr><td>${esc(PRODS[p].n)}</td>${TYPES.map(t=>{const v=o[t.id];if(!v.length)return'<td>–</td>';const a=v.reduce((x,y)=>x+y,0)/v.length;return`<td class="c ${cls(a)}">${Math.round(a)} <small>(${Math.round(Math.min(...v))}–${Math.round(Math.max(...v))})</small></td>`}).join('')}</tr>`).join('')+'</tbody></table>'};
-showCmp();fillTypes();setSrc('syn');setMode('man');
+showCmp();fillTypes();setSrc('up');setMode('auto');compare();
 </script>
 </body>
 </html>
