@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מחשבון כרסום ISCAR - גרסה 5</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;max-width:680px;margin:auto;padding:16px;background:#f5f6f8;color:#1c2733;line-height:1.5}
+h1{font-size:22px;margin:8px 0}h2{font-size:19px;margin:26px 0 8px}h3{font-size:16px;margin:18px 0 6px}
+label{display:block;font-size:14px;margin:10px 0 4px}
+select,input,button{width:100%;min-height:46px;font-size:16px;padding:8px;border:1px solid #aab4bf;border-radius:8px;background:#fff;color:#1c2733}
+input[type=checkbox]{width:24px;min-height:24px;flex:none}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.k div{background:#12508a;color:#fff;border-radius:8px;padding:10px;font-size:13px}
+.k b{display:block;font-size:21px}
+.picrow{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:10px;margin-top:12px}
+.picrow svg{width:96px;height:128px;flex:none}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.gal figure{margin:0;background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:8px;text-align:center;font-size:13px;break-inside:avoid}
+.gal svg{width:78px;height:104px}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;margin:10px 0;font-size:14px}
+td,th{padding:8px;border-bottom:1px solid #dde2e8;text-align:right;vertical-align:top}
+th{background:#e6edf4}
+#out td:last-child{font-weight:bold}
+button{margin-top:10px;background:#12508a;color:#fff;border:0}
+button.s,.tabs button{background:#fff;color:#12508a;border:1px solid #12508a}
+.tabs{display:flex;gap:8px}
+.tabs button[aria-pressed=true]{background:#12508a;color:#fff}
+#err{color:#b00020;margin-top:10px}
+#warn{color:#8a4b00;margin:10px 0}
+.job,.ac{background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:10px;margin-top:8px;font-size:14px}
+.ac{display:flex;gap:10px;align-items:center;margin-bottom:0}
+.job button{width:auto;min-height:44px}
+a{color:#12508a}
+.tostart{display:table;margin:10px 12px 6px;padding:9px 16px;border-radius:999px;background:#fff;color:#14213d;border:1.5px solid #14213d33;font:700 16px/1.3 Rubik,Heebo,"Arial Hebrew",Arial,sans-serif;text-decoration:none;box-shadow:0 1px 3px #0002}.tostart:hover{background:#ffd23f}.tostart:focus-visible{outline:3px solid #e4572e;outline-offset:2px}@media print{.tostart{display:none}}
+[hidden]{display:none!important}
+.note{font-size:13px;color:#4a5663}
+@media print{.np{display:none!important}#book{display:block!important}body{background:#fff;max-width:none;padding:0;font-size:12pt}h2{break-after:avoid}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="tostart np" href="start.html">→ לדף הראשי</a>
+<h1 class="np">מחשבון כרסום ISCAR <span class="note">גרסה 5</span></h1>
+<div class="tabs np">
+<button data-t="calc" aria-pressed="true">מחשבון</button>
+<button data-t="book" aria-pressed="false">חוברת הסבר</button>
+<button data-t="data" aria-pressed="false">נתוני קטלוג</button>
+</div>
+
+<section id="calc" class="np">
+<label for="mat">סוג חומר</label><select id="mat"></select>
+<label for="op">סוג כרסום</label><select id="op"></select>
+<div class="picrow"><div id="pic"></div><div><b id="picn"></b><br><span id="pict"></span><br><span class="note">איור סכמטי, לא בקנה מידה</span></div></div>
+<label for="tool">כלי</label><select id="tool"></select>
+<div id="w_sh"><label for="sh">קנה MULTI-MASTER</label><select id="sh"><option value="0">פלדה</option><option value="1">קרביד</option><option value="2">קרביד ארוך</option></select></div>
+<div class="g">
+<div id="w_md"><label for="md" id="l_md"></label><input id="md" type="number" inputmode="decimal" step="any"></div>
+<div><label for="ap" id="l_ap"></label><input id="ap" type="number" inputmode="decimal" step="any"></div>
+<div id="w_len"><label for="len">אורך מסלול (מ"מ)</label><input id="len" type="number" inputmode="decimal" step="any" value="100"></div>
+<div><label for="qty">כמות חלקים / חורים</label><input id="qty" type="number" inputmode="numeric" value="1"></div>
+<div id="w_oh"><label for="oh">בליטת כלי מהתפסן (מ"מ)</label><input id="oh" type="number" inputmode="decimal" step="any"></div>
+<div><label for="mx">סל"ד מרבי במכונה</label><input id="mx" type="number" inputmode="numeric" value="10000"></div>
+<div><label for="pw">הספק ציר (kW)</label><input id="pw" type="number" inputmode="decimal" step="any" value="7.5"></div>
+</div>
+<div id="err" role="alert"></div>
+<div class="k" id="top"></div>
+<div id="warn" aria-live="polite"></div>
+<table id="out"></table>
+<a id="link" target="_blank" rel="noopener"></a>
+<h2>כלים נלווים</h2>
+<label for="hold">מחזיק כלי</label><select id="hold"></select>
+<div id="acc"></div>
+<button id="add">הוסף לרשימת העבודות</button>
+<button id="xls" class="s">ייצוא לאקסל</button>
+<h2 id="lt">רשימת עבודות</h2>
+<div id="jobs"></div>
+</section>
+
+<section id="book" hidden>
+<button class="np" id="prt">הדפס / שמור כ-PDF</button>
+<h1>חוברת הסבר: בחירת כרסום וחישוב נתוני שיבוב</h1>
+<p>גרסה 5, 31.12.2026. החוברת מסבירה כל שדה וכל תוצאה במחשבון, את הנוסחאות, ואת ההבדל בין נתוני ISCAR לבין הערכות.</p>
+
+<h2>1. סדר העבודה</h2>
+<ol>
+<li>בחר חומר לפי הסוג והקושי בפועל, לא רק לפי השם המסחרי.</li>
+<li>בחר סוג כרסום לפי הצורה או הפעולה הנדרשת.</li>
+<li>השאר "אוטומטי" או בחר כלי מסוים.</li>
+<li>הזן עומק, אורך, בליטה, סל"ד מרבי והספק.</li>
+<li>קרא את האזהרות, סמן כלים נלווים, והוסף לרשימה.</li>
+<li>אמת מול ISCAR, בצע חיתוך ניסיון, ורק אז העלה נתונים.</li>
+</ol>
+
+<h2>2. מילון המונחים והנוסחאות</h2>
+<div class="sc"><table>
+<tr><th>סימון</th><th>משמעות</th><th>חישוב</th></tr>
+<tr><td>Vc</td><td>מהירות חיתוך (מ/דקה). המשפיעה העיקרית על חום ועל חיי הכלי.</td><td><bdi>Vc = π × D × n / 1000</bdi></td></tr>
+<tr><td>n</td><td>סיבובי ציר (סל"ד)</td><td><bdi>n = Vc × 1000 / (π × D)</bdi></td></tr>
+<tr><td>fz</td><td>הזנה לשן (מ"מ). קובעת את עובי השבב.</td><td>מהטווח של הכלי</td></tr>
+<tr><td>z</td><td>מספר שיניים חותכות</td><td>נתון הכלי</td></tr>
+<tr><td>Vf</td><td>הזנת שולחן (מ"מ/דקה)</td><td><bdi>Vf = n × z × fz</bdi></td></tr>
+<tr><td>ap</td><td>עומק חיתוך צירי לכל מעבר</td><td>עומק כולל חלקי מספר מעברים</td></tr>
+<tr><td>ae</td><td>רוחב חיתוך רדיאלי</td><td>אחוז מהקוטר לפי הפעולה</td></tr>
+<tr><td>Q</td><td>קצב הסרת חומר (סמ"ק/דקה)</td><td><bdi>Q = ap × ae × Vf / 1000</bdi></td></tr>
+<tr><td>kc</td><td>כוח חיתוך סגולי (N/mm²)</td><td>הערכה לפי חומר</td></tr>
+<tr><td>P</td><td>הספק משוער בציר (kW), בנצילות 80%</td><td><bdi>P = ap × ae × Vf × kc / (60,000,000 × 0.8)</bdi></td></tr>
+<tr><td>APMX</td><td>אורך הלהב החותך</td><td>קטלוג</td></tr>
+<tr><td>LU</td><td>עומק ההגעה השימושי של הכלי</td><td>קטלוג</td></tr>
+<tr><td>OAL</td><td>אורך כולל</td><td>קטלוג</td></tr>
+<tr><td>CDX</td><td>עומק חריץ צידי מרבי</td><td>קטלוג</td></tr>
+</table></div>
+
+<h3>דוגמה מלאה</h3>
+<p>פלדת P2, כתף גס, כלי קוטר 10 עם 4 שיניים, עומק 10, בליטה 30:</p>
+<ul>
+<li>Vc נמוך בטווח: 200 מ/דקה. <bdi>n = 200,000 / (3.1416 × 10) = 6,366</bdi> סל"ד.</li>
+<li>fz באמצע הטווח 0.03 עד 0.10: 0.065. <bdi>Vf = 6,366 × 4 × 0.065 = 1,655</bdi> מ"מ/דקה.</li>
+<li>ae הוא רבע קוטר: 2.5 מ"מ. <bdi>Q = 10 × 2.5 × 1,655 / 1000 = 41.4</bdi> סמ"ק/דקה.</li>
+<li>עם kc של 2,000 ההספק הוא כ-1.7 kW.</li>
+</ul>
+
+<h2>3. קבוצות החומרים</h2>
+<div class="sc"><table>
+<tr><th>קבוצה</th><th>חומרים</th><th>דגשים</th></tr>
+<tr><td>P</td><td>פלדות</td><td>ככל שהקושי עולה, מורידים Vc. שבב ארוך בפלדה רכה דורש פינוי טוב.</td></tr>
+<tr><td>M</td><td>נירוסטה</td><td>מתקשה בעיבוד. אין לתת לכלי להתחכך במקום לחתוך. קירור רציף.</td></tr>
+<tr><td>K</td><td>יציקת ברזל</td><td>שבב קצר ואבק שוחק. לרוב יבש, עם שאיבת אבק.</td></tr>
+<tr><td>N</td><td>אלומיניום ונחושת</td><td>להב חד ללא ציפוי, Vc גבוה, פינוי שבבים. הסל"ד מוגבל לרוב במכונה.</td></tr>
+<tr><td>S</td><td>טיטניום וסגסוגות ניקל</td><td>החום נשאר בלהב. Vc נמוך, קירור רב, מעורבות רדיאלית קטנה. שבבי טיטניום דליקים.</td></tr>
+</table></div>
+
+<h2>4. סוגי הכרסום</h2>
+<div class="gal" id="gal"></div>
+<div class="sc"><table>
+<tr><th>סוג</th><th>מתי משתמשים</th><th>דגשים מקצועיים</th></tr>
+<tr><td>שטוח (90°)</td><td>כתף, חריץ, כיס, שטח וגימור דופן</td><td>בחריץ מלא מורידים עומק ו-fz. בכיס נכנסים בסליל או ברמפה.</td></tr>
+<tr><td>רדיוס פינה</td><td>תחתית עם רדיוס, או כשרוצים פינה חזקה</td><td>הרדיוס בכלי לא יעלה על הרדיוס בשרטוט.</td></tr>
+<tr><td>ראש עגול</td><td>משטחים תלת-ממדיים, תבניות</td><td>במרכז הכדור המהירות אפס, לכן מחשבים לפי קוטר אפקטיבי: <bdi>De = 2 × √(ap × (D − ap))</bdi>. גובה הגל: <bdi>h = R − √(R² − (ae/2)²)</bdi>.</td></tr>
+<tr><td>שיבוב גס</td><td>הסרת חומר מהירה</td><td>השאר תוספת לגימור, למשל 0.2 עד 0.5 מ"מ לדופן.</td></tr>
+<tr><td>פיניש</td><td>מידה וטיב שטח</td><td>ae קטן, Vc גבוה, מעבר אחד רציף, כלי נפרד מהגס.</td></tr>
+<tr><td>דיסקה</td><td>חריצים צרים ועמוקים, ניתוק</td><td>שים לב לסל"ד המרבי של הדיסקה. קשיחות הציר קריטית.</td></tr>
+<tr><td>הברגה</td><td>תבריג פנימי באינטרפולציה סלילית</td><td>קודח מקדים בקירוב <bdi>D − P</bdi>. הזנת מרכז הכלי: <bdi>Vf × (Dm − D) / Dm</bdi>. בדוק אם הבקר מצפה להזנת מרכז או להזנת להב.</td></tr>
+<tr><td>פאזה</td><td>שבירת פינה וחיבור לריתוך</td><td>החישוב לפי הקוטר בנקודה העליונה של הפאזה.</td></tr>
+<tr><td>שקען 90°</td><td>שקע לבורג עם ראש קוני</td><td>עומק השקע הוא מחצית ההפרש בין קוטר השקע לקוטר החור. המחשבון מוריד את ה-Vc בחצי.</td></tr>
+<tr><td>זנב דרור</td><td>מסילות וחריצי אטימה</td><td>קודם פותחים חריץ ישר, ואז חותכים כל דופן. אין יציאה כלפי מעלה מתוך החריץ.</td></tr>
+<tr><td>חריץ T / צידי</td><td>חריצי טבעת, חריץ T</td><td>הכלי שבור בקלות. ISCAR ממליצה על קנה קרביד לראשי חריצה.</td></tr>
+<tr><td>שימות מתחלפות</td><td>קטרים גדולים וגס כלכלי</td><td>נקה מושבים, החלף בורג שחוק, והדק במומנט של ISCAR. כל השימות מאותו סוג.</td></tr>
+</table></div>
+
+<h2>5. איך המחשבון בוחר ערכים</h2>
+<ul>
+<li><b>Vc:</b> תחתית הטווח ברוב הפעולות, ראש הטווח בגימור.</li>
+<li><b>fz:</b> רבע עד מחצית הטווח, לפי חומרת הפעולה.</li>
+<li><b>בחירה אוטומטית:</b> בכרסום רגיל נבחר הכלי בעל קצב ההסרה הגבוה ביותר עד הקוטר שהוזן. בחריץ נבחר הגדול ביותר שנכנס. בפאזה, שקען ודיסקה נבחר הקטן ביותר שמספיק.</li>
+<li><b>הספק:</b> אם נדרש יותר מ-80% מההספק, נוספים מעברי עומק.</li>
+<li><b>דילול שבב:</b> כש-ae קטן מחצי קוטר, השבב דק יותר מ-fz. המחשבון לא מעלה fz אוטומטית, כדי להישאר שמרני.</li>
+</ul>
+<h3>הפחתת Vc לפי בליטה</h3>
+<table>
+<tr><th>בליטה חלקי קוטר</th><th>מקדם Vc</th></tr>
+<tr><td>עד 3</td><td>1.00</td></tr><tr><td>מעל 3 עד 4</td><td>0.90</td></tr><tr><td>מעל 4 עד 5</td><td>0.75</td></tr><tr><td>מעל 5</td><td>0.60 ואזהרת רעידות</td></tr>
+</table>
+
+<h2>6. הכלים הנלווים</h2>
+<ul>
+<li><b>מחזיק:</b> בחר לפי חרוט הציר. ככל שהוא קצר יותר, ההרכבה קשיחה יותר. ודא שהמחזיק מאוזן לסל"ד המחושב.</li>
+<li><b>קולט ER:</b> מתאים לקוטר הקנה, לא לקוטר החיתוך. נקה חרוט ואום לפני הרכבה.</li>
+<li><b>קנה MULTI-MASTER:</b> התבריג (T05, T06 וכו') חייב להתאים לראש. הסל"ד המרבי הרשום מחולק במספר השיניים, והמחשבון עושה זאת.</li>
+<li><b>שימות, בורג ומפתח:</b> הכמות היא כמספר המושבים. את הבורג והמומנט בודקים בדף הכלי.</li>
+</ul>
+
+<h2>7. תקלות ופתרונות</h2>
+<div class="sc"><table>
+<tr><th>תופעה</th><th>סיבה אפשרית</th><th>מה לנסות</th></tr>
+<tr><td>רעידות</td><td>בליטה ארוכה, אחיזה חלשה</td><td>קצר בליטה, הורד סל"ד או ae, בדוק קולט</td></tr>
+<tr><td>שחיקה מהירה בגב הלהב</td><td>Vc גבוה מדי</td><td>הורד Vc ב-10% עד 20%</td></tr>
+<tr><td>שבר בקצה הלהב</td><td>fz גבוה, כניסה חדה, רעידות</td><td>הורד fz בכניסה, שפר קשיחות</td></tr>
+<tr><td>חומר נדבק ללהב</td><td>Vc נמוך או קירור חסר</td><td>העלה Vc בתוך הטווח, שפר קירור</td></tr>
+<tr><td>שבבים נסתמים</td><td>חריץ עמוק, הרבה שיניים</td><td>הורד עומק, השתמש באוויר או בקירור</td></tr>
+<tr><td>פני שטח גסים</td><td>fz גבוה או ריצה לא מרכזית</td><td>הורד fz, מדוד ריצה, מעבר פיניש</td></tr>
+<tr><td>דופן לא ישרה</td><td>כיפוף הכלי</td><td>קוטר גדול יותר, ae קטן, מעבר חוזר</td></tr>
+</table></div>
+
+<h2>8. בטיחות</h2>
+<ul>
+<li>משקפי מגן ודלת סגורה. אין כפפות ליד ציר מסתובב.</li>
+<li>אין לעבור את הסל"ד המרבי של הכלי, המחזיק או המכונה.</li>
+<li>מהדקים חלק וכלי לפני הפעלה, ומריצים תוכנית חדשה באוויר.</li>
+<li>שבבי טיטניום ומגנזיום דליקים. יש להכין אמצעי כיבוי מתאים למתכות.</li>
+</ul>
+
+<h2>9. מקורות ומה לאמת</h2>
+<p><b>מ-ISCAR (הקטלוג האלקטרוני באתר, נבדק 31.12.2026):</b> מק"טים, מידות וטווחי Vc לסגסוגות IC900, IC08, IC908, IC830 ו-IC328. כל טווח Vc נלקח מדף של פריט אחד בסגסוגת. ב-IC830 זהו דף של שימה אחרת באותו קו (H490 FF). טווחי fz של EC-E4L, ECA-B-3, EFS-B44 ו-H490. fz להברגה בפלדות P1 עד P9 ממדריך ההברגה.</p>
+<p><b>הערכות כלליות:</b> kc, עומק ו-ae לפעולה, מקדם הבליטה, הפחתת Vc בשקען, ו-fz של ראש עגול, ראשי MULTI-MASTER, דיסקה והברגה בחומרים אחרים. לכלים אלה דפי הקטלוג שנבדקו לא הציגו fz.</p>
+<p><b>לאמת לפני הזמנה:</b> ראש עגול בקטרים 4, 6 ו-8. המק"טים הוסקו מסדרת המספרים, והסגסוגת אומתה בקטרים 3, 10 ו-12. לדיסקה 100 לא הוצג מלאי בדף שנבדק.</p>
+<p>המאגר כולל מבחר כלים, לא את כל הקטלוג. קווים שהתווספו ב-2026, כמו EC-H5S-CF, אינם כלולים.</p>
+
+<h2>10. היסטוריית גרסאות</h2>
+<ul>
+<li><b>גרסה 5:</b> כפתור חזרה לדף הראשי של האתר.</li>
+<li><b>גרסה 4:</b> איורי כרסומים, Vc מהקטלוג גם לראשי MULTI-MASTER, הברגה, דיסקה ושימות, מספר גרסה בשם הקובץ.</li>
+<li><b>גרסה 3:</b> עבודה ללא רשת, 16 סוגי כרסום, כלים נלווים וחוברת.</li>
+</ul>
+</section>
+
+<section id="data" class="np" hidden>
+<h2>טווחי Vc (מ/דקה) מהקטלוג</h2><div class="sc" id="dv"></div>
+<h2>כלים</h2><div id="dt"></div>
+</section>
+
+<script>
+const $=i=>document.getElementById(i);
+const VER='v5',CAT='קטלוג ISCAR',EST='הערכה - לאמת',HB='מדריך הברגה ISCAR';
+// שם, משפחה, Vc מזערי, Vc מרבי (קרביד מלא), kc משוער
+const M=[
+['פלדת פחמן, פחות מ-0.25% C (P1)','P',250,270,1800],
+['פלדת פחמן, 0.25% C ומעלה (P2)','P',200,230,2000],
+['פלדה מסוגסגת מורפית, 200 HB (P6)','P',160,220,2200],
+['פלדה מסוגסגת מחוסמת, 275 HB (P7)','P',120,180,2500],
+['פלדה מסוגסגת מחוסמת, 350 HB (P9)','P',140,180,2800],
+['פלדת כלים מורפית, 200 HB (P10)','P',130,180,2600],
+['פלדת כלים מחוסמת, 325 HB (P11)','P',70,120,3000],
+['נירוסטה אוסטניטית 304/316 (M14)','M',60,120,2500],
+['יציקת ברזל אפורה, 180 HB (K15)','K',80,250,1300],
+['יציקת ברזל ספרואידלית, 160 HB (K17)','K',150,270,1500],
+['סגסוגת טיטניום (S37)','S',30,80,1800],
+['סגסוגת ניקל/קובלט מורפית (S33)','S',20,30,3300],
+['אלומיניום חשיל, לא ניתן להקשיה (N21)','N',800,900,700],
+['אלומיניום חשיל, ניתן להקשיה (N22)','N',700,800,800],
+['אלומיניום יצוק, עד 12% Si (N23)','N',800,900,800],
+['אלומיניום יצוק, מעל 12% Si (N25)','N',400,450,900],
+['פליז (N27)','N',500,550,900],
+['נחושת אלקטרוליטית (N28)','N',350,380,1300]];
+const VTH=[[110,190],[105,180],[90,150],[80,140],[75,125],[70,115],[65,110],[60,115],[90,165],[60,115],[20,30],[25,40],[115,350],[80,220],[115,350],[60,190],[70,215],[55,165]];
+const VMM=[[260,280],[200,230],[160,220],[120,180],[140,180],[130,180],[70,120],[60,120],[80,260],[150,280],[30,70],[20,30]];
+const VIN=[[150,200],[140,190],[120,160],[120,140],[100,130],[90,120],[90,110],[80,140],null,null,[30,45],[20,40]];
+const VDI=[[140,200],[130,190],[120,160],[110,150],[90,150],[80,130],[80,120],[80,120],null,null,[30,65],[25,35]];
+// D, מק"ט, כינוי, APMX, LU, OAL, fz0, fz1, קנה, נוספים
+const S={
+EC:{n:'EC-E4L שטוח',g:'IC900',f:2517,z:4,r:[
+[3,'5622639','EC-E4L 03-8/11C06CF57',8,11,57,.02,.05,6],
+[4,'5622640','EC-E4L 04-10/14C06CF57',10,14,57,.02,.05,6],
+[5,'5622641','EC-E4L 05-12/17C06CF57',12,17,57,.02,.06,6],
+[6,'5622420','EC-E4L 06-14/20C06CF57',14,20,57,.03,.07,6],
+[8,'5622422','EC-E4L 08-18/26C08CF63',18,26,63,.03,.09,8],
+[10,'5622424','EC-E4L 10-22/32C10CF72',22,32,72,.03,.10,10],
+[12,'5622426','EC-E4L 12-26/38C12CF83',26,38,83,.04,.11,12],
+[16,'5622428','EC-E4L 16-34/50C16CF100',34,50,100,.05,.13,16],
+[20,'5622430','EC-E4L 20-42/60C20CF110',42,60,110,.05,.17,20],
+[25,'5622761','EC-E4L 25-50/65C25CF121',50,65,121,.05,.17,25]]},
+EA:{n:'ECA-B-3 שטוח לאלומיניום',g:'IC08',f:1844,z:3,r:[
+[4,'5621803','ECA-B-3 04-12C06-57',12,12,57,.02,.05,6],
+[5,'5621804','ECA-B-3 05-14C06-57',14,14,57,.02,.06,6],
+[6,'5621805','ECA-B-3 06-16C06-57',16,16,57,.03,.07,6],
+[8,'5621806','ECA-B-3 08-20C08-63',20,20,63,.03,.09,8],
+[10,'5621807','ECA-B-3 10-22C10-72',22,22,72,.03,.10,10],
+[12,'5621808','ECA-B-3 12-25C12-83',25,25,83,.04,.11,12],
+[14,'5621809','ECA-B-3 14-30C14-83',30,30,83,.04,.12,14],
+[16,'5621810','ECA-B-3 16-32C16-92',32,32,92,.05,.13,16],
+[20,'5621811','ECA-B-3 20-38C20-104',38,38,104,.05,.13,20]]},
+CR:{n:'EC-E4L רדיוס פינה',g:'IC900',f:2517,z:4,r:[
+[6,'3419808','EC-E4L 06-14/20C06CFR0.5',14,20,57,.03,.07,6,{R:.5}],
+[6,'3419809','EC-E4L 06-14/20C06CFR1',14,20,57,.03,.07,6,{R:1}],
+[8,'3419811','EC-E4L 08-18/26C08CFR0.5',18,26,63,.03,.08,8,{R:.5}],
+[8,'3419812','EC-E4L 08-18/26C08CFR1',18,26,63,.03,.08,8,{R:1}],
+[10,'3419814','EC-E4L 10-22/32C10CFR0.5',22,32,72,.03,.10,10,{R:.5}],
+[10,'3431408','EC-E4L 10-22/32C10CFR1',22,32,72,.03,.10,10,{R:1}],
+[10,'3419816','EC-E4L 10-22/32C10CFR2',22,32,72,.03,.10,10,{R:2}],
+[12,'3419818','EC-E4L 12-26/38C12CFR0.5',26,38,83,.04,.11,12,{R:.5}],
+[12,'3431409','EC-E4L 12-26/38C12CFR1',26,38,83,.04,.11,12,{R:1}],
+[12,'3419820','EC-E4L 12-26/38C12CFR2',26,38,83,.04,.11,12,{R:2}],
+[12,'3419821','EC-E4L 12-26/38C12CFR3',26,38,83,.04,.11,12,{R:3}],
+[20,'3419828','EC-E4L 20-42/60C20CFR2',42,60,110,.05,.17,20,{R:2}],
+[20,'3419829','EC-E4L 20-42/60C20CFR3',42,60,110,.05,.17,20,{R:3}],
+[25,'3419832','EC-E4L 25-50/65C25CFR3',50,65,121,.05,.17,25,{R:3}]]},
+CA:{n:'ECA-B-3 רדיוס פינה לאלומיניום',g:'IC08',f:1844,z:3,r:[
+[6,'3464771','ECA-B-3 06-16C06R.5-57',16,16,57,.03,.07,6,{R:.5}],
+[6,'3464772','ECA-B-3 06-16C06R1-57',16,16,57,.03,.07,6,{R:1}],
+[8,'3464773','ECA-B-3 08-20C08R.5-63',20,20,63,.03,.09,8,{R:.5}],
+[8,'3464774','ECA-B-3 08-20C08R1-63',20,20,63,.03,.09,8,{R:1}],
+[10,'3464776','ECA-B-3 10-22C10R.5-72',22,22,72,.03,.10,10,{R:.5}],
+[10,'3464777','ECA-B-3 10-22C10R1-72',22,22,72,.03,.10,10,{R:1}],
+[10,'3464779','ECA-B-3 10-22C10R2-72',22,22,72,.03,.10,10,{R:2}],
+[12,'3464780','ECA-B-3 12-25C12R.5-83',25,25,83,.04,.11,12,{R:.5}],
+[12,'3464781','ECA-B-3 12-25C12R1-83',25,25,83,.04,.11,12,{R:1}],
+[12,'3464783','ECA-B-3 12-25C12R2-83',25,25,83,.04,.11,12,{R:2}],
+[16,'3464786','ECA-B-3 16-32C16R1-92',32,32,92,.05,.13,16,{R:1}],
+[16,'3464788','ECA-B-3 16-32C16R2-92',32,32,92,.05,.13,16,{R:2}],
+[20,'3464794','ECA-B-3 20-38C20R2-104',38,38,104,.05,.13,20,{R:2}],
+[20,'3464795','ECA-B-3 20-38C20R3-104',38,38,104,.05,.13,20,{R:3}]]},
+EB:{n:'EB-A2 ראש עגול',g:'IC900',f:2165,z:2,fe:1,r:[
+[3,'5651194','EB-A2 03-04C06E48',4,4,48,.02,.05,6],
+[4,'5651195','EB-A2 04-06C06E50',6,6,50,.02,.05,6],
+[6,'5651197','EB-A2 06-07C06E51',7,7,51,.03,.07,6],
+[8,'5651198','EB-A2 08-09C08E63',9,9,63,.03,.08,8],
+[10,'5651199','EB-A2 10-10C10E66',10,10,66,.03,.09,10],
+[12,'5651200','EB-A2 12-14C12E71',14,14,71,.04,.10,12]]},
+EF:{n:'EFS-B44 שיבוב גס',g:'IC900',f:2040,z:4,r:[
+[4,'5669242','EFS-B44 04-10C06-57',10,15.7,57,.03,.05,6],
+[5,'5669243','EFS-B44 05-12C06-57',12,16,57,.03,.06,6],
+[6,'5622340','EFS-B44 06-14/20C06-57',14,20,57,.03,.06,6],
+[8,'5622342','EFS-B44 08-18/26C08-63',18,26,63,.03,.08,8],
+[10,'5622344','EFS-B44 10-22/32C10-72',22,32,72,.03,.09,10],
+[12,'5622346','EFS-B44 12-26/38C12-83',26,38,83,.04,.10,12],
+[16,'5622348','EFS-B44 16-34/50C16-100',34,50,100,.05,.11,16],
+[20,'5622354','EFS-B44 20-42/62C20-125',42,62,125,.05,.11,20]]},
+SG:{n:'SGSF דיסקה עם שימות GSFN 3',g:'IC328',f:381,z:6,fe:1,r:[
+[80,'2301358','SGSF 80-3-22K',19,19,0,.04,.08,22,{cw:3.02,rm:1000}],
+[100,'2300679','SGSF 100-3-22K',29,29,0,.04,.08,22,{cw:3.02,rm:800}]]},
+MT:{n:'MTECS הברגה פנימית',g:'IC908',f:1398,z:3,r:[
+[2.4,'5667125','MTECS 03024C12 0.5ISO',12.5,12.5,39,.04,.04,3,{Dm:3,P:.5}],
+[3.1,'5604789','MTECS 06031C12 0.7ISO',12.5,12.5,58,.05,.05,6,{Dm:4,P:.7}],
+[3.8,'5604785','MTECS 06038C12 0.8ISO',12.5,12.5,58,.05,.05,6,{Dm:5,P:.8}],
+[4.65,'5604791','MTECS 06047C20 1.0ISO',20,20,58,.05,.05,6,{Dm:6,P:1}],
+[4.8,'5667128','MTECS 06048C25 1.0ISO',25,25,58,.05,.05,6,{Dm:6,P:1}],
+[6,'5604792','MTECS 0606C24 1.25ISO',24,24,58,.07,.07,6,{Dm:8,P:1.25}],
+[7.8,'5605761','MTECS 08078C23 1.5ISO',23,23,64,.07,.07,8,{Dm:10,P:1.5}],
+[7.8,'5667122','MTECS 08078C31 1.5ISO',31.5,31.5,64,.07,.07,8,{Dm:10,P:1.5}],
+[9,'5605762','MTECS 1009C26 1.75ISO',26,26,73,.09,.09,10,{Dm:12,P:1.75}],
+[9,'5667123','MTECS 1009C37 1.75ISO',37.8,37.8,73,.09,.09,10,{Dm:12,P:1.75}],
+[11.8,'5605763','MTECS 12118D35 2.0ISO',35,35,84,.1,.1,12,{Dm:16,P:2,z:4}],
+[11.8,'5667124','MTECS 12118D50 2.0ISO',50,50,100,.1,.1,12,{Dm:16,P:2,z:4}],
+[15,'5605764','MTECS 1615E43 2.5ISO',43,43,100,.12,.12,16,{Dm:20,P:2.5,z:5}]]},
+CF:{n:'MM ECF פאזה ושקען',g:'IC908',f:1736,z:4,fe:1,r:[
+[8,'3393225','MM ECF45-080-4T05',3,3,0,.02,.05,0,{th:'T05',a:45,dc:1.95}],
+[10,'5621404','MM ECF45-100-4T06',4,4,0,.02,.05,0,{th:'T06',a:45,dc:1.95}],
+[12,'5621405','MM ECF45-120-4T08',5,5,0,.02,.06,0,{th:'T08',a:45,dc:1.95}],
+[16,'5622036','MM ECF45-160-6T10',6.5,6.5,0,.03,.07,0,{th:'T10',a:45,dc:3,z:6}],
+[20,'5622037','MM ECF45-200-6T12',7.5,7.5,0,.03,.07,0,{th:'T12',a:45,dc:5,z:6}],
+[25,'5668415','MM ECF45-250-6T15-M',10,10,0,.03,.08,0,{th:'T15',a:45,dc:5,z:6}],
+[10,'5668643','MM ECF120-02/100-4T06',2.3,2.3,0,.02,.05,0,{th:'T06',a:30,dc:2}],
+[12,'5668644','MM ECF120-02/120-4T08',2.9,2.9,0,.02,.06,0,{th:'T08',a:30,dc:2}],
+[16,'5668645','MM ECF120-03/160-6T10',3.7,3.7,0,.03,.07,0,{th:'T10',a:30,dc:3,z:6}],
+[10,'5668613','MM ECF60-02/100-4T06',6.9,6.9,0,.02,.05,0,{th:'T06',a:60,dc:2}],
+[12,'5668614','MM ECF60-03/120-4T08',7.8,7.8,0,.02,.06,0,{th:'T08',a:60,dc:3}],
+[16,'5668615','MM ECF60-04/160-6T10',10,10,0,.03,.07,0,{th:'T10',a:60,dc:4,z:6}]]},
+DV:{n:'MM זנב דרור',g:'IC908',f:0,z:6,fe:1,r:[
+[19.5,'3452570','MM TS195-45D-06T08',2.5,2.5,0,.02,.05,0,{th:'T08',a:45}],
+[27.7,'3413926','MM GRIT 28K-60D-6T10',4,4,0,.02,.05,0,{th:'T10',a:60}]]},
+TS:{n:'MM TS-N חריץ T / צידי',g:'IC908',f:1550,z:4,fe:1,r:[
+[7.7,'5607339','MM TS077-N07A-4T05',1.2,1.2,0,.01,.03,0,{th:'T05',cw:.7}],
+[7.7,'5607340','MM TS077-N08A-4T05',1.2,1.2,0,.01,.03,0,{th:'T05',cw:.8}],
+[7.7,'5607341','MM TS077-N09A-4T05',1.2,1.2,0,.01,.03,0,{th:'T05',cw:.9}],
+[7.7,'5607342','MM TS077-N10A-4T05',1.2,1.2,0,.01,.03,0,{th:'T05',cw:1}],
+[7.7,'5607343','MM TS077-N15A-4T05',1.2,1.2,0,.01,.03,0,{th:'T05',cw:1.5}],
+[7.7,'5607344','MM TS077-N20A-4T05',1.2,1.2,0,.01,.03,0,{th:'T05',cw:2}],
+[12.7,'3401398','MM TS.500-N062P-06T05',2.25,2.25,0,.02,.04,0,{th:'T05',cw:1.58,z:6}],
+[12.7,'3401399','MM TS.500-N078P-06T05',2.25,2.25,0,.02,.04,0,{th:'T05',cw:1.98,z:6}],
+[13.5,'3401400','MM TS135-N20P-06T05',2.65,2.65,0,.02,.04,0,{th:'T05',cw:2,z:6}],
+[13.5,'3401401','MM TS135-N25P-06T05',2.65,2.65,0,.02,.04,0,{th:'T05',cw:2.5,z:6}]]},
+HI:{n:'H490 E90AX שימות מתחלפות',g:'IC830',f:2699,z:2,r:[
+[25,'3104757','H490 E90AX D25-2-C25-12',11,35,110,.10,.30,25],
+[32,'3104759','H490 E90AX D32-3-C32-12',11,40,110,.10,.30,32,{z:3}],
+[40,'3104761','H490 E90AX D40-4-C32-12',11,40,130,.10,.30,32,{z:4}]]}};
+for(const k in S)S[k].t=S[k].r.map(a=>Object.assign({D:a[0],no:a[1],des:a[2],ap:a[3],lu:a[4],oal:a[5],f0:a[6],f1:a[7],ds:a[8],z:S[k].z,g:S[k].g,fn:S[k].f,fe:S[k].fe},a[9]||{}));
+// כינוי, מק"ט, סל"ד רשום, קנה, אורך
+const SH={
+T05:[['MM S-A-L060-C08-T05','3103051',60000,8,60],['MM S-A-L070-C08-T05-C','3103499',60000,8,70],['MM S-A-L090-C08-T05-C','3103500',50160,8,90]],
+T06:[['MM S-A-L075-C10-T06','3102473',60000,10,75],['MM S-A-L070-C10-T06-C','3102987',54900,10,70],['MM S-A-L090-C10-T06-C','3102988',55170,10,90]],
+T08:[['MM S-A-L090-C12-T08','3102510',43000,12,90],['MM S-A-L070-C12-T08-C','3102990',60000,12,70],['MM S-A-L090-C12-T08-C','3102991',43050,12,90]],
+T10:[['MM S-A-L100-C16-T10','3102891',39000,16,100],['MM S-A-L090-C16-T10-C','3103511',60000,16,90],['MM S-A-L110-C16-T10-C','3103512',47010,16,110]],
+T12:[['MM S-A-L120-C20-T12','3103742',36000,20,120],['MM S-A-L090-C20-T12-C','3103845',60000,20,90],['MM S-A-L130-C20-T12-C','3103846',42360,20,130]],
+T15:[['MM S-A-L135-C25-T15','3104924',28290,25,135],['MM S-A-L120-C25-T15-C','3105408',49400,25,120],['MM S-A-L170-C25-T15-C','3105409',27360,25,170]]};
+const HOLD=[['BT40 ER32X 60','4509002'],['BT40 ER32X100','4509003'],['BT40 ER32X120','4505420'],['BT40 ER32X150','4509004']];
+// p = איור, w = חומר העבודה באיור, d = ברירות מחדל: md, ap, oh
+const Y=[
+{g:'שטוח',n:'כתף / צד - שיבוב גס',p:'flat',w:'side',k:'mill',s:['EC','EA'],ae:.25,af:1.25,pv:0,pf:.5,au:1,d:[12,10,32]},
+{g:'שטוח',n:'חריץ (רוחב מלא)',p:'flat',w:'slot',k:'mill',slot:1,s:['EC','EA'],ae:1,af:.75,pv:0,pf:.25,au:1,d:[12,10,32]},
+{g:'שטוח',n:'כיס',p:'flat',w:'pocket',k:'mill',s:['EC','EA'],ae:.4,af:.75,pv:0,pf:.35,au:1,d:[12,10,32]},
+{g:'שטוח',n:'שיבוב שטח',p:'flat',w:'face',k:'mill',s:['EC','EA'],ae:.7,af:.4,pv:0,pf:.35,au:1,d:[20,3,40]},
+{g:'שטוח',n:'פיניש דופן',p:'flat',w:'fin',k:'mill',s:['EC','EA'],ae:.05,af:1.5,pv:1,pf:.25,au:1,d:[12,10,32]},
+{g:'צורת ראש',n:'רדיוס פינה',p:'rad',w:'',k:'mill',s:['CR','CA'],ae:.25,af:1,pv:0,pf:.4,au:1,d:[12,10,32]},
+{g:'צורת ראש',n:'ראש עגול - פרופיל',p:'ball',w:'',k:'ball',s:['EB'],pv:0,pf:.5,au:1,d:[10,1,30]},
+{g:'שיבוב גס',n:'כרסום גס EFS (FINISHRED)',p:'rough',w:'',k:'mill',s:['EF'],ae:.4,af:1,pv:0,pf:.5,au:1,d:[16,15,40]},
+{g:'שימות מתחלפות',n:'שימות מתחלפות - כתף',p:'ins',w:'side',k:'ind',s:['HI'],ae:.3,am:5,pv:0,pf:.3,au:1,d:[32,5,50]},
+{g:'שימות מתחלפות',n:'שימות מתחלפות - שטח',p:'ins',w:'face',k:'ind',s:['HI'],ae:.7,am:3,pv:0,pf:.3,au:1,d:[40,3,50]},
+{g:'חריצים',n:'דיסקה - חריץ צר / ניתוק',p:'disc',w:'',k:'disc',s:['SG'],pv:0,pf:.5,au:1,d:[0,10,0]},
+{g:'חריצים',n:'חריץ T / חריץ צידי',p:'tslot',w:'',k:'tslot',s:['TS'],pv:0,pf:.5,car:1,d:[0,1,30]},
+{g:'חריצים',n:'זנב דרור',p:'dove',w:'',k:'dove',s:['DV'],pv:0,pf:.4,car:1,d:[0,2,35]},
+{g:'חורים ופאזות',n:'הברגה פנימית',p:'thread',w:'',k:'thread',s:['MT','MT'],pv:0,pf:0,d:[0,12,30]},
+{g:'חורים ופאזות',n:'פאזה',p:'cham',w:'cham',k:'cham',s:['CF'],pv:0,pf:.5,au:1,d:[0,1,30]},
+{g:'חורים ופאזות',n:'שקען 90°',p:'cham',w:'sink',k:'sink',s:['CF'],pv:0,pf:0,kv:.5,au:1,d:[12,6.6,30]}];
+const LAP={mill:'עומק כולל (מ"מ)',ball:'עודף להסרה (מ"מ)',ind:'עומק כולל (מ"מ)',disc:'עומק חריץ (מ"מ)',tslot:'עומק צידי לכל צד (מ"מ)',dove:'גובה זנב דרור (מ"מ)',thread:'עומק תבריג (מ"מ)',cham:'עומק פאזה (מ"מ)',sink:'קוטר חור קיים (מ"מ)'};
+const IDS=['mat','op','tool','sh','md','ap','len','qty','oh','mx','pw','hold'],TIME='זמן חיתוך (דקות)',KEY='iscarCalc3';
+let cur=null,acc=[],off={},list=[];
+const R=(v,p)=>+v.toFixed(p);
+// איורים סכמטיים
+function pic(p,w,name){
+  const wk={side:'M80 84H114V154H6V146H80Z',slot:'M6 84H40V146H80V84H114V154H6Z',pocket:'M6 84H22V146H98V84H114V154H6Z',face:'M6 146H114V156H6Z',fin:'M80 60H114V154H6V146H80Z',cham:'M71 107L84 94H114V154H71Z',sink:'M6 104H43L52 113V154H6ZM114 104H77L68 113V154H114Z'}[w];
+  const metal='fill="#c3ccd6" stroke="#4a5663" stroke-width="1.5" stroke-linejoin="round"',cut='fill="#e0b24a" stroke="#6b4e0c" stroke-width="1.5" stroke-linejoin="round"',ln='fill="none" stroke="#6b4e0c" stroke-width="2.5"';
+  const shank=h=>'<rect x="44" y="4" width="32" height="'+h+'" '+metal+'/>';
+  const helix=(a,b)=>{let d='';for(let y=a;y<=b;y+=18)d+='M41 '+y+'L79 '+(y-16);return '<path d="'+d+'" '+ln+'/>'};
+  let s='';
+  if(p==='flat')s=shank(66)+'<rect x="40" y="70" width="40" height="76" '+cut+'/>'+helix(92,146);
+  if(p==='rad')s=shank(66)+'<path d="M40 70H80V132Q80 146 66 146H54Q40 146 40 132Z" '+cut+'/>'+helix(92,130);
+  if(p==='ball')s=shank(66)+'<path d="M40 70H80V126A20 20 0 0 1 40 126Z" '+cut+'/>'+helix(92,128);
+  if(p==='rough'){let l='',r='';for(let y=70;y<142;y+=8){r+='L76 '+(y+4)+'L81 '+(y+8)}for(let y=142;y>70;y-=8){l+='L44 '+(y-4)+'L39 '+(y-8)}s=shank(66)+'<path d="M39 70H81'+r+'V146H39V142'+l+'Z" '+cut+'/>'+helix(94,146)}
+  if(p==='ins')s=shank(60)+'<path d="M44 64H76L88 80V140H32V80Z" '+metal+'/><path d="M66 112L88 106L92 142L70 144Z" '+cut+'/><circle cx="79" cy="126" r="4" fill="#fff" stroke="#6b4e0c"/><path d="M28 112L44 108L46 142L30 142Z" '+cut+'/>';
+  if(p==='disc'){let q='';for(let i=0;i<7;i++)q+='<rect x="'+(8+i*16)+'" y="112" width="8" height="16" '+cut+'/>';s=shank(100)+'<rect x="8" y="114" width="104" height="12" '+metal+'/>'+q+'<rect x="48" y="104" width="24" height="32" '+metal+'/>'}
+  if(p==='tslot'){let q='';for(let i=0;i<4;i++)q+='M'+(30+i*18)+' 142L'+(38+i*18)+' 124';s=shank(76)+'<rect x="51" y="80" width="18" height="44" '+metal+'/><rect x="24" y="124" width="72" height="18" '+cut+'/><path d="'+q+'" '+ln+'/>'}
+  if(p==='dove')s=shank(76)+'<rect x="51" y="80" width="18" height="34" '+metal+'/><path d="M50 114H70L94 146H26Z" '+cut+'/><path d="M52 116L42 146M60 116V146M68 116L78 146" '+ln+'/>';
+  if(p==='thread'){let l='',r='';for(let y=108;y<144;y+=12){r+='L82 '+(y+6)+'L70 '+(y+12)}for(let y=144;y>108;y-=12){l+='L38 '+(y-6)+'L50 '+(y-12)}s=shank(66)+'<rect x="50" y="70" width="20" height="38" '+metal+'/><path d="M50 108H70'+r+'H50'+l+'Z" '+cut+'/>'}
+  if(p==='cham')s=shank(74)+'<path d="M36 78H84V94L64 114H56L36 94Z" '+cut+'/><path d="M48 80L55 112M60 80V114M72 80L65 112" '+ln+'/>';
+  return '<svg viewBox="0 0 120 160" role="img" aria-label="איור: '+name.replace(/"/g,'')+'">'+(wk?'<path d="'+wk+'" fill="#dfe6ee" stroke="#8c9aa8"/>':'')+s+'</svg>';
+}
+function save(){try{const v={};IDS.forEach(i=>v[i]=$(i).value);localStorage.setItem(KEY,JSON.stringify({v,list}))}catch(e){}}
+function tools(y,m){
+  if(m[1]==='N')return y.s[1]?S[y.s[1]].t:[];
+  if((y.k==='ind'||y.k==='disc')&&m[1]==='K')return [];
+  return S[y.s[0]].t;
+}
+function vcr(y,i){
+  if(y.k==='thread')return VTH[i];
+  if(y.k==='ind')return VIN[i];
+  if(y.k==='disc')return VDI[i];
+  if(['cham','sink','dove','tslot'].includes(y.k))return VMM[i];
+  return [M[i][2],M[i][3]];
+}
+function lab(t){
+  if(t.Dm)return 'M'+t.Dm+'x'+t.P+' עד עומק '+t.lu;
+  let s='קוטר '+t.D;
+  if(t.R)s+=' R'+t.R;
+  if(t.a)s+=' זווית '+t.a+'°';
+  if(t.cw)s+=' רוחב '+t.cw;
+  return s;
+}
+const shank=t=>SH[t.th][+$('sh').value||0];
+function solve(t,y,mi,x){
+  const m=M[mi],K=y.k,v=vcr(y,mi),h=t.th?shank(t):null;
+  if(K==='sink'){
+    if(x.ap>=x.md)return {e:'קוטר השקע חייב להיות גדול מקוטר החור'};
+    if(x.md>t.D)return {e:'קוטר הכלי קטן מקוטר השקע'};
+    if(x.ap<t.dc)return {e:'החור קטן מקצה הכלי ('+t.dc+' מ"מ)'};
+  }else if(x.ap>t.lu)return {e:'הכלי מתאים עד עומק '+t.lu+' מ"מ'};
+  if(K!=='disc'){
+    const oal=h?h[4]:t.oal,ds=h?h[3]:t.ds;
+    if(K!=='sink'&&x.oh<x.ap)return {e:'בליטת הכלי קצרה מהעומק'};
+    if(x.oh>oal-2*ds)return {e:'בליטה גדולה מדי: לא נשאר מספיק קנה לתפיסה'};
+  }
+  const kd=h?h[3]:K==='ind'?t.ds:t.D,r=K==='disc'?0:x.oh/kd,k=r<=3?1:r<=4?.9:r<=5?.75:.6;
+  const hardS=m[1]==='S'?.5:1;
+  let De=t.D,ps=1,a=x.ap,ae=0,area=0,dist=x.len,ex={},base=1;
+  const rad=t.a?x.ap/Math.tan(t.a*Math.PI/180):0;
+  if(K==='mill'){base=Math.max(1,Math.ceil(x.ap/Math.min(t.D*y.af*hardS*(r>4?.6:1),t.ap)-1e-9));ae=t.D*y.ae}
+  if(K==='ind'){base=Math.max(1,Math.ceil(x.ap/(y.am*(r>4?.6:1))-1e-9));ae=t.D*y.ae}
+  if(K==='ball'){ps=Math.max(1,Math.ceil(x.ap/(t.D*.1)-1e-9));a=x.ap/ps;ae=t.D*.1;De=2*Math.sqrt(a*(t.D-a));area=a*ae;
+    ex['קוטר אפקטיבי (מ"מ)']=R(De,2);ex['גובה גל תאורטי (מ"מ)']=R(t.D/2-Math.sqrt(t.D*t.D/4-ae*ae/4),4)}
+  if(K==='disc'||K==='tslot'){area=x.ap*t.cw;ex['רוחב חריץ (מ"מ)']=t.cw}
+  if(K==='cham'){De=t.dc+2*rad;area=x.ap*rad/2;ex['רוחב פאזה (מ"מ)']=R(rad,2);ex['קוטר לחישוב (מ"מ)']=R(De,2)}
+  if(K==='dove'){area=x.ap*rad/2;ps=2;ex['חיתוך צידי לכל דופן (מ"מ)']=R(rad,2)}
+  if(K==='sink'){De=x.md;const d=(x.md-x.ap)/2;dist=d+2;a=d;ex['קוטר שקע (מ"מ)']=x.md;ex['עומק שקע (מ"מ)']=R(d,2)}
+  const vw=(v[0]+(v[1]-v[0])*y.pv)*k*(y.kv||1),want=vw*1000/(Math.PI*De);
+  const lim=Math.min(x.mx,t.rm||1e9,h?h[2]/t.z:1e9),n=Math.floor(Math.min(want,lim));
+  let fz=t.f0+(t.f1-t.f0)*y.pf,fs=t.fe?EST:CAT;
+  if(K==='thread'){fs=mi<5?HB:EST;if(mi>4)fz*=.7}
+  const vf=n*t.z*fz;let vp=vf,Q;
+  if(K==='mill'||K==='ind'){
+    const full=x.ap*ae*vf*m[4]/(60e6*.8);
+    ps=Math.max(base,Math.ceil(full/(x.pw*.8)-1e-9));a=x.ap/ps;area=a*ae;
+  }
+  if(K==='thread'){
+    const tr=x.ap/t.P+1;vp=vf*(t.Dm-t.D)/t.Dm;dist=Math.PI*(t.Dm-t.D)*tr;
+    Q=.27*t.P*t.P*Math.PI*t.Dm*tr/(dist/vp);
+    ex['תבריג']='M'+t.Dm+'x'+t.P;ex['קידוח מקדים משוער (מ"מ)']=R(t.Dm-t.P,2);ex['הזנה בלהב (מ"מ/דקה)']=R(vf,0);ex['סיבובי סליל']=R(tr,1);
+  }else if(K==='sink'){
+    const q=x.md,w=x.ap,d=a;
+    Q=(Math.PI*d*(q*q+q*w+w*w)/12-Math.PI*w*w*d/4)/(dist/vf);
+  }else Q=area*vf;
+  const kw=Q*m[4]/(60e6*.8),min=x.qty*ps*dist/vp;
+  return {t,De,r,k,ps,a,ae,n,vc:n*Math.PI*De/1000,fz,fs,vf:vp,Q,kw,min,v,ex,h,cap:want>lim,lim,more:ps>base&&(K==='mill'||K==='ind')};
+}
+function fail(s){cur=null;acc=[];$('err').textContent=s;$('pict').textContent='';['out','warn','top','link','acc'].forEach(i=>$(i).textContent='');save()}
+function setup(reset){
+  const y=Y[$('op').value],m=M[$('mat').value],ts=tools(y,m),old=$('tool').value;
+  $('pic').innerHTML=pic(y.p,y.w,y.n);$('picn').textContent=y.n;
+  $('l_ap').textContent=LAP[y.k];
+  $('l_md').textContent=y.k==='sink'?'קוטר שקע נדרש (מ"מ)':y.slot?'רוחב חריץ (מ"מ)':'קוטר מרבי לבחירה אוטומטית';
+  $('w_md').hidden=!['mill','ball','ind','sink'].includes(y.k);
+  $('w_len').hidden=y.k==='thread'||y.k==='sink';
+  $('w_oh').hidden=y.k==='disc';
+  $('w_sh').hidden=!['cham','sink','dove','tslot'].includes(y.k);
+  if(reset){$('md').value=y.d[0]||'';$('ap').value=y.d[1];$('oh').value=y.d[2]||'';$('sh').value=y.car?'1':'0'}
+  $('tool').textContent='';
+  if(y.au)$('tool').add(new Option('אוטומטי','auto'));
+  ts.forEach(t=>$('tool').add(new Option(lab(t)+' | '+t.no,t.no)));
+  if(ts.some(t=>t.no===old)||(old==='auto'&&y.au))$('tool').value=old;
+  else if(y.k==='thread')$('tool').value='5604792';
+}
+function calc(){
+  const mi=+$('mat').value,m=M[mi],y=Y[$('op').value],K=y.k,ts=tools(y,m),x={};
+  if(!ts.length)return fail('במאגר אין כלי מאומת לשילוב של חומר זה עם סוג הכרסום. בחר סוג אחר או בדוק ב-NEOITA.');
+  const auto=$('tool').value==='auto',need=['ap','qty','mx','pw'];
+  if(!$('w_len').hidden)need.push('len');
+  if(!$('w_oh').hidden)need.push('oh');
+  if(K==='sink'||(auto&&!$('w_md').hidden))need.push('md');
+  need.forEach(i=>x[i]=parseFloat($(i).value));
+  if(!need.every(i=>Number.isFinite(x[i])&&x[i]>0))return fail('יש להזין מספר חיובי בכל שדה');
+  let s;
+  if(auto){
+    const big=['mill','ball','ind'].includes(K);
+    let c=ts.filter(t=>big?t.D<=x.md:K==='cham'||K==='sink'?t.a===45:true).map(t=>solve(t,y,mi,x));
+    const e=c.find(q=>q.e);c=c.filter(q=>!q.e);
+    if(!c.length)return fail('לא נמצא כלי מתאים. '+(e?e.e+'.':'הגדל את הקוטר המרבי.'));
+    c.sort((p,q)=>y.slot?q.t.D-p.t.D:big?(q.Q-p.Q)||(q.t.D-p.t.D):p.t.D-q.t.D);
+    s=c[0];
+  }else{
+    const t=ts.find(q=>q.no===$('tool').value);
+    if(K==='sink'&&t.a!==45)return fail('לשקען 90° יש לבחור ראש בזווית 45°');
+    s=solve(t,y,mi,x);if(s.e)return fail(s.e);
+  }
+  $('err').textContent='';
+  const t=s.t;
+  $('pict').textContent=lab(t)+' | '+t.no;
+  cur={'חומר':m[0],'סוג כרסום':y.n,'מק"ט ISCAR':t.no,'כינוי':t.des,'סגסוגת':t.g,'קוטר (מ"מ)':t.D,'שיניים / שימות':t.z};
+  if(t.R)cur['רדיוס פינה (מ"מ)']=t.R;
+  if(t.a)cur['זווית להב']=t.a;
+  Object.assign(cur,s.ex);
+  if(K!=='sink')cur[LAP[K]]=x.ap;else cur['קוטר חור קיים (מ"מ)']=x.ap;
+  cur['מעברים']=s.ps;
+  if(['mill','ind','ball'].includes(K)){cur['עומק למעבר ap (מ"מ)']=R(s.a,2);cur['רוחב חיתוך ae (מ"מ)']=R(s.ae,2)}
+  if(x.len)cur['אורך מסלול (מ"מ)']=x.len;
+  cur['כמות']=x.qty;
+  if(x.oh)cur['בליטה (מ"מ)']=x.oh;
+  Object.assign(cur,{'Vc בפועל (מ/דקה)':R(s.vc,0),'טווח Vc בקטלוג':s.v[0]+'-'+s.v[1],'fz (מ"מ/שן)':R(s.fz,3),'מקור fz':s.fs,
+  'סל"ד':s.n,'הזנה (מ"מ/דקה)':R(s.vf,0),'קצב הסרה (סמ"ק/דקה)':R(s.Q/1000,2),'הספק משוער (kW)':R(s.kw,2),[TIME]:R(s.min,2)});
+  $('top').textContent='';
+  [['מק"ט',t.no],['סל"ד',s.n.toLocaleString('en-US')],[K==='thread'?'הזנת מרכז (מ"מ/דקה)':'הזנה (מ"מ/דקה)',Math.round(s.vf).toLocaleString('en-US')],['זמן (דקות)',R(s.min,2)]].forEach(p=>{
+    const d=document.createElement('div'),b=document.createElement('b');d.textContent=p[0];b.textContent=p[1];d.appendChild(b);$('top').appendChild(d)});
+  $('out').textContent='';
+  for(const q in cur){const w=$('out').insertRow();w.insertCell().textContent=q;const c=w.insertCell(),b=document.createElement('bdi');b.textContent=cur[q];c.appendChild(b)}
+  $('link').textContent=t.fn?'פתח בקטלוג ISCAR (דורש אינטרנט)':'';
+  if(t.fn)$('link').href='https://www.iscar.com/eCatalog/Item.aspx?cat='+t.no+'&fnum='+t.fn+'&mapp=ML&GFSTYP=M';else $('link').removeAttribute('href');
+  const w=[];
+  if(s.fs===EST)w.push('ה-fz הוא הערכה שאינה מ-ISCAR. חובה לאמת.');
+  if(s.cap)w.push('הסל"ד הוגבל ל-'+Math.floor(s.lim)+' לפי המכונה, הכלי או הקנה.');
+  if(s.more)w.push('נוספו מעברי עומק כדי להישאר עד 80% מההספק.');
+  if(s.kw>x.pw*.8+1e-6&&!s.more)w.push('ההספק הנדרש גבוה מ-80% מהספק הציר.');
+  if(y.kv)w.push('Vc הופחת בחצי בגלל כניסה צירית.');
+  if(s.r>3)w.push('Vc הופחת בגלל הבליטה.');
+  if(s.r>5)w.push('סכנת רעידות: קצר את הבליטה.');
+  if(auto&&y.slot&&t.D<x.md)w.push('הכלי צר מהחריץ: יידרשו מעברי רוחב נוספים שאינם בזמן.');
+  if(K==='dove')w.push('יש לפתוח קודם חריץ ישר. הזמן כולל שתי דפנות בלבד.');
+  if(K==='disc')w.push('עם אוגן הנעה העומק המרבי קטן יותר: '+(t.D===80?16:26)+' מ"מ.');
+  if(K==='tslot'||K==='dove')w.push('מומלץ קנה קרביד.');
+  if(K==='ball'||y.w==='face')w.push('הזמן הוא לאורך מסלול אחד. הזן את אורך המסלול הכולל של כל המעברים הצידיים.');
+  $('warn').textContent=w.join(' ');
+  buildAcc(s,K);save();
+}
+function buildAcc(s,K){
+  const t=s.t,ds=s.h?s.h[3]:t.ds,old=$('hold').value;
+  acc=[];$('hold').textContent='';
+  if(K!=='disc'&&ds<=20)HOLD.forEach(h=>$('hold').add(new Option(h[0]+' | '+h[1],h[1])));
+  $('hold').add(new Option(K==='disc'?'ציר לדיסקה, קדח 22 - לפי המכונה':ds>25?'מחזיק Weldon/הידראולי לקנה '+ds+' - לפי המכונה':ds>20?'מחזיק ER40 - לפי המכונה':'מחזיק אחר (SK / HSK / CAT)','other'));
+  if([...$('hold').options].some(o=>o.value===old))$('hold').value=old;
+  const o=$('hold').selectedOptions[0],hd=HOLD.find(h=>h[1]===o.value);
+  acc.push({n:hd?hd[0]:o.textContent,no:hd?hd[1]:'',q:1});
+  if(K==='disc'){
+    acc.push({n:'שימה GSFN 3 IC328',no:'6002435',q:t.z},{n:'אוגן הנעה R 22-46 או ציר SW/S',no:'',q:1},{n:'מפתח חילוץ לשימות SELF-GRIP',no:'',q:1});
+  }else{
+    if(ds<=20)acc.push({n:'קולט ER32 SPR '+(ds-1)+'-'+ds,no:String(4500131+ds),q:1},{n:'מפתח לאום ER32',no:'',q:1});
+    else if(ds===25)acc.push({n:'קולט ER40 SPR 24-25',no:'4500173',q:1},{n:'מפתח לאום ER40',no:'',q:1});
+  }
+  if(s.h)acc.push({n:'קנה '+s.h[0],no:s.h[1],q:1},{n:'מפתח MULTI-MASTER לתבריג '+t.th,no:'',q:1});
+  if(K==='ind')acc.push({n:'שימה H490 ANKX 120508PNTR IC830',no:'5605564',q:t.z},{n:'בורג שימה - לפי דף הכלי',no:'',q:t.z},{n:'מפתח Torx ומומנט - לפי דף הכלי',no:'',q:1});
+  if(K==='thread')acc.push({n:'מקדח מקדים קוטר משוער '+R(t.Dm-t.P,2)+' - לאמת לפי תקן',no:'',q:1},{n:'מד תבריג GO / NO-GO M'+t.Dm+'x'+t.P,no:'',q:1});
+  if(K==='dove'||K==='tslot')acc.push({n:'כרסום לפתיחת חריץ ישר מקדים',no:'',q:1});
+  $('acc').textContent='';
+  acc.forEach(c=>{
+    const key=c.n.split(' ').slice(0,2).join(' '),l=document.createElement('label'),b=document.createElement('input'),p=document.createElement('span');
+    l.className='ac';b.type='checkbox';b.checked=!off[key];c.on=b.checked;
+    b.onchange=()=>{off[key]=!b.checked;c.on=b.checked};
+    p.textContent=c.n+' | '+(c.no?'מק"ט '+c.no:'ללא מק"ט מאומת')+' | כמות '+c.q;
+    l.appendChild(b);l.appendChild(p);$('acc').appendChild(l)});
+}
+const picked=()=>acc.filter(c=>c.on).map(c=>({n:c.n,no:c.no,q:c.q}));
+function draw(){
+  $('jobs').textContent='';
+  const sum=list.reduce((a,j)=>a+(+j.r[TIME]||0),0);
+  $('lt').textContent=list.length?'רשימת עבודות: '+list.length+', סה"כ '+sum.toFixed(1)+' דקות חיתוך':'רשימת עבודות (ריקה)';
+  list.forEach((j,i)=>{
+    const d=document.createElement('div'),b=document.createElement('button');
+    d.className='job';d.textContent=(i+1)+'. '+j.r['סוג כרסום']+' | '+j.r['חומר']+' | מק"ט '+j.r['מק"ט ISCAR']+' | '+j.a.length+' נלווים | '+j.r[TIME]+' דקות';
+    b.className='s';b.textContent='מחק';b.setAttribute('aria-label','מחק עבודה '+(i+1));
+    b.onclick=()=>{list.splice(i,1);draw();save()};
+    d.appendChild(document.createElement('br'));d.appendChild(b);$('jobs').appendChild(d)});
+}
+// כתיבת קובץ xlsx ללא ספרייה וללא רשת
+const A='&',esc=v=>String(v).replace(/[&<>"]/g,c=>A+({'&':'amp','<':'lt','>':'gt','"':'quot'})[c]+';');
+function crc(b){let c=-1;for(const q of b){c^=q;for(let i=0;i<8;i++)c=c&1?(c>>>1)^0xEDB88320:c>>>1}return (c^-1)>>>0}
+const le=(v,n)=>{const a=[];for(let i=0;i<n;i++){a.push(v&255);v=Math.floor(v/256)}return a};
+function zip(files){
+  const enc=new TextEncoder(),out=[],cen=[];let pos=0,cl=0;
+  for(const [name,txt] of files){
+    const nb=enc.encode(name),d=enc.encode(txt),c=crc(d);
+    const com=[...le(20,2),...le(2048,2),...le(0,2),...le(0,2),...le(33,2),...le(c,4),...le(d.length,4),...le(d.length,4),...le(nb.length,2),...le(0,2)];
+    const h=new Uint8Array([...le(0x04034b50,4),...com]);
+    const z=new Uint8Array([...le(0x02014b50,4),...le(20,2),...com,...le(0,2),...le(0,2),...le(0,2),...le(0,4),...le(pos,4)]);
+    out.push(h,nb,d);cen.push(z,nb);pos+=h.length+nb.length+d.length;cl+=z.length+nb.length;
+  }
+  const e=new Uint8Array([...le(0x06054b50,4),...le(0,2),...le(0,2),...le(files.length,2),...le(files.length,2),...le(cl,4),...le(pos,4),...le(0,2)]);
+  return new Blob([...out,...cen,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function sheet(rows){
+  const head=[];rows.forEach(r=>Object.keys(r).forEach(k=>{if(!head.includes(k))head.push(k)}));
+  const cell=(v,s)=>v===undefined||v===''?'<c/>':typeof v==='number'?'<c s="'+s+'"><v>'+v+'</v></c>':'<c s="'+s+'" t="inlineStr"><is><t>'+esc(v)+'</t></is></c>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols><col min="1" max="'+head.length+'" width="22" customWidth="1"/></cols><sheetData><row>'+head.map(h=>cell(h,1)).join('')+'</row>'+rows.map(r=>'<row>'+head.map(h=>cell(r[h],0)).join('')+'</row>').join('')+'</sheetData></worksheet>';
+}
+function xlsx(sheets){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',N='http://schemas.openxmlformats.org/',O=N+'officeDocument/2006/relationships',P='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  return zip([
+  ['[Content_Types].xml',X+'<Types xmlns="'+N+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+P+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+P+'styles+xml"/>'+sheets.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+P+'worksheet+xml"/>').join('')+'</Types>'],
+  ['_rels/.rels',X+'<Relationships xmlns="'+N+'package/2006/relationships"><Relationship Id="rId1" Type="'+O+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+  ['xl/workbook.xml',X+'<workbook xmlns="'+N+'spreadsheetml/2006/main" xmlns:r="'+O+'"><bookViews><workbookView/></bookViews><sheets>'+sheets.map((s,i)=>'<sheet name="'+esc(s[0])+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="'+N+'package/2006/relationships">'+sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+O+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+O+'/styles" Target="styles.xml"/></Relationships>'],
+  ['xl/styles.xml',X+'<styleSheet xmlns="'+N+'spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>'],
+  ...sheets.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',sheet(s[1])])]);
+}
+const catRows=()=>Object.values(S).flatMap(s=>s.t.map(t=>({'משפחה':s.n,'מק"ט':t.no,'כינוי':t.des,'סגסוגת':t.g,'קוטר':t.D,'שיניים':t.z,'APMX / CDX':t.ap,'עומק הגעה':t.lu,'אורך כולל':t.oal||'','fz מזערי':t.f0,'fz מרבי':t.f1,'מקור fz':s===S.MT?HB+' / הערכה':t.fe?EST:CAT})));
+$('xls').onclick=()=>{
+  const js=list.length?list:cur?[{r:cur,a:picked()}]:[];
+  if(!js.length)return;
+  const ar=js.flatMap((j,i)=>j.a.map(c=>({'עבודה':i+1,'סוג כרסום':j.r['סוג כרסום'],'פריט':c.n,'מק"ט':c.no||'לאמת','כמות':c.q})));
+  const b=xlsx([['עבודות',js.map((j,i)=>({'עבודה':i+1,...j.r}))],['כלים נלווים',ar.length?ar:[{'פריט':'לא נבחרו'}]],['נתוני קטלוג',catRows()]]);
+  const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='iscar-milling-'+VER+'.xlsx';document.body.appendChild(l);l.click();l.remove();
+};
+function table(rows){
+  const t=document.createElement('table'),h=t.insertRow();
+  Object.keys(rows[0]).forEach(k=>{const c=document.createElement('th');c.textContent=k;h.appendChild(c)});
+  rows.forEach(r=>{const w=t.insertRow();Object.values(r).forEach(v=>{const b=document.createElement('bdi');b.textContent=v;w.insertCell().appendChild(b)})});
+  return t;
+}
+const rg=v=>v?v.join('-'):'אין';
+$('dv').appendChild(table(M.map((m,i)=>({'חומר':m[0],'קרביד מלא IC900 / IC08':m[2]+'-'+m[3],'ראשי MM IC908':rg(VMM[i]),'הברגה IC908':rg(VTH[i]),'שימות IC830':rg(VIN[i]),'דיסקה IC328':rg(VDI[i])}))));
+Object.values(S).forEach(s=>{
+  const h=document.createElement('h3'),d=document.createElement('div');h.textContent=s.n+' | '+s.g;d.className='sc';
+  d.appendChild(table(s.t.map(t=>({'מק"ט':t.no,'גודל':lab(t),'כינוי':t.des,'z':t.z,'עומק':t.lu,'fz':(t.f0===t.f1?t.f0:t.f0+'-'+t.f1)+(t.fe?' (הערכה)':'')}))));
+  $('dt').appendChild(h);$('dt').appendChild(d)});
+Y.forEach(y=>{const f=document.createElement('figure'),c=document.createElement('figcaption');f.innerHTML=pic(y.p,y.w,y.n);c.textContent=y.n;f.appendChild(c);$('gal').appendChild(f)});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(q=>{q.setAttribute('aria-pressed',q===b);$(q.dataset.t).hidden=q!==b});window.scrollTo(0,0)});
+$('prt').onclick=()=>window.print();
+$('add').onclick=()=>{if(!cur)return;list.push({r:{...cur},a:picked()});draw();save()};
+M.forEach((m,i)=>$('mat').add(new Option(m[0],i)));
+const gr={};
+Y.forEach((y,i)=>{if(!gr[y.g]){gr[y.g]=document.createElement('optgroup');gr[y.g].label=y.g;$('op').appendChild(gr[y.g])}gr[y.g].appendChild(new Option(y.n,i))});
+$('mat').value='1';$('op').value='0';
+$('mat').addEventListener('change',()=>{setup();calc()});
+$('op').addEventListener('change',()=>{setup(true);calc()});
+['tool','sh','hold'].forEach(i=>$(i).addEventListener('change',calc));
+['md','ap','len','qty','oh','mx','pw'].forEach(i=>$(i).addEventListener('input',calc));
+let st=null;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(st&&st.v&&M[st.v.mat]&&Y[st.v.op]){
+  $('mat').value=st.v.mat;$('op').value=st.v.op;setup(true);
+  ['tool','sh','md','ap','len','qty','oh','mx','pw'].forEach(i=>{if(st.v[i])$(i).value=st.v[i]});
+  if(!$('tool').value)setup();
+  if(Array.isArray(st.list))list=st.list;
+}else setup(true);
+draw();calc();
+</script>
+</body>
+</html>
